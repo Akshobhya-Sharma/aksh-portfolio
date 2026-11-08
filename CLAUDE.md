@@ -77,4 +77,4 @@ Project paused after launch (2026-10-29). Resume from this list, top first.
 
 ## Reference
 
-Human project log (not for agent context, local only, gitignored): `docs/Aksh_Portfolio_Project_Log.md`
+Human project log (not for agent context, local only, gitignored): `docs/Aksh_Portfolio_Project_Log.md`. Log every build phase in full (phases, decisions, deps), not only the close-out. At /release, skip the spec archive step.
