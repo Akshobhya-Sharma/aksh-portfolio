@@ -84,10 +84,10 @@ Components use only these.
 
 | CSS | Figma (Semantic) | Light | Dark | Purpose |
 | --- | --- | --- | --- | --- |
-| `--fx-circle-1` | `fx/circle-1` | `rgb(166 75 26 / 0.1)` | `rgb(240 162 122 / 0.06)` |  |
-| `--fx-circle-2` | `fx/circle-2` | `rgb(26 77 128 / 0.08)` | `rgb(167 200 236 / 0.05)` |  |
-| `--fx-circle-3` | `fx/circle-3` | `rgb(12 107 74 / 0.07)` | `rgb(111 208 168 / 0.05)` |  |
-| `--fx-grain-opacity` | `fx/grain-opacity` | `0.08` | `0.12` |  |
+| `--fx-circle-1` | `fx/circle-1` | `rgb(166 75 26 / 0.06)` | `rgb(240 162 122 / 0.045)` |  |
+| `--fx-circle-2` | `fx/circle-2` | `rgb(26 77 128 / 0.05)` | `rgb(167 200 236 / 0.04)` |  |
+| `--fx-circle-3` | `fx/circle-3` | `rgb(12 107 74 / 0.05)` | `rgb(111 208 168 / 0.04)` |  |
+| `--fx-grain-opacity` | `fx/grain-opacity` | `0.06` | `0.07` |  |
 
 ### Shadows
 

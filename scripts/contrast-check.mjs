@@ -103,11 +103,16 @@ for (const theme of ["light", "dark"]) {
       report(value >= min, value, min, `${what}: ${fg} on ${bg}`);
     }
   }
-  // Hero text over the landing effects: page with all three circles stacked at full strength
+  // Landing text over the effects, worst case: the three circles stacked at full strength, then
+  // grain at its densest in the text colour (it darkens in light, lightens in dark).
   let fx = color("--surface-page", theme);
   for (const c of ["--fx-circle-1", "--fx-circle-2", "--fx-circle-3"])
     fx = over(color(c, theme), fx);
-  for (const fg of ["--text-strong", "--text-primary", "--text-link"]) {
+  const grain = [...css.matchAll(/--fx-grain-opacity:\s*([\d.]+)/g)].map((m) => +m[1]);
+  const [r, g, b] = color("--text-strong", theme);
+  // The grain mask peaks at 0.6 alpha (feColorMatrix in Effects.astro)
+  fx = over([r, g, b, 0.6 * (theme === "light" ? grain[0] : grain.at(-1))], fx);
+  for (const fg of ["--text-strong", "--text-primary", "--text-secondary", "--text-link"]) {
     const value = ratio(color(fg, theme), fx);
     report(value >= 7, value, 7, `landing text over effects (worst case): ${fg}`);
   }

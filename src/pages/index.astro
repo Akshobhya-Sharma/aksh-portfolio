@@ -2,8 +2,12 @@
 // Landing page: a placeholder for Aksh's own design. Uses Starlight's page shell (header,
 // search, theme toggle, SEO tags) with the splash template, so the sidebar is hidden.
 // Hero text and the call to action are set here; featured work comes from frontmatter.
+// Effects: fx-tier.js runs inline in <head> (before paint) to pick the tier; Effects.astro draws
+// the layer and the motion toggle.
 import StarlightPage from "@astrojs/starlight/components/StarlightPage.astro";
+import Effects from "../components/landing/Effects.astro";
 import FeaturedWork from "../components/landing/FeaturedWork.astro";
+import fxTier from "../components/landing/fx-tier.js?raw";
 
 const landing = {
   title: "Working with technology so people can focus on the important things.",
@@ -18,6 +22,8 @@ const landing = {
     description:
       "Aksh is a tech generalist working in UX design, accessibility and front-end development.",
     template: "splash",
+    // Comments stripped: the script is inlined in every landing page load
+    head: [{ tag: "script", content: fxTier.replace(/\/\*[\s\S]*?\*\/|\s*\/\/.*$/gm, "").trim() }],
     hero: {
       title: landing.title,
       tagline: landing.tagline,
@@ -25,5 +31,6 @@ const landing = {
     },
   }}
 >
+  <Effects />
   <FeaturedWork />
 </StarlightPage>

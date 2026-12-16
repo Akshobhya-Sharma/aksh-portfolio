@@ -1,0 +1,234 @@
+---
+// Landing background effects plus the motion toggle. The tier is chosen before paint by
+// fx-tier.js (inlined in the page head) and read here from <html data-fx>:
+//   static  circles and grain, no motion (reduced motion, toggle off, or no JS)
+//   light   three circles drift (CSS transform animation only, no filter: blur)
+//   full    light, plus the circles drift slowly toward the pointer (transform only). No extra
+//           circles: more overlap would push secondary text and links under 7:1.
+// Motion pauses when the layer is off screen or the tab is hidden. The toggle is the WCAG 2.2.2
+// pause mechanism; its choice is remembered in localStorage ("fx": "on" | "off").
+// Purely decorative: aria-hidden, no pointer events, behind content (z-index -1).
+// Contrast: scripts/contrast-check.mjs checks text over all three circles plus grain, stacked.
+---
+
+<div class="fx" aria-hidden="true">
+  <div class="fx__layer">
+    <div class="fx__circle fx__circle--1"></div>
+    <div class="fx__circle fx__circle--2"></div>
+    <div class="fx__circle fx__circle--3"></div>
+  </div>
+  <div class="fx__grain"></div>
+</div>
+
+<div class="fx-controls">
+  <button type="button" class="fx-toggle" aria-pressed="true" hidden>
+    <span class="fx-toggle__track" aria-hidden="true">
+      <span class="fx-toggle__thumb"></span>
+    </span>
+    Background motion
+  </button>
+</div>
+
+<script>
+  const root = document.documentElement;
+  const fx = document.querySelector<HTMLElement>(".fx");
+  const button = document.querySelector<HTMLButtonElement>(".fx-toggle");
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+
+  if (fx && button) {
+    // The best tier this device earned (fx-tier.js may upgrade to "full" a second after load)
+    let best = root.dataset.fx === "full" ? "full" : "light";
+    new MutationObserver(() => {
+      if (root.dataset.fx === "full") best = "full";
+      sync();
+    }).observe(root, { attributes: true, attributeFilter: ["data-fx"] });
+
+    const moving = () => root.dataset.fx === "light" || root.dataset.fx === "full";
+    function sync() {
+      button!.setAttribute("aria-pressed", String(moving()));
+      button!.hidden = reduced.matches; // nothing moves anyway
+    }
+
+    button.addEventListener("click", () => {
+      const on = !moving();
+      root.dataset.fx = on ? best : "static";
+      try {
+        localStorage.setItem("fx", on ? "on" : "off");
+      } catch {
+        /* storage blocked: the choice lasts until reload */
+      }
+    });
+    reduced.addEventListener("change", () => {
+      root.dataset.fx = reduced.matches ? "static" : best;
+    });
+
+    // Pause off screen and in hidden tabs
+    let onScreen = true;
+    const pause = () => fx.toggleAttribute("data-paused", !onScreen || document.hidden);
+    new IntersectionObserver(([entry]) => {
+      onScreen = entry.isIntersecting;
+      pause();
+    }).observe(fx);
+    document.addEventListener("visibilitychange", pause);
+
+    // Full tier: the circle layer drifts a little toward the pointer, eased, transform only
+    let target = { x: 0, y: 0 };
+    const current = { x: 0, y: 0 };
+    let frame = 0;
+    const step = () => {
+      current.x += (target.x - current.x) * 0.05;
+      current.y += (target.y - current.y) * 0.05;
+      fx.style.setProperty("--fx-px", current.x.toFixed(3));
+      fx.style.setProperty("--fx-py", current.y.toFixed(3));
+      const settled = Math.abs(target.x - current.x) + Math.abs(target.y - current.y) < 0.002;
+      frame = settled ? 0 : requestAnimationFrame(step);
+    };
+    addEventListener(
+      "pointermove",
+      (e) => {
+        if (root.dataset.fx !== "full" || fx.hasAttribute("data-paused")) return;
+        target = { x: e.clientX / innerWidth - 0.5, y: e.clientY / innerHeight - 0.5 };
+        if (!frame) frame = requestAnimationFrame(step);
+      },
+      { passive: true },
+    );
+
+    sync();
+  }
+</script>
+
+<style is:global>
+  /* Global: the tier lives on <html>, outside this component's scope */
+  .fx {
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: -1;
+    height: 100lvh;
+    overflow: clip;
+    pointer-events: none;
+    /* Fade out at the bottom so the layer has no visible edge */
+    mask-image: linear-gradient(to bottom, #000 60%, transparent);
+  }
+  .fx__layer {
+    position: absolute;
+    inset: 0;
+    translate: calc(var(--fx-px, 0) * 3vmax) calc(var(--fx-py, 0) * 3vmax);
+  }
+  .fx__circle {
+    position: absolute;
+    width: var(--fx-size);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    /* A gradient that fades to transparent: soft edges without filter: blur */
+    background: radial-gradient(closest-side, var(--fx-color), transparent);
+  }
+  .fx__circle--1 {
+    --fx-size: 60vmax;
+    --fx-color: var(--fx-circle-1);
+    inset-block-start: -25vmax;
+    inset-inline-start: -15vmax;
+  }
+  .fx__circle--2 {
+    --fx-size: 50vmax;
+    --fx-color: var(--fx-circle-2);
+    inset-block-start: -5vmax;
+    inset-inline-end: -20vmax;
+  }
+  .fx__circle--3 {
+    --fx-size: 45vmax;
+    --fx-color: var(--fx-circle-3);
+    inset-block-start: 25vmax;
+    inset-inline-start: 25vw;
+  }
+  /* Static grain: a noise texture as a mask over the strongest text colour, so it suits both themes */
+  .fx__grain {
+    position: absolute;
+    inset: 0;
+    background: var(--text-strong);
+    opacity: var(--fx-grain-opacity);
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.6 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+    mask-size: 160px;
+  }
+
+  /* Motion: only in the light and full tiers (so never without JS, where it could not be paused) */
+  :root:is([data-fx="light"], [data-fx="full"]) .fx__circle {
+    animation: fx-drift var(--fx-duration, var(--motion-duration-ambient))
+      var(--motion-ease-ambient) infinite alternate;
+  }
+  :root:is([data-fx="light"], [data-fx="full"]) .fx__circle--2 {
+    --fx-duration: calc(var(--motion-duration-ambient) * 1.3);
+    animation-name: fx-drift-2;
+  }
+  :root:is([data-fx="light"], [data-fx="full"]) .fx__circle--3 {
+    --fx-duration: calc(var(--motion-duration-ambient) * 0.8);
+    animation-name: fx-drift-3;
+  }
+  .fx[data-paused] .fx__circle {
+    animation-play-state: paused;
+  }
+  @keyframes fx-drift {
+    to {
+      transform: translate3d(12vmax, 8vmax, 0) scale(1.1);
+    }
+  }
+  @keyframes fx-drift-2 {
+    to {
+      transform: translate3d(-10vmax, 10vmax, 0) scale(0.9);
+    }
+  }
+  @keyframes fx-drift-3 {
+    to {
+      transform: translate3d(8vmax, -9vmax, 0) scale(1.15);
+    }
+  }
+  /* Belt and braces: base.css already stops animation under reduced motion */
+  @media (prefers-reduced-motion: reduce) {
+    .fx__circle {
+      animation: none !important;
+    }
+  }
+  @media (forced-colors: active) {
+    .fx {
+      display: none;
+    }
+  }
+
+  .fx-controls {
+    display: flex;
+    justify-content: flex-end;
+  }
+  .fx-toggle:not([hidden]) {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-8);
+    min-height: var(--size-target);
+    padding: var(--space-4) var(--space-12);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-full);
+    background: var(--surface-page);
+    color: var(--text-primary);
+    font: inherit;
+    font-size: var(--type-size-body-2);
+    cursor: pointer;
+  }
+  .fx-toggle__track {
+    display: inline-flex;
+    align-items: center;
+    width: 2.25rem;
+    height: 1.25rem;
+    padding: 2px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-full);
+  }
+  .fx-toggle__thumb {
+    width: 0.875rem;
+    height: 0.875rem;
+    border-radius: 50%;
+    background: var(--text-secondary);
+    transition: translate var(--motion-duration-fast) var(--motion-ease-standard);
+  }
+  .fx-toggle[aria-pressed="true"] .fx-toggle__thumb {
+    translate: 1rem 0;
+    background: var(--text-strong);
+  }
+</style>

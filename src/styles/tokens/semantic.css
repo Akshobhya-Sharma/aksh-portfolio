@@ -80,10 +80,10 @@
   --tone-muted-surface: light-dark(var(--color-neutral-100), var(--color-neutral-800));
 
   /* ---- Landing effects (decorative, behind text) ---- */
-  --fx-circle-1: light-dark(rgb(166 75 26 / 0.1), rgb(240 162 122 / 0.06));
-  --fx-circle-2: light-dark(rgb(26 77 128 / 0.08), rgb(167 200 236 / 0.05));
-  --fx-circle-3: light-dark(rgb(12 107 74 / 0.07), rgb(111 208 168 / 0.05));
-  --fx-grain-opacity: 0.08;
+  --fx-circle-1: light-dark(rgb(166 75 26 / 0.06), rgb(240 162 122 / 0.045));
+  --fx-circle-2: light-dark(rgb(26 77 128 / 0.05), rgb(167 200 236 / 0.04));
+  --fx-circle-3: light-dark(rgb(12 107 74 / 0.05), rgb(111 208 168 / 0.04));
+  --fx-grain-opacity: 0.06;
 
   /* ---- Shadows ---- */
   --shadow-sm: 0 1px 2px light-dark(rgb(30 28 27 / 0.08), rgb(0 0 0 / 0.4));
@@ -91,5 +91,5 @@
   --shadow-lg: 0 16px 40px light-dark(rgb(30 28 27 / 0.14), rgb(0 0 0 / 0.6));
 }
 :root[data-theme="dark"] {
-  --fx-grain-opacity: 0.12; /* numbers cannot use light-dark() */
+  --fx-grain-opacity: 0.07; /* numbers cannot use light-dark() */
 }
