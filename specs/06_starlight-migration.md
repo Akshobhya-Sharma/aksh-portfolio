@@ -1,0 +1,140 @@
+# Spec: Starlight migration
+
+Type: build Status: in progress (unattended run, 2026-12-16) Branch: `starlight-migration`
+
+## Goal
+
+Move the site from a custom Astro 7 build to Astro Starlight, so Aksh can build and test his new Figma design straight away: a landing page with an effects system, a Starlight wiki (Home, Work, About, Notes, Experiments), light and dark themes from one token set, and case studies written as folder + images + MDX with no imports.
+
+## Context
+
+- Brief from the user (pasted 2026-12-16): phases 0 to 8 plus a handoff, run unattended.
+- Stack after migration: Astro 7.4+, `@astrojs/starlight` 0.43 (peer `astro ^7.2.10`), plain CSS custom properties, Node 24.
+- Content protection: `archive/case-studies/` holds byte-for-byte copies of `src/content/work/{figwrite,huana}.mdx` and `src/assets/work/` from `main`. `npm run check:archive` verifies the git blob hashes.
+- Out of bounds for agents: `design/`, `docs/`, `case_studies/`, `archive/` (read-only after creation), `main`.
+
+## Target folder structure
+
+```
+archive/                         read-only originals (README.md explains)
+src/
+  content.config.ts              docs collection: docsLoader() + docsSchema({ extend })
+  route-data.ts                  Starlight route middleware (summary -> description, etc.)
+  content/docs/
+    portfolio/index.mdx          wiki home, sidebar "Home"           -> /portfolio/
+    work/index.mdx               Work overview                       -> /work/
+    work/<slug>/index.mdx        one folder per case study           -> /work/<slug>/
+    work/<slug>/images/...       images beside the MDX, subfolders allowed
+    about/index.mdx              -> /about/
+    notes/index.mdx              -> /notes/        (notes/<slug>/index.mdx below it)
+    experiments/index.mdx        -> /experiments/  (experiments/<slug>/index.mdx below it)
+    kitchen-sink/index.mdx       draft sample using every component (dev only)
+    404.md                       Starlight's 404 content
+  components/
+    overrides/                   Starlight overrides only (Header, Sidebar, PageFrame, Footer, ...)
+    mdx/                         components auto-imported into every MDX file
+    landing/                     landing page parts (hero, effects layer, effects toggle, featured work)
+    ui/                          shared building blocks (Icon)
+  lib/                           helpers (image path resolution, collection queries)
+  data/components.ts             component registry (drives /styleguide and check:registry)
+  pages/index.astro              landing page (StarlightPage, splash)
+  pages/styleguide.astro         design workbench (noindex, not in sitemap)
+  styles/
+    tokens/primitives.css        raw values (colour ramps, type, space, radius, shadow, motion)
+    tokens/semantic.css          light and dark semantic tokens
+    starlight.css                semantic tokens -> Starlight --sl-* properties
+    base.css, prose.css, fonts.css
+docs-site/DESIGN-TOKENS.md       every token, light/dark values, Figma variable names
+templates/case-study.mdx         copy-me starter for a new case study folder
+scripts/                         a11y, contrast, check-registry, check-archive, shots, budget
+```
+
+## URL map
+
+| Old | New | Notes |
+| --- | --- | --- |
+| `/` (homepage: hero, skills, toolkit, projects, footer) | `/` landing placeholder | Skills, toolkit and contact copy moved verbatim to `/about/` |
+| `/#projects` | `/work/` | Hash anchors cannot redirect; header now links to `/work/` |
+| `/#connect` | `/about/#connect` | |
+| `/work/figwrite` | `/work/figwrite/` | Same path. Working copy is `draft: true`, so it is in dev only until published |
+| `/work/huana` | `/work/huana/` | As above |
+| `/components` (dev only) | `/styleguide/` | Built, `noindex`, excluded from the sitemap |
+| (none) | `/portfolio/`, `/about/`, `/notes/`, `/experiments/` | New wiki sections |
+| (none) | `/404.html`, `/sitemap-index.xml`, `/robots.txt` | Launch gaps closed |
+
+GitHub Pages serves `/work/figwrite` by redirecting to `/work/figwrite/`, so old links keep working once the case studies are published.
+
+## Component table
+
+| Component | Decision | Reason |
+| --- | --- | --- |
+| Header | Replace (Starlight `Header` override) | Starlight header gives search and the theme toggle; override restyles it and adds the nav links |
+| Footer | Replace (Starlight `Footer` override) | Keeps pagination; adds the "no tracking" line |
+| Hero, SkillSet, Toolkit, Projects, CategoryTile, ProjectCard | Delete | Homepage replaced by the new landing; their copy moves verbatim to `/about/` (skills, toolkit, contact) |
+| Icon | Keep (`components/ui/Icon.astro`) | Phosphor icons, inlined at build time, used by Callout and Link |
+| Link | Keep (mapped to MDX `a`) | Off-site links open in a new tab with icon and screen-reader text |
+| Callout | Keep | Has four tones (note, insight, warning, muted) plus label and title; Starlight Aside has no muted tone or label + title. `:::note` asides stay available and are themed |
+| Quote | Keep | No built-in equivalent |
+| Section | Keep | No built-in equivalent |
+| StatGrid, StatCard | Keep | No built-in equivalent; valid `dl` |
+| DataTable | Keep, fix duplicate-id bug | Caption + keyboard-scrollable region; no built-in equivalent |
+| Figure | Keep, extend | String `src` relative to the MDX file, `dark` variant, optional lightbox |
+| ImageGrid | Keep, extend | Adds `folder` prop and `dark` per image. Name kept so the case studies need no change |
+| ZoomCanvas | Keep | Used in both case studies; no-JS zoom and pan |
+| AsciiDiagram | Keep | No built-in equivalent |
+| CaseImage | Keep, extend | The shared image pipeline (AVIF/WebP, widths, sizes, quality 90) |
+| SideNav, PageNavList | Replace with Starlight table of contents | Starlight builds the "On this page" nav and the mobile version |
+| dev/Snippet | Replace with Starlight `Code` | Built-in code display on the styleguide |
+| BaseLayout, CaseStudy layout | Delete | Starlight provides the page frame |
+| Tabs, TabItem, Card, CardGrid, LinkCard, LinkButton, Aside, Badge, Steps, FileTree | Use built-ins | Auto-imported into every MDX file |
+| Accordion | Not built | Native `<details>`/`<summary>` already works in MDX and Starlight styles it |
+
+## New components
+
+| Component | Where | What |
+| --- | --- | --- |
+| Carousel | mdx/ | CSS scroll-snap list, keyboard-scrollable region, visible previous/next buttons (JS enhancement), no autoplay |
+| Video | mdx/ | Muted loop with controls, `playsinline`, poster; plays only in view and never under reduced motion |
+| Lightbox | mdx/ (also a Figure prop) | Link to the full-resolution file; with JS opens a native `<dialog>`, focus managed, Esc closes |
+| BeforeAfter | mdx/ | Two images compared with a labelled range input; without JS both images show stacked |
+| Featured work | landing/ | 2 to 3 case studies with `featured: true`, newest first |
+| Effects layer + toggle | landing/ | Light tier by default, full tier when earned, static under reduced motion, remembered on/off toggle |
+| Header, Sidebar, PageFrame, Footer, PageTitle | overrides/ | Minimal Starlight overrides, documented in each file |
+
+## Files to delete
+
+- `src/components/{CategoryTile,Footer,Header,Hero,Projects,ProjectCard,SkillSet,Toolkit}.astro`
+- `src/components/case-study/{SideNav,PageNavList}.astro` (the rest move to `src/components/mdx/`)
+- `src/components/dev/Snippet.astro`
+- `src/layouts/BaseLayout.astro`, `src/layouts/CaseStudy.astro`
+- `src/pages/[dev].astro`, `src/pages/work/[slug].astro` (`src/pages/index.astro` is rewritten)
+- `src/data/home.ts`
+- `src/content/work/` (after migration; originals are in `archive/`), `src/assets/work/` (images move beside each MDX file)
+- `src/styles/tokens.css`, `src/styles/main.css` (replaced by `tokens/`, `base.css`, `starlight.css`)
+- `public/images/` (homepage card images; covers now live in each case-study folder)
+- Dependency `@astrojs/mdx` as a direct dependency (Starlight adds MDX itself)
+
+## Decisions made while you were away
+
+Each entry: what was chosen, the alternative, and how to reverse it.
+
+1. **Spec file name** `specs/06_starlight-migration.md` (underscore), matching the existing files on disk. Alternative: `specs/06 starlight-migration.md` as written in the brief. Reverse: `git mv` the file.
+2. **Wiki home at `/portfolio/`** (`src/content/docs/portfolio/index.mdx`), labelled "Home" in the sidebar; the landing CTA "Explore my portfolio" points there. Alternatives: `/wiki/`, `/home/`, `/explore/`. Reverse: rename the folder, update the sidebar entry in `astro.config.mjs` and `landing.cta.href` in `src/pages/index.astro`.
+3. **Landing is a custom page** (`src/pages/index.astro` using `StarlightPage`, splash template). It keeps Starlight's header, search, theme toggle and SEO tags, while its own CSS and scripts load on `/` only. Alternative: `src/content/docs/index.mdx` with a `Hero` override (its CSS would load on every wiki page). Reverse: move the markup into a Hero override.
+4. **Global components with `astro-auto-import`** (MIT, about 6KB, build-time only, written by Starlight's lead maintainer, peer `astro ^7.2.4`). Starlight's docs only document per-file imports, so this is the standard community route. Alternative: a local remark plugin that injects the same import lines. Reverse: remove the integration and add import lines to each MDX file.
+5. **Callout kept, not replaced by Aside.** Alternative: map note/insight/warning to Aside note/tip/caution and drop muted. Reverse: swap usages and delete `Callout.astro`.
+6. **`ImageGrid` name kept** (it is the "Gallery"). Alternative: rename to `Gallery`. Reverse: rename the file and registry entry, update MDX usages.
+7. **No Accordion component.** Native `<details>` is the Starlight-friendly equivalent. Reverse: build `Accordion.astro` in `src/components/mdx/`.
+8. **Working copies are drafts**, so the production build has no case studies: `/work/figwrite/` and `/work/huana/` 404 in production until `draft: false`. The URL is unchanged. Reverse: set `draft: false` in each `index.mdx`.
+9. **Homepage copy moved verbatim to `/about/`** (hero intro, skill set, toolkit, contact lines, footer lines from `src/data/home.ts`), so nothing you wrote is lost when the old homepage is deleted. Reverse: delete or rewrite `src/content/docs/about/index.mdx`.
+10. **Theme without JS follows the OS** (`prefers-color-scheme`); Starlight's script then applies the saved choice. Alternative: Starlight's default (dark until the script runs). Reverse: remove the `:root:not([data-theme])` media block in `tokens/semantic.css`.
+
+(Later phases append to this list.)
+
+## Acceptance
+
+- [ ] `npm run check` passes (format, lint, types, build, contrast, registry, archive).
+- [ ] `npm run a11y` passes in light and dark themes.
+- [ ] Archive hashes match `main`.
+- [ ] A new case study needs only a folder, images and an MDX file.
+- [ ] Budgets in CLAUDE.md met and reported (landing light tier, landing full tier, wiki page).
