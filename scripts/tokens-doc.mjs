@@ -59,7 +59,7 @@ const darkOverrides = Object.fromEntries(
 const LD = /light-dark\(\s*((?:[^,()]|\([^()]*\))+),\s*((?:[^()]|\([^()]*\))+)\)/g;
 const split = (value) => [
   value.replace(LD, (_, l) => l.trim()),
-  value.replace(LD, (_, l, d) => d.trim()),
+  value.replace(LD, (...m) => m[2].trim()),
 ];
 const show = (v) => `\`${v.replace(/var\((--[\w-]+)\)/g, "$1")}\``;
 

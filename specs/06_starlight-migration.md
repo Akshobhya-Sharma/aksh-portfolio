@@ -142,6 +142,14 @@ Each entry: what was chosen, the alternative, and how to reverse it.
 21. **Landing effect colours** are kept faint (alpha 0.05 to 0.1) so link text over all three circles stacked still reaches 7:1; `npm run contrast` checks that worst case. Reverse: raise the alphas in `--fx-circle-*` and accept the lower ratio, or keep text off the circles.
 22. **Token docs are generated.** `npm run tokens` writes `docs-site/DESIGN-TOKENS.md` and a DTCG `docs-site/tokens.json` from the CSS; `npm run check` fails if they are stale. Alternative: a hand-written table. Reverse: delete the script and the `tokens -- --check` step.
 
+23. **Case-study frontmatter changes** (the only edits besides imports and paths): `accent: color-accent-figwrite` became `accent: figwrite` (new accent names), cover `src` points at `./images/`, `draft: true`, and `featured: true` was added so the landing page has something to show in dev. `category: design-coding` is left in place but ignored by the new schema. Reverse: edit the frontmatter.
+24. **Image props take paths.** `src="./images/x.png"` in Figure, ImageGrid and ZoomCanvas resolves relative to the MDX file (`src/lib/images.ts`), replacing the old `import x from ...` lines. Imported images still work. Reverse: none needed; imports remain supported.
+25. **Cover, summary and accent bar** render through a `PageTitle` override for any page that sets them, as the old case-study layout did. Reverse: remove `PageTitle` from `components` in the config.
+26. **Images moved with `git mv`** from `src/assets/work/<slug>/` to `src/content/docs/work/<slug>/images/` with their file names unchanged (including the spaces in `firstDesigns_Application - 1.png`), so history follows them. Reverse: move them back.
+
+27. **Unreferenced media pruned after the build** (`src/integrations/prune-assets.mjs`). Plain image paths need a glob over `src/content/docs`, and Vite emits every globbed file, including images of draft pages (13 MB, publicly reachable at hashed URLs). The integration deletes files in `dist/_astro` that no built HTML, CSS, JS or XML mentions. Alternative: per-file image imports (what the brief rules out). Reverse: remove `pruneAssets()` from the config.
+28. **Registry rewritten in Phase 3** (planned for Phase 7) because its import lines stopped making sense once components became global. Entries now carry `source` (custom, starlight, markdown) and snippets with paths into `src/content/docs/kitchen-sink/images/`; `check:registry` checks registry and auto-import list match both ways. Reverse: `git checkout main -- src/data/components.ts scripts/check-registry.mjs`.
+
 (Later phases append to this list.)
 
 ## Acceptance

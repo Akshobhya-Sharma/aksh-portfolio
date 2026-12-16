@@ -1,10 +1,10 @@
 ---
-import type { ImageMetadata } from "astro";
+import type { ImageSource } from "../../lib/images";
 import CaseImage from "../ui/CaseImage.astro";
 
 interface Props {
   id: string; // unique per page: names the radio group and its ids
-  src: ImageMetadata;
+  src: ImageSource; // "./images/x.png" relative to the MDX file, or an imported image
   alt: string;
   caption?: string;
   height?: string; // frame height, any CSS length (rem, dvh)

@@ -1,5 +1,7 @@
-// Registry for the dev-only /components page. importLine is exactly what an author writes
-// at the top of src/content/work/<slug>.mdx. scripts/check-registry.mjs verifies the paths resolve.
+// Component registry: drives /styleguide/ and `npm run check:registry`.
+// Every component in src/components/mdx/ that is auto-imported (src/integrations/mdx-globals.mjs)
+// needs an entry here. Snippets are exactly what an author writes in MDX: no import lines.
+// Image paths in snippets resolve from src/content/docs/kitchen-sink/, where the placeholders live.
 
 export interface ComponentVariant {
   name: string;
@@ -8,18 +10,19 @@ export interface ComponentVariant {
 export interface ComponentEntry {
   id: string;
   name: string;
-  importLine: string;
+  /** custom: ours, in src/components/mdx/. starlight: a Starlight built-in. markdown: no component. */
+  source: "custom" | "starlight" | "markdown";
+  /** Component files this entry documents, if not just `name` (e.g. StatGrid + StatCard). */
+  covers?: string[];
   variants: ComponentVariant[];
   howTo: string[];
 }
-
-const imp = (name: string) => `import ${name} from "../../components/mdx/${name}.astro";`;
 
 export const components: ComponentEntry[] = [
   {
     id: "callout",
     name: "Callout",
-    importLine: imp("Callout"),
+    source: "custom",
     variants: [
       {
         name: "note",
@@ -45,7 +48,8 @@ export const components: ComponentEntry[] = [
   {
     id: "statcard",
     name: "StatCard",
-    importLine: `${imp("StatGrid")}\n${imp("StatCard")}`,
+    source: "custom",
+    covers: ["StatGrid", "StatCard"],
     variants: [
       {
         name: "three in a grid",
@@ -60,7 +64,7 @@ export const components: ComponentEntry[] = [
   {
     id: "datatable",
     name: "DataTable",
-    importLine: imp("DataTable"),
+    source: "custom",
     variants: [
       {
         name: "markdown table",
@@ -75,15 +79,15 @@ export const components: ComponentEntry[] = [
   {
     id: "figure",
     name: "Figure",
-    importLine: `${imp("Figure")}\nimport placeholder from "../../assets/work/_examples/placeholder.svg";`,
+    source: "custom",
     variants: [
       {
         name: "with caption",
-        snippet: `<Figure src={placeholder} alt="Placeholder: describe what the image is for" caption="Placeholder caption" />`,
+        snippet: `<Figure src="./images/placeholder.svg" alt="Placeholder: describe what the image is for" caption="Placeholder caption" />`,
       },
       {
         name: "decorative",
-        snippet: `<Figure src={placeholder} alt="" decorative />`,
+        snippet: `<Figure src="./images/placeholder.svg" alt="" decorative />`,
       },
     ],
     howTo: [
@@ -94,7 +98,7 @@ export const components: ComponentEntry[] = [
   {
     id: "quote",
     name: "Quote",
-    importLine: imp("Quote"),
+    source: "custom",
     variants: [
       {
         name: "with cite",
@@ -112,7 +116,7 @@ export const components: ComponentEntry[] = [
   {
     id: "section",
     name: "Section",
-    importLine: imp("Section"),
+    source: "custom",
     variants: [
       {
         name: "light",
@@ -141,12 +145,11 @@ Placeholder text.
   {
     id: "imagegrid",
     name: "ImageGrid",
-    importLine: `${imp("ImageGrid")}
-import placeholder from "../../assets/work/_examples/placeholder.svg";`,
+    source: "custom",
     variants: [
       {
         name: "one image",
-        snippet: `<ImageGrid images={[{ src: placeholder, alt: "Placeholder: what this image shows" }]} />`,
+        snippet: `<ImageGrid images={[{ src: "./images/placeholder.svg", alt: "Placeholder: what this image shows" }]} />`,
       },
       {
         name: "three images",
@@ -154,9 +157,9 @@ import placeholder from "../../assets/work/_examples/placeholder.svg";`,
   label="Placeholder group name"
   caption="Placeholder overall caption"
   images={[
-    { src: placeholder, alt: "Placeholder: first image", caption: "Placeholder caption" },
-    { src: placeholder, alt: "Placeholder: second image" },
-    { src: placeholder, alt: "Placeholder: third image" },
+    { src: "./images/placeholder.svg", alt: "Placeholder: first image", caption: "Placeholder caption" },
+    { src: "./images/placeholder.svg", alt: "Placeholder: second image" },
+    { src: "./images/placeholder.svg", alt: "Placeholder: third image" },
   ]}
 />`,
       },
@@ -164,11 +167,11 @@ import placeholder from "../../assets/work/_examples/placeholder.svg";`,
         name: "five images",
         snippet: `<ImageGrid
   images={[
-    { src: placeholder, alt: "Placeholder: first image" },
-    { src: placeholder, alt: "Placeholder: second image" },
-    { src: placeholder, alt: "Placeholder: third image" },
-    { src: placeholder, alt: "Placeholder: fourth image" },
-    { src: placeholder, alt: "Placeholder: fifth image" },
+    { src: "./images/placeholder.svg", alt: "Placeholder: first image" },
+    { src: "./images/placeholder.svg", alt: "Placeholder: second image" },
+    { src: "./images/placeholder.svg", alt: "Placeholder: third image" },
+    { src: "./images/placeholder.svg", alt: "Placeholder: fourth image" },
+    { src: "./images/placeholder.svg", alt: "Placeholder: fifth image" },
   ]}
 />`,
       },
@@ -176,20 +179,19 @@ import placeholder from "../../assets/work/_examples/placeholder.svg";`,
     howTo: [
       "Use an ImageGrid to show several mockups together. The layout adjusts to the number of images: 1, 2, 3, 4, or 5 and more. Every image needs alt text. Captions are optional.",
       "Write alt text for each image that says what it shows for the reader. Do not repeat the caption. Use an empty alt only for decoration.",
-      "Import each image, then list them in reading order in the images prop. label names the list for screen readers and is optional. On a narrow screen the images stack in one column.",
+      "List the images in reading order in the images prop, with paths relative to the MDX file. label names the list for screen readers and is optional. On a narrow screen the images stack in one column.",
     ],
   },
   {
     id: "zoomcanvas",
     name: "ZoomCanvas",
-    importLine: `${imp("ZoomCanvas")}
-import flow from "../../assets/work/huana/development-pipeline.svg";`,
+    source: "custom",
     variants: [
       {
         name: "wide diagram",
         snippet: `<ZoomCanvas
   id="flow-diagram"
-  src={flow}
+  src="./images/placeholder-wide.svg"
   alt="Placeholder: describe the diagram"
   caption="Placeholder caption"
   height="16rem"
@@ -204,7 +206,7 @@ import flow from "../../assets/work/huana/development-pipeline.svg";`,
   {
     id: "asciidiagram",
     name: "AsciiDiagram",
-    importLine: imp("AsciiDiagram"),
+    source: "custom",
     variants: [
       {
         name: "sign-up flow",
@@ -220,7 +222,7 @@ import flow from "../../assets/work/huana/development-pipeline.svg";`,
   {
     id: "plain-markdown",
     name: "Plain markdown",
-    importLine: "No import needed.",
+    source: "markdown",
     variants: [
       {
         name: "table",
@@ -235,6 +237,15 @@ import flow from "../../assets/work/huana/development-pipeline.svg";`,
       "Tables and code blocks in plain markdown are styled already. No wrapper needed.",
       "Table: use a plain markdown table for short tables with two or three columns. For wider tables, use DataTable so they scroll without moving the page.",
       "Code: use a fenced code block and add the language after the opening backticks, for example ```ts. Code is highlighted at build time.",
+    ],
+  },
+  {
+    id: "entrylist",
+    name: "EntryList",
+    source: "custom",
+    variants: [{ name: "a section", snippet: `<EntryList section="work" />` }],
+    howTo: [
+      "Lists every published page in a section folder, newest first, as link cards. Each section's index.mdx uses it, so a new page appears without editing anything else.",
     ],
   },
 ];

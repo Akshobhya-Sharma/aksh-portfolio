@@ -1,76 +1,83 @@
 ---
-# Copy this file to src/content/work/<slug>.mdx. The slug becomes the URL /work/<slug>
-# and must match the project's slug in src/data/home.ts.
-title: Project name # shown as the h1 and in the browser tab
-summary: One-line summary. # shown under the title and used as the meta description
-category: design-coding # a category id from `categoryIds` in src/data/home.ts
-accent: color-accent-huana # an accent token name from src/data/home.ts; decoration only
-width: default # default (about 70 characters per line) or wide. Never name this field layout.
-date: 2026-01-01 # YYYY-MM-DD
-draft: true # true = shown in dev only, left out of the build. Set false to publish.
-# Optional cover. Put the image in src/assets/work/<slug>/ and write real alt text:
+# NEW CASE STUDY
+# 1. Create a folder: src/content/docs/work/<slug>/  (the slug becomes the URL /work/<slug>/)
+# 2. Copy this file into it as index.mdx, and put images in an images/ folder beside it.
+#    Subfolders are fine: images/onboarding/step-1.png
+# 3. Write. No import lines and no edits anywhere else: the sidebar, the Work list and the
+#    landing page (if featured) pick it up on their own.
+title: Project name # the h1, the browser tab and the sidebar label
+summary: One-line summary. # shown under the title; also the meta and social description
+date: 2026-01-01 # YYYY-MM-DD; lists are sorted newest first
+tags: [] # e.g. [accessibility, figma]
+accent: home # decoration only; one of the names in src/lib/accents.ts
+featured: false # true = one of up to three case studies on the landing page
+width: default # default (about 70 characters per line) or wide
+draft: true # true = dev only (`npm run dev`). Set false to publish.
+# Optional cover, shown under the summary. Alt text is required.
 # cover:
-#   src: ../../assets/work/<slug>/cover.png
+#   src: ./images/cover.png
 #   alt: What the image shows
+# Optional sidebar order (lower comes first; otherwise alphabetical by folder name):
+# sidebar:
+#   order: 1
 ---
 
-import Callout from "../../components/mdx/Callout.astro";
-import StatGrid from "../../components/mdx/StatGrid.astro";
-import StatCard from "../../components/mdx/StatCard.astro";
-import DataTable from "../../components/mdx/DataTable.astro";
-import Figure from "../../components/mdx/Figure.astro";
-import Quote from "../../components/mdx/Quote.astro";
-import Section from "../../components/mdx/Section.astro";
-import placeholder from "../../assets/work/_examples/placeholder.svg";
-
-{/* Each ## heading becomes an item in the "on this page" nav. Keep them in sentence case. */}
-
-{/* Use at least one ## heading. The nav is built from ## only (### is not listed), and with no ## the layout breaks at desktop widths. */}
+{/* Every ## and ### heading appears in "On this page". Use sentence case. */}
 
 ## Overview
 
-Write the text here.
+Write the text here. Plain Markdown works: **bold**, _italic_, [links](https://example.com) (links to other sites open in a new tab and say so), lists and tables.
 
-{/* Callout: tone is note, insight, warning or muted (a mild aside). */}
+{/* IMAGES. Plain Markdown is enough: ![alt text](./images/screen.png) */}
 
-<Callout tone="note">Short point to notice.</Callout>
+{/* Alt text says what the image shows or is for. Never start with "image of". */}
 
-## Section two
+{/* Export from Figma at 2x, PNG for UI and text, JPG for photos. See CLAUDE.md "Images". */}
 
-{/* StatCard: only real values from your own notes or data. Always inside StatGrid. */}
+![What this screen shows](./images/screen.png)
+
+{/* Figure adds a caption, a dark-theme version and an optional full-size view (lightbox): */}
+
+{/* <Figure src="./images/flow.png" dark="./images/flow-dark.png" alt="..." caption="..." lightbox /> */}
+
+## Process
+
+{/* Callout tones: note, insight, warning, muted. Starlight asides also work: :::note ... ::: */}
+
+<Callout tone="insight" title="Optional title">
+  What you learned.
+</Callout>
+
+{/* ImageGrid: a list of images, or every image in a folder (file-name order) with one alt each: */}
+
+{/* <ImageGrid folder="./images/onboarding" alts={["First step", "Second step"]} caption="..." /> */}
+
+<ImageGrid
+  label="Screens"
+  images={[
+    { src: "./images/a.png", alt: "What A shows" },
+    { src: "./images/b.png", alt: "What B shows" },
+  ]}
+/>
+
+{/* StatCard: only real numbers from your own notes or data. Always inside StatGrid. */}
 
 <StatGrid>
   <StatCard value="[value]" label="[what it measures]" />
 </StatGrid>
 
-{/* DataTable: for wide tables. caption is required. Blank lines around the table. */}
+{/* DataTable: a caption for screen readers and a keyboard-scrollable box for wide tables. */}
 
 <DataTable caption="What this table shows">
 
-| Column A | Column B | Column C |
-| -------- | -------- | -------- |
-| [cell]   | [cell]   | [cell]   |
+| Column A | Column B |
+| -------- | -------- |
+| [cell]   | [cell]   |
 
 </DataTable>
 
-{/* Figure: alt says what the image is for. Use alt="" with decorative only for decoration. */}
-
-<Figure src={placeholder} alt="What this image is for" caption="Caption" />
-
-{/* Quote: add cite to credit a person; without it, it is a highlighted statement. */}
+## Outcome
 
 <Quote cite="Name, role">What they said.</Quote>
 
-{/* Section: gives the content a background (tone is light or tint). labelledby is the heading id, optional. Blank lines around the content. */}
-
-<Section tone="light" labelledby="highlighted-part">
-
-### Highlighted part
-
-Text on a background.
-
-</Section>
-
-```ts
-// Fenced code: add the language after the backticks.
-```
+{/* More components (Carousel, Video, BeforeAfter, Lightbox, ZoomCanvas, Section, Tabs, Steps, Cards, Badges): see /styleguide/ and, in dev, /kitchen-sink/. */}

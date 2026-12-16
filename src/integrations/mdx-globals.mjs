@@ -12,7 +12,19 @@ import { fileURLToPath } from "node:url";
 const mdx = "./src/components/mdx";
 
 /** Custom components. The file name is the tag name: Figure.astro -> <Figure />. */
-export const mdxComponents = [`${mdx}/EntryList.astro`];
+export const mdxComponents = [
+  `${mdx}/AsciiDiagram.astro`,
+  `${mdx}/Callout.astro`,
+  `${mdx}/DataTable.astro`,
+  `${mdx}/EntryList.astro`,
+  `${mdx}/Figure.astro`,
+  `${mdx}/ImageGrid.astro`,
+  `${mdx}/Quote.astro`,
+  `${mdx}/Section.astro`,
+  `${mdx}/StatCard.astro`,
+  `${mdx}/StatGrid.astro`,
+  `${mdx}/ZoomCanvas.astro`,
+];
 
 /** Starlight built-ins, by name. */
 export const starlightComponents = [

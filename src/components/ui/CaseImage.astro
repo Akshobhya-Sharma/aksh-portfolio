@@ -2,22 +2,23 @@
 // Shared image pipeline for Figure, ImageGrid and ZoomCanvas, so none of them can drift into a blurry variant.
 // Sharp's default AVIF quality is 50, which smears text in screenshots; quality 90 keeps it crisp.
 import { Image, Picture } from "astro:assets";
-import type { ImageMetadata } from "astro";
+import { currentFile, resolveImage, type ImageSource } from "../../lib/images";
 
 interface Props {
-  src: ImageMetadata;
+  src: ImageSource; // resolved relative to the MDX file being rendered
   alt: string;
   eager?: boolean;
   widths?: number[]; // capped to the source width by Astro
   sizes?: string;
 }
 const {
-  src,
+  src: source,
   alt,
   eager = false,
   widths = [640, 960, 1280, 1920],
   sizes = "(min-width: 1024px) 60rem, 100vw",
 } = Astro.props;
+const src = await resolveImage(source, currentFile(Astro.locals));
 const isSvg = src.format === "svg"; // vector: passed through, no AVIF/WebP
 const loading = eager ? "eager" : "lazy";
 const fetchpriority = eager ? "high" : undefined;

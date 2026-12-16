@@ -7,6 +7,7 @@ import AutoImport from "astro-auto-import";
 import { readFileSync } from "node:fs";
 import { ExpressiveCodeTheme } from "@astrojs/starlight/expressive-code";
 import { mdxElementMap, mdxImports } from "./src/integrations/mdx-globals.mjs";
+import { pruneAssets } from "./src/integrations/prune-assets.mjs";
 
 const site = "https://uxaksh.ca";
 const ogImage = `${site}/open-graph-image.png`;
@@ -65,6 +66,7 @@ export default defineConfig({
         Header: "./src/components/overrides/Header.astro",
         PageFrame: "./src/components/overrides/PageFrame.astro",
         Sidebar: "./src/components/overrides/Sidebar.astro",
+        PageTitle: "./src/components/overrides/PageTitle.astro",
         Footer: "./src/components/overrides/Footer.astro",
       },
       // Each section is a folder in src/content/docs; its index.mdx is the "Overview" entry.
@@ -94,5 +96,6 @@ export default defineConfig({
     mdx({ optimize: { ignoreElementNames: ["a"] } }),
     AutoImport({ imports: mdxImports }),
     mdxElementMap(),
+    pruneAssets(),
   ],
 });
