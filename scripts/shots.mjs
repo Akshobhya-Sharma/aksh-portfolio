@@ -16,7 +16,8 @@ const args = process.argv.slice(2);
 const flag = (name) => args.includes(`--${name}`);
 const option = (name) => args.find((a) => a.startsWith(`--${name}=`))?.split("=")[1];
 
-const defaultRoutes = ["/", "/portfolio/", "/work/", "/about/", "/styleguide/"];
+// kitchen-sink is a draft: dev only (skipped with --build)
+const defaultRoutes = ["/", "/portfolio/", "/work/", "/about/", "/styleguide/", "/kitchen-sink/"];
 // Routes may omit the leading slash (Git Bash rewrites "/about/" into a Windows path)
 const routes = args
   .filter((a) => !a.startsWith("--"))

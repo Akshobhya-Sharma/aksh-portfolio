@@ -5,6 +5,7 @@
 // smaller than AVIF 90 with no visible change to small UI text. Sharp's default (50) smears it.
 import { getImage } from "astro:assets";
 import type { ImageMetadata } from "astro";
+import { routeEntry } from "./images";
 import { WIDTHS } from "./sizes";
 
 export const QUALITY = { avif: 75, webp: 90 } as const;
@@ -20,5 +21,6 @@ export async function pictureSources(src: ImageMetadata, widths: number[] = WIDT
 
 /** True on pages with `width: wide` in their frontmatter. */
 export function isWide(locals: App.Locals): boolean {
-  return (locals.starlightRoute?.entry?.data as { width?: string } | undefined)?.width === "wide";
+  const entry = routeEntry(locals) as { data?: { width?: string } } | undefined;
+  return entry?.data?.width === "wide";
 }

@@ -19,9 +19,21 @@ const videos = import.meta.glob<string>("/src/content/docs/**/*.{mp4,webm}", {
 
 export type ImageSource = ImageMetadata | string;
 
-/** The MDX file being rendered, as "/src/content/docs/...", from Starlight's route data. */
+/** Starlight's current entry, or undefined. Starlight's getter throws until a page sets the route,
+ *  and Astro may render a StarlightPage slot (the styleguide) before that happens. */
+export function routeEntry(locals: App.Locals): unknown {
+  try {
+    return locals.starlightRoute?.entry;
+  } catch {
+    return undefined;
+  }
+}
+
+/** The MDX file being rendered, as "/src/content/docs/...", from Starlight's route data
+ *  (or locals.contentFile, see src/env.d.ts). */
 export function currentFile(locals: App.Locals): string | undefined {
-  const path = (locals.starlightRoute?.entry as { filePath?: string } | undefined)?.filePath;
+  const path =
+    locals.contentFile ?? (routeEntry(locals) as { filePath?: string } | undefined)?.filePath;
   return path ? `/${path.replace(/^\.?\//, "").replaceAll("\\", "/")}` : undefined;
 }
 

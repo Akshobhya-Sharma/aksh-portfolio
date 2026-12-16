@@ -173,6 +173,11 @@ Each entry: what was chosen, the alternative, and how to reverse it.
 46. **Effect tokens lowered** so text keeps 7:1 over the worst case (all circles stacked plus grain at its densest): `--fx-circle-1` 0.1/0.06 to 0.06/0.045, `--fx-circle-2` 0.08/0.05 to 0.05/0.04, `--fx-circle-3` 0.07/0.05 to 0.05/0.04 (light/dark alpha), `--fx-grain-opacity` 0.08/0.12 to 0.06/0.07. The contrast check now includes `--text-secondary` and grain. Reverse: restore the values; `npm run contrast` will report what fails.
 47. **Motion toggle** ("Background motion", `aria-pressed`) sits under the hero, remembered in localStorage `fx` ("on"/"off", try/catch). Hidden under reduced motion, where nothing moves. Grain is a static SVG noise mask coloured with `--text-strong`, so no new token. `?fx=static|light|full` forces a tier for testing (the probe usually fails in dev, where Vite loads modules during it). Motion pauses off screen and in hidden tabs.
 
+48. **The styleguide renders the kitchen sink live, in production too** (`getEntry` + `render`), so it always shows every component exactly as authored, and it ships with /styleguide/ (noindex, not in the sitemap or site search). Placeholder images ship with it. Alternative: styleguide in dev only. Reverse: wrap the `<Content />` block in `import.meta.env.DEV`.
+49. **Tokens on the styleguide come from `docs-site/tokens.json`** (generated, Figma paths), so a new token shows up without editing the page. Light and dark sit side by side through `color-scheme` on each panel (`light-dark()` follows it). Grain opacity is a number, not shown in the panels.
+50. **`Effects` has a `demo` prop** for side-by-side tiers; circle sizes moved from viewport units to container units (`cqmax`), the same on the landing page, where the layer is the viewport's size.
+51. **`locals.starlightRoute` is read through `routeEntry()`** (`src/lib/images.ts`): Astro may render a `StarlightPage` slot before the route is set, and Starlight's getter throws. `locals.contentFile` (typed in `src/env.d.ts`) lets a page render another entry's MDX with its relative image paths.
+
 (Later phases append to this list.)
 
 ## Acceptance
