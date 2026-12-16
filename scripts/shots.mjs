@@ -6,6 +6,7 @@
 //   npm run shots -- --build            the built site (run `npm run build` first)
 //   npm run shots -- --motion           let animations run (default: reduced motion, static frame)
 //   npm run shots -- --widths=375,1440  other widths
+/* global document */ // page.evaluate callbacks run in the browser
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import puppeteer from "puppeteer-core";
