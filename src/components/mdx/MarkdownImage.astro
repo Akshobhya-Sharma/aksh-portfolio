@@ -1,0 +1,19 @@
+---
+// Renders plain Markdown images, ![alt](./images/x.png), through the shared image pipeline.
+// Wired up as MDX's `img` in src/integrations/mdx-globals.mjs; authors never use it by name.
+import type { ImageMetadata } from "astro";
+import CaseImage from "../ui/CaseImage.astro";
+
+interface Props {
+  src: ImageMetadata | string;
+  alt?: string;
+  title?: string;
+}
+const { src, alt = "", title } = Astro.props;
+---
+
+{typeof src === "string" ? (
+  <img src={src} alt={alt} title={title} loading="lazy" decoding="async" />
+) : (
+  <CaseImage src={src} alt={alt} />
+)}

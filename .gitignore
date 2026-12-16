@@ -32,3 +32,6 @@ design/
 
 # Private project log (local only)
 docs/
+
+# Screenshots from npm run shots (local only)
+screenshots/

@@ -1,0 +1,24 @@
+---
+// Starlight's page frame, plus two styling hooks on a display: contents wrapper:
+// - data-width: frontmatter `width: wide` widens the content column (see base.css)
+// - data-section: the first path segment (work, notes, ...) for per-section styling
+import Default from "@astrojs/starlight/components/PageFrame.astro";
+
+const { entry, id } = Astro.locals.starlightRoute;
+const width = (entry.data as { width?: string }).width ?? "default";
+const section = id.split("/")[0] || "landing";
+---
+
+<div class="frame" data-width={width} data-section={section}>
+  <Default>
+    <slot name="header" slot="header" />
+    <slot name="sidebar" slot="sidebar" />
+    <slot />
+  </Default>
+</div>
+
+<style>
+  .frame {
+    display: contents;
+  }
+</style>

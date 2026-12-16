@@ -2,7 +2,7 @@
 // Links to other sites open in a new tab, announced to screen readers and marked with an icon.
 // Same-site, hash and mailto links render as a plain <a>. MDX case studies map `a` to this component.
 import type { HTMLAttributes } from "astro/types";
-import Icon from "./Icon.astro";
+import Icon from "../ui/Icon.astro";
 
 type Props = HTMLAttributes<"a">;
 const { href, class: className, ...rest } = Astro.props;

@@ -9,7 +9,7 @@ const from = resolve(root, "src/content/work");
 const imports = new Set();
 // Template-literal helper paths: expand `${name}` using the names passed to imp("...").
 for (const [, name] of source.matchAll(/imp\("(\w+)"\)/g))
-  imports.add(`../../components/case-study/${name}.astro`);
+  imports.add(`../../components/mdx/${name}.astro`);
 for (const [, p] of source.matchAll(/from "(\.\.\/[^"$]+)"/g)) imports.add(p);
 
 // The template is copied into src/content/work, so its imports resolve from there too.

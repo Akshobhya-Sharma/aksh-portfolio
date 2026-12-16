@@ -1,0 +1,81 @@
+---
+// Starlight's header parts in our own layout: logo | search | nav + theme toggle.
+// Below 50rem the nav and toggle live in the sidebar menu, except on pages with no sidebar
+// (the landing page), which keep the toggle in the header so it is always reachable.
+import Search from "@astrojs/starlight/components/Search.astro";
+import ThemeSelect from "@astrojs/starlight/components/ThemeSelect.astro";
+import SiteTitle from "./SiteTitle.astro";
+
+const { hasSidebar } = Astro.locals.starlightRoute;
+const nav = [
+  { label: "work", href: "/work/" },
+  { label: "about", href: "/about/" },
+];
+const path = Astro.url.pathname;
+---
+
+<div class="site-header">
+  <div class="site-header__title">
+    <SiteTitle />
+  </div>
+  <div class="site-header__search print:hidden">
+    <Search />
+  </div>
+  <div class="site-header__end print:hidden">
+    <nav class="sl-hidden md:sl-flex" aria-label="Primary">
+      {/* eslint-disable-next-line astro/jsx-a11y/no-redundant-roles */}
+      <ul class="site-header__nav" role="list">
+        {nav.map((item) => (
+          <li>
+            <a href={item.href} aria-current={path.startsWith(item.href) ? "page" : undefined}>
+              {item.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+    <div class:list={["site-header__theme", { "sl-hidden md:sl-flex": hasSidebar }]}>
+      <ThemeSelect />
+    </div>
+  </div>
+</div>
+
+<style>
+  .site-header {
+    display: flex;
+    align-items: center;
+    gap: var(--sl-nav-gap);
+    height: 100%;
+  }
+  .site-header__search {
+    display: flex;
+    flex: 1;
+    justify-content: center;
+  }
+  .site-header__end {
+    display: flex;
+    align-items: center;
+    gap: var(--space-24);
+  }
+  .site-header__nav {
+    display: flex;
+    gap: var(--space-24);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .site-header__nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--target-size);
+    color: var(--text-link);
+    font-size: var(--text-subtitle);
+    letter-spacing: var(--tracking-subtitle);
+    text-decoration: none;
+  }
+  .site-header__nav a:hover,
+  .site-header__nav a[aria-current="page"] {
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+</style>

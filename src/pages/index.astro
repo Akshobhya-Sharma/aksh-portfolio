@@ -1,18 +1,29 @@
 ---
-import BaseLayout from "../layouts/BaseLayout.astro";
-import Header from "../components/Header.astro";
-import Hero from "../components/Hero.astro";
-import SkillSet from "../components/SkillSet.astro";
-import Toolkit from "../components/Toolkit.astro";
-import Projects from "../components/Projects.astro";
-import Footer from "../components/Footer.astro";
+// Landing page: a placeholder for Aksh's own design. Uses Starlight's page shell (header,
+// search, theme toggle, SEO tags) with the splash template, so the sidebar is hidden.
+// Hero text and the call to action are set here; featured work comes from frontmatter.
+import StarlightPage from "@astrojs/starlight/components/StarlightPage.astro";
+import FeaturedWork from "../components/landing/FeaturedWork.astro";
+
+const landing = {
+  title: "Working with technology so people can focus on the important things.",
+  tagline: "UX design, accessibility and front-end development.",
+  cta: { text: "Explore my portfolio", link: "/portfolio/" },
+};
 ---
 
-<BaseLayout>
-  <Header slot="header" />
-  <Hero />
-  <SkillSet />
-  <Toolkit />
-  <Projects />
-  <Footer slot="footer" />
-</BaseLayout>
+<StarlightPage
+  frontmatter={{
+    title: "UX portfolio",
+    description:
+      "Aksh is a tech generalist working in UX design, accessibility and front-end development.",
+    template: "splash",
+    hero: {
+      title: landing.title,
+      tagline: landing.tagline,
+      actions: [{ ...landing.cta, variant: "primary", icon: "right-arrow" }],
+    },
+  }}
+>
+  <FeaturedWork />
+</StarlightPage>

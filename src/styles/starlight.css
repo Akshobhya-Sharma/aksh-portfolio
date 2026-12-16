@@ -1,0 +1,11 @@
+/* Phase 1 bridge: maps the existing tokens onto the names the overrides use and onto
+   Starlight's properties. Phase 2 replaces this with the two-layer token system. */
+:root {
+  --sl-font: var(--font-sans);
+  --sl-font-mono: var(--font-mono);
+  --text-primary: var(--color-dark);
+  --text-secondary: var(--color-neutral-600);
+  --text-link: var(--color-link);
+  --border-subtle: var(--color-neutral-200);
+  --border-strong: var(--color-neutral-700);
+}

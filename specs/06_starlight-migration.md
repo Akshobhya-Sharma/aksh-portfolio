@@ -112,7 +112,6 @@ GitHub Pages serves `/work/figwrite` by redirecting to `/work/figwrite/`, so old
 - `src/content/work/` (after migration; originals are in `archive/`), `src/assets/work/` (images move beside each MDX file)
 - `src/styles/tokens.css`, `src/styles/main.css` (replaced by `tokens/`, `base.css`, `starlight.css`)
 - `public/images/` (homepage card images; covers now live in each case-study folder)
-- Dependency `@astrojs/mdx` as a direct dependency (Starlight adds MDX itself)
 
 ## Decisions made while you were away
 
@@ -127,7 +126,13 @@ Each entry: what was chosen, the alternative, and how to reverse it.
 7. **No Accordion component.** Native `<details>` is the Starlight-friendly equivalent. Reverse: build `Accordion.astro` in `src/components/mdx/`.
 8. **Working copies are drafts**, so the production build has no case studies: `/work/figwrite/` and `/work/huana/` 404 in production until `draft: false`. The URL is unchanged. Reverse: set `draft: false` in each `index.mdx`.
 9. **Homepage copy moved verbatim to `/about/`** (hero intro, skill set, toolkit, contact lines, footer lines from `src/data/home.ts`), so nothing you wrote is lost when the old homepage is deleted. Reverse: delete or rewrite `src/content/docs/about/index.mdx`.
-10. **Theme without JS follows the OS** (`prefers-color-scheme`); Starlight's script then applies the saved choice. Alternative: Starlight's default (dark until the script runs). Reverse: remove the `:root:not([data-theme])` media block in `tokens/semantic.css`.
+
+10. **Old routes removed in Phase 1, not Phase 8.** `src/pages/work/[slug].astro` would collide with Starlight's `/work/*` routes, and the old homepage components only served `src/pages/index.astro`. The archive and git history keep them. Reverse: `git checkout main -- <path>`.
+11. **`@astrojs/mdx` stays a direct dependency**, configured with `optimize: { ignoreElementNames: ["a"] }`. Starlight adds MDX with `optimize: true` by default, which turns plain links into static HTML and skips the `a` to Link.astro mapping (new-tab handling). Alternative: drop the Link mapping and let off-site links open in the same tab. Reverse: remove `mdx(...)` from `astro.config.mjs` and `a` from the element map.
+12. **Element map for plain Markdown.** `src/integrations/mdx-globals.mjs` injects `export const components = { a, img }` into every MDX file, so Markdown links use Link.astro and Markdown images use the shared image pipeline. A file that exports its own `components` is left alone. Reverse: delete `mdxElementMap()` from the config.
+13. **Logo inlined** through a `SiteTitle` override instead of Starlight's `logo` option, which renders an `<img>` that cannot follow the theme colour. Reverse: delete the override and set `logo` in the config with light and dark files.
+14. **Section index pages** are labelled "All work", "All notes", "All experiments" in the sidebar (and in previous/next links). Reverse: edit `sidebar.label` in each `index.mdx`.
+15. **Theme without JavaScript.** Starlight hard-codes `data-theme="dark"` on `<html>` and its inline script switches it, so without JS the dark theme would always show. An `@media (scripting: none)` rule gives no-JS visitors the theme their OS prefers. Reverse: delete that block in `tokens/semantic.css`.
 
 (Later phases append to this list.)
 

@@ -2,7 +2,9 @@
 // Inlines one Phosphor SVG at build time. Zero JS shipped; only the icons used end up in the HTML.
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
-import type { IconName } from "../data/home";
+import type { PhosphorIcon } from "@phosphor-icons/core";
+
+export type IconName = PhosphorIcon["name"]; // any Phosphor icon, see phosphoricons.com
 
 interface Props {
   name: IconName;

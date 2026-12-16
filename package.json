@@ -20,12 +20,16 @@
     "check": "npm run format:check && npm run lint && npm run typecheck && npm run build && npm run contrast && npm run check:registry && npm run check:archive",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "check:archive": "node scripts/check-archive.mjs"
+    "check:archive": "node scripts/check-archive.mjs",
+    "shots": "node scripts/shots.mjs"
   },
   "dependencies": {
     "@astrojs/markdown-satteri": "^0.4.5",
-    "@astrojs/mdx": "^8.1.1",
-    "astro": "^7.4.1"
+    "@astrojs/mdx": "^8.2.0",
+    "@astrojs/sitemap": "^3.7.8",
+    "@astrojs/starlight": "^0.43.3",
+    "astro": "^7.5.2",
+    "astro-auto-import": "^0.6.0"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.11",

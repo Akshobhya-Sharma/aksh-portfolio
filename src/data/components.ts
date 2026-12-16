@@ -13,7 +13,7 @@ export interface ComponentEntry {
   howTo: string[];
 }
 
-const imp = (name: string) => `import ${name} from "../../components/case-study/${name}.astro";`;
+const imp = (name: string) => `import ${name} from "../../components/mdx/${name}.astro";`;
 
 export const components: ComponentEntry[] = [
   {

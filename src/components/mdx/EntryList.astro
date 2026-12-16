@@ -1,0 +1,40 @@
+---
+// Lists every page in a section folder (newest first), so a new page appears without editing
+// anything else. Usage in a section's index.mdx: <EntryList section="work" />
+import { LinkCard } from "@astrojs/starlight/components";
+import { getSection, hrefOf } from "../../lib/collections";
+
+interface Props {
+  section: string; // folder name under src/content/docs
+  empty?: string; // shown when the section has no published pages
+}
+const { section, empty = "Nothing published here yet." } = Astro.props;
+const entries = await getSection(section);
+---
+
+{entries.length > 0 ? (
+  // eslint-disable-next-line astro/jsx-a11y/no-redundant-roles
+  <ul class="entry-list" role="list">
+    {entries.map((entry) => (
+      <li>
+        <LinkCard
+          title={entry.data.title}
+          href={hrefOf(entry)}
+          description={entry.data.summary ?? entry.data.description}
+        />
+      </li>
+    ))}
+  </ul>
+) : (
+  <p>{empty}</p>
+)}
+
+<style>
+  .entry-list {
+    display: grid;
+    gap: var(--space-16);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+</style>
