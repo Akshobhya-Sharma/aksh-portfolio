@@ -1,93 +1,141 @@
-// Dev-only: asserts accent tokens >= 4.5:1 on the page bg, white >= 4.5:1 on every tile core/edge,
-// and the text/UI colour pairs used by the page, cards (default and hover) and toolkit section.
-// The tile noise overlay is black at low alpha, so it only darkens: white contrast can only improve.
+// Checks every text/surface pair in both themes, resolved from the token files, plus the two
+// code-block themes. Fails (exit 1) on any pair under its minimum.
+//   text 7:1 (AAA aim), links in tinted boxes 7:1, large/decorative accents 4.5:1, UI borders and focus 3:1.
 import { readFileSync } from "node:fs";
 
-const css = readFileSync(new URL("../src/styles/tokens.css", import.meta.url), "utf8");
-const hex = {};
-for (const [, name, value] of css.matchAll(/(--[\w-]+):\s*(#[0-9a-fA-F]{6})\b/g)) hex[name] = value;
+const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
+const css = read("src/styles/tokens/primitives.css") + read("src/styles/tokens/semantic.css");
 
-const lum = (h) => {
-  const [r, g, b] = [1, 3, 5].map((i) => {
-    const c = parseInt(h.slice(i, i + 2), 16) / 255;
-    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+// Last declaration wins, except the dark-only overrides block, which only matters for numbers.
+const tokens = {};
+for (const [, name, value] of css.matchAll(/(--[\w-]+):\s*([^;]+);/g))
+  tokens[name] ??= value.trim();
+
+function resolve(value, theme, seen = new Set()) {
+  value = value.replace(
+    /light-dark\(\s*((?:[^,()]|\([^()]*\))+),\s*((?:[^()]|\([^()]*\))+)\)/g,
+    (_, l, d) => (theme === "light" ? l.trim() : d.trim()),
+  );
+  return value.replace(/var\((--[\w-]+)\)/g, (_, name) => {
+    if (seen.has(name)) throw new Error(`cycle at ${name}`);
+    if (!(name in tokens)) throw new Error(`unknown token ${name}`);
+    return resolve(tokens[name], theme, new Set([...seen, name]));
   });
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+/** Parses #rrggbb or rgb(r g b / a) into [r, g, b, a]. */
+function parse(color) {
+  const hex = color.match(/^#([0-9a-f]{6})([0-9a-f]{2})?$/i);
+  if (hex) {
+    const n = (i) => parseInt(hex[1].slice(i, i + 2), 16);
+    return [n(0), n(2), n(4), hex[2] ? parseInt(hex[2], 16) / 255 : 1];
+  }
+  const rgb = color.match(/^rgb\(\s*([\d.]+)\s+([\d.]+)\s+([\d.]+)\s*(?:\/\s*([\d.]+))?\s*\)$/);
+  if (rgb) return [+rgb[1], +rgb[2], +rgb[3], rgb[4] === undefined ? 1 : +rgb[4]];
+  throw new Error(`cannot parse colour "${color}"`);
+}
+const over = ([r, g, b, a], [R, G, B]) => [
+  r * a + R * (1 - a),
+  g * a + G * (1 - a),
+  b * a + B * (1 - a),
+  1,
+];
+const lum = ([r, g, b]) => {
+  const c = [r, g, b].map((v) => {
+    v /= 255;
+    return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
 };
-const ratio = (a, b) => {
-  const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x);
+const ratio = (fg, bg) => {
+  const [hi, lo] = [lum(over(fg, bg)), lum(bg)].sort((x, y) => y - x);
   return (hi + 0.05) / (lo + 0.05);
 };
+const color = (token, theme) => parse(resolve(`var(${token})`, theme));
 
-const bg = hex["--color-primary-bg"];
-const checks = [
-  ...Object.keys(hex)
-    .filter((n) => n.startsWith("--color-accent-"))
-    .map((n) => [`${n} on bg`, ratio(hex[n], bg)]),
-  ...Object.keys(hex)
-    .filter((n) => /^--tile-.+-(core|edge)$/.test(n))
-    .map((n) => [`white on ${n}`, ratio("#ffffff", hex[n])]),
-];
+// ---- Pairs: [foreground, [backgrounds], minimum, what it is] ----
+const surfaces = ["--surface-page", "--surface-raised", "--surface-tint", "--surface-nav"];
+const tones = ["note", "insight", "warning", "danger", "success", "muted"];
+const toneSurfaces = tones.map((t) => `--tone-${t}-surface`);
+const accents = Object.keys(tokens).filter((n) => /^--accent-(?!brand)/.test(n));
 
-// [foreground, background, minimum, label]
 const pairs = [
-  ["--color-dark", "--color-primary-bg", 7, "body text on bg"],
-  ["--color-link", "--color-primary-bg", 7, "links on bg"],
-  ["--color-neutral-600", "--color-primary-bg", 7, "secondary text on bg"],
-  ["--color-dark", "--color-light", 7, "text on light (toolkit, card hover)"],
-  ["--color-link", "--color-light", 7, "links on light"],
-  ["--color-neutral-600", "--color-light", 7, "secondary text on light"],
-  ["--color-light", "--color-dark", 7, "card link text on hover/focus; CTA text"],
-  ["--color-light", "--color-neutral-700", 7, "CTA hover text"],
-  ["--color-dark", "--color-primary-bg", 7, "card link and icon (default)"],
-  ["--color-dark", "--color-light", 3, "card icon circle on hover (UI 3:1)"],
-  ["--color-neutral-400", "--color-light", 3, "toolkit tool border on light (UI 3:1)"],
+  ["--text-strong", surfaces, 7, "headings"],
   [
-    "--color-neutral-400",
-    "--color-primary-bg",
-    3,
-    "callout, table and card borders on bg (UI 3:1)",
-  ],
-  ...["note", "insight", "warning"].flatMap((t) => [
-    [`--color-callout-${t}`, `--color-callout-${t}-bg`, 7, `callout ${t} label on tint`],
-    ["--color-dark", `--color-callout-${t}-bg`, 7, `callout ${t} body text on tint`],
-    ["--color-neutral-400", `--color-callout-${t}-bg`, 3, `callout ${t} border on tint (UI 3:1)`],
-  ]),
-  // Muted callout reuses the neutral tint; its label and border are neutral-700
-  [
-    "--color-neutral-700",
-    "--color-neutral-tint",
+    "--text-primary",
+    [...surfaces, "--surface-code-inline", "--accent-brand-surface"],
     7,
-    "callout muted label, Quote cite and border on tint",
+    "body text",
   ],
-  ["--color-dark", "--color-neutral-tint", 7, "callout muted, Quote and Section body text on tint"],
-  ["--color-neutral-400", "--color-neutral-tint", 3, "callout muted border on tint (UI 3:1)"],
-  ["--color-link", "--color-neutral-tint", 7, "Section tint links"],
-  ["--color-neutral-600", "--color-neutral-tint", 7, "Section tint secondary text"],
+  ["--text-primary", toneSurfaces, 7, "body text in callouts and asides"],
+  ["--text-secondary", [...surfaces, "--surface-code-inline"], 7, "secondary text"],
+  ["--text-link", surfaces, 7, "links"],
+  ["--text-link", toneSurfaces, 7, "links in callouts"],
+  ["--text-on-accent", ["--accent-brand"], 7, "button text"],
+  ["--text-on-inverse", ["--surface-inverse"], 7, "skip link text"],
+  ...tones.map((t) => [
+    `--tone-${t}-text`,
+    [`--tone-${t}-surface`, "--surface-page"],
+    7,
+    `${t} tone label`,
+  ]),
+  ...accents.map((a) => [
+    a,
+    ["--surface-page", "--surface-raised"],
+    4.5,
+    "project accent (large text, decoration)",
+  ]),
+  ["--border-strong", [...surfaces, ...toneSurfaces], 3, "UI borders"],
+  ["--border-focus", [...surfaces, ...toneSurfaces, "--accent-brand-surface"], 3, "focus ring"],
 ];
-for (const [fg, bgName, min, label] of pairs)
-  checks.push([`${label} (${fg} on ${bgName})`, ratio(hex[fg], hex[bgName]), min]);
 
-// Code theme (src/styles/code-theme.json): every token colour >= 7:1 on the editor background
-// (Shiki ignores per-scope backgrounds).
-const theme = JSON.parse(
-  readFileSync(new URL("../src/styles/code-theme.json", import.meta.url), "utf8"),
-);
-const codeBg = theme.colors["editor.background"];
-const tokenColours = [["editor.foreground", theme.colors["editor.foreground"], codeBg]];
-for (const t of theme.tokenColors) {
-  const fg = t.settings?.foreground;
-  if (fg && /^#[0-9a-f]{6}$/i.test(fg))
-    tokenColours.push([[].concat(t.scope ?? []).join(","), fg, codeBg]);
-}
-let minCode = Infinity;
-for (const [, fg, bgc] of tokenColours) minCode = Math.min(minCode, ratio(fg, bgc));
-checks.push([`code theme: lowest of ${tokenColours.length} token colours`, minCode, 7]);
+let failures = 0;
+const report = (pass, value, min, label) => {
+  if (!pass) failures++;
+  console.log(`${pass ? "PASS" : "FAIL"} ${value.toFixed(2)}:1 (min ${min})  ${label}`);
+};
 
-let failed = false;
-for (const [label, r, min = 4.5] of checks) {
-  const ok = r >= min;
-  if (!ok) failed = true;
-  console.log(`${ok ? "PASS" : "FAIL"} ${r.toFixed(2)}:1 (min ${min})  ${label}`);
+for (const theme of ["light", "dark"]) {
+  console.log(`\n== ${theme} theme ==`);
+  for (const [fg, backgrounds, min, what] of pairs) {
+    for (const bg of backgrounds) {
+      const value = ratio(color(fg, theme), color(bg, theme));
+      report(value >= min, value, min, `${what}: ${fg} on ${bg}`);
+    }
+  }
+  // Hero text over the landing effects: page with all three circles stacked at full strength
+  let fx = color("--surface-page", theme);
+  for (const c of ["--fx-circle-1", "--fx-circle-2", "--fx-circle-3"])
+    fx = over(color(c, theme), fx);
+  for (const fg of ["--text-strong", "--text-primary", "--text-link"]) {
+    const value = ratio(color(fg, theme), fx);
+    report(value >= 7, value, 7, `landing text over effects (worst case): ${fg}`);
+  }
 }
-process.exit(failed ? 1 : 0);
+
+// ---- Code blocks: every token colour against its theme background ----
+const codeThemes = [
+  ["dark", JSON.parse(read("src/styles/code-theme-dark.json"))],
+  ["light", JSON.parse(read("src/styles/code-theme-light.json"))],
+];
+console.log("\n== code themes ==");
+const hex6 = (h) => parse(h.length === 4 ? `#${[...h.slice(1)].map((x) => x + x).join("")}` : h);
+for (const [name, theme] of codeThemes) {
+  const editorBg = theme.colors["editor.background"];
+  // Shiki and Expressive Code ignore token backgrounds, so every colour sits on the editor background
+  const pairs = new Set([`${theme.colors["editor.foreground"]}|${editorBg}`]);
+  for (const rule of theme.tokenColors ?? [])
+    if (rule.settings?.foreground) pairs.add(`${rule.settings.foreground}|${editorBg}`);
+  let worst = Infinity;
+  for (const pair of pairs) {
+    const [fg, bg] = pair.split("|").map(hex6);
+    worst = Math.min(worst, ratio(fg, bg));
+  }
+  report(worst >= 7, worst, 7, `${name} code theme: lowest of ${pairs.size} colour pairs`);
+}
+
+if (failures) {
+  console.error(`\n${failures} pair(s) below minimum.`);
+  process.exit(1);
+}
+console.log("\nAll pairs pass.");

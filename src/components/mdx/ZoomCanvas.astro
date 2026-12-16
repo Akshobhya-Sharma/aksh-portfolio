@@ -70,15 +70,15 @@ const hintId = `${id}-hint`;
   .zoom__levels legend {
     padding: 0;
     margin-block-end: var(--space-8);
-    font-weight: var(--weight-medium);
+    font-weight: var(--type-weight-medium);
   }
   .zoom__option {
     display: flex;
     align-items: center;
     gap: var(--space-8);
-    min-height: var(--target-size);
+    min-height: var(--size-target);
     padding-inline: var(--space-12);
-    border: 1px solid var(--color-neutral-400);
+    border: 1px solid var(--border-strong);
   }
   .zoom__option input {
     width: 1.5rem;
@@ -88,10 +88,10 @@ const hintId = `${id}-hint`;
   .zoom__option label {
     display: flex;
     align-items: center;
-    min-height: var(--target-size);
+    min-height: var(--size-target);
   }
   .zoom__option input:focus-visible {
-    outline: 2px solid var(--color-focus);
+    outline: 2px solid var(--border-focus);
     outline-offset: 2px;
   }
   /* margin:auto on the image centres it while it fits, and keeps the left/top reachable once it overflows */
@@ -99,8 +99,8 @@ const hintId = `${id}-hint`;
     display: flex;
     height: var(--zoom-height);
     overflow: auto;
-    border: 1px solid var(--color-neutral-400);
-    background: var(--color-light);
+    border: 1px solid var(--border-strong);
+    background: var(--surface-raised);
   }
   /* Raster sources render <picture>; let the img be the flex item in both cases */
   .zoom__canvas :global(picture) {
@@ -134,12 +134,12 @@ const hintId = `${id}-hint`;
   /* .zoom prefix: outranks the case-study rule that sets p to body-1 */
   .zoom .zoom__hint {
     margin-block: 0 var(--space-8);
-    font-size: var(--text-body-2);
-    color: var(--color-neutral-600);
+    font-size: var(--type-size-body-2);
+    color: var(--text-secondary);
   }
   figcaption {
     margin-block: var(--space-8) 0;
-    font-size: var(--text-body-2);
-    color: var(--color-neutral-600);
+    font-size: var(--type-size-body-2);
+    color: var(--text-secondary);
   }
 </style>

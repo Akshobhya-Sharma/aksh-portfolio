@@ -1,0 +1,95 @@
+/* ==========================================================================
+   SEMANTIC TOKENS: what a value is for. Components use only these.
+   Each colour token holds both themes: light-dark(<light>, <dark>).
+   The active theme comes from `color-scheme`, set from Starlight's data-theme below.
+
+   Naming: CSS name = Figma variable path with "/" replaced by "-".
+     --surface-page  <->  Figma "Semantic" collection, surface/page, modes Light and Dark
+   Contrast: `npm run contrast` checks every text/surface pair in both themes.
+   Full table with values: docs-site/DESIGN-TOKENS.md
+   ========================================================================== */
+
+:root {
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+/* Starlight writes data-theme="dark" into the HTML and its inline script corrects it. Without
+   JavaScript that script never runs, so follow the OS instead. */
+@media (scripting: none) {
+  :root[data-theme] {
+    color-scheme: light dark;
+  }
+}
+
+:root {
+  /* ---- Surfaces ---- */
+  --surface-page: light-dark(var(--color-neutral-50), var(--color-neutral-950));
+  --surface-raised: light-dark(
+    var(--color-neutral-25),
+    var(--color-neutral-900)
+  ); /* cards, bands */
+  --surface-tint: light-dark(
+    var(--color-neutral-100),
+    var(--color-neutral-800)
+  ); /* quote, section */
+  --surface-nav: light-dark(var(--color-neutral-50), var(--color-neutral-950)); /* header */
+  --surface-sidebar: light-dark(var(--color-neutral-50), var(--color-neutral-950));
+  --surface-code-inline: light-dark(var(--color-neutral-100), var(--color-neutral-800));
+  --surface-inverse: light-dark(var(--color-neutral-900), var(--color-neutral-100)); /* skip link */
+  --surface-overlay: light-dark(rgb(30 28 27 / 0.66), rgb(0 0 0 / 0.75)); /* behind dialogs */
+
+  /* ---- Text ---- */
+  --text-strong: light-dark(var(--color-neutral-950), var(--color-neutral-0)); /* headings */
+  --text-primary: light-dark(var(--color-neutral-900), var(--color-neutral-100)); /* body */
+  --text-secondary: light-dark(var(--color-neutral-600), var(--color-neutral-200)); /* captions */
+  --text-link: light-dark(var(--color-slate-800), var(--color-slate-300));
+  --text-on-inverse: light-dark(var(--color-neutral-25), var(--color-neutral-950));
+  --text-on-accent: light-dark(
+    var(--color-neutral-50),
+    var(--color-neutral-950)
+  ); /* on --accent-brand */
+
+  /* ---- Borders ---- */
+  --border-subtle: light-dark(var(--color-neutral-200), var(--color-neutral-600)); /* decorative */
+  --border-strong: light-dark(var(--color-neutral-400), var(--color-neutral-400)); /* UI, 3:1 */
+  --border-focus: light-dark(var(--color-slate-800), var(--color-slate-300));
+
+  /* ---- Accents ----
+     brand: buttons and Starlight's accent. Project accents: decoration and large text only. */
+  --accent-brand: light-dark(var(--color-slate-800), var(--color-slate-300));
+  --accent-brand-surface: light-dark(var(--color-slate-100), var(--color-slate-900));
+  --accent-home: light-dark(var(--color-rust-700), var(--color-rust-300));
+  --accent-huana: light-dark(var(--color-emerald-700), var(--color-emerald-300));
+  --accent-figwrite: light-dark(var(--color-sage-700), var(--color-sage-300));
+
+  /* ---- Tones: Callout, Starlight asides and badges ----
+     text: label, icon and thick border (AAA on its surface). Body text stays --text-primary. */
+  --tone-note-text: light-dark(var(--color-blue-700), var(--color-blue-200));
+  --tone-note-surface: light-dark(var(--color-blue-50), var(--color-blue-950));
+  --tone-insight-text: light-dark(var(--color-violet-700), var(--color-violet-200));
+  --tone-insight-surface: light-dark(var(--color-violet-50), var(--color-violet-950));
+  --tone-warning-text: light-dark(var(--color-amber-800), var(--color-amber-200));
+  --tone-warning-surface: light-dark(var(--color-amber-50), var(--color-amber-950));
+  --tone-danger-text: light-dark(var(--color-red-800), var(--color-red-200));
+  --tone-danger-surface: light-dark(var(--color-red-50), var(--color-red-950));
+  --tone-success-text: light-dark(var(--color-green-800), var(--color-green-200));
+  --tone-success-surface: light-dark(var(--color-green-50), var(--color-green-950));
+  --tone-muted-text: light-dark(var(--color-neutral-700), var(--color-neutral-150));
+  --tone-muted-surface: light-dark(var(--color-neutral-100), var(--color-neutral-800));
+
+  /* ---- Landing effects (decorative, behind text) ---- */
+  --fx-circle-1: light-dark(rgb(166 75 26 / 0.1), rgb(240 162 122 / 0.06));
+  --fx-circle-2: light-dark(rgb(26 77 128 / 0.08), rgb(167 200 236 / 0.05));
+  --fx-circle-3: light-dark(rgb(12 107 74 / 0.07), rgb(111 208 168 / 0.05));
+  --fx-grain-opacity: 0.08;
+
+  /* ---- Shadows ---- */
+  --shadow-sm: 0 1px 2px light-dark(rgb(30 28 27 / 0.08), rgb(0 0 0 / 0.4));
+  --shadow-md: 0 4px 12px light-dark(rgb(30 28 27 / 0.1), rgb(0 0 0 / 0.5));
+  --shadow-lg: 0 16px 40px light-dark(rgb(30 28 27 / 0.14), rgb(0 0 0 / 0.6));
+}
+:root[data-theme="dark"] {
+  --fx-grain-opacity: 0.12; /* numbers cannot use light-dark() */
+}

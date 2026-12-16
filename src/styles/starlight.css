@@ -1,11 +1,74 @@
-/* Phase 1 bridge: maps the existing tokens onto the names the overrides use and onto
-   Starlight's properties. Phase 2 replaces this with the two-layer token system. */
-:root {
-  --sl-font: var(--font-sans);
-  --sl-font-mono: var(--font-mono);
-  --text-primary: var(--color-dark);
-  --text-secondary: var(--color-neutral-600);
-  --text-link: var(--color-link);
-  --border-subtle: var(--color-neutral-200);
-  --border-strong: var(--color-neutral-700);
+/* ==========================================================================
+   STARLIGHT MAP: semantic tokens -> Starlight's custom properties, so Starlight's UI and our
+   components share one source. Unlayered, so it wins over Starlight's `starlight.base` layer
+   in both themes; the values switch theme through light-dark() in semantic.css.
+   Starlight's names: https://github.com/withastro/starlight/blob/main/packages/starlight/style/props.css
+   ========================================================================== */
+
+:root,
+::backdrop {
+  /* Neutrals. Starlight's "white" is the highest-contrast text, "black" the page. */
+  --sl-color-white: var(--text-strong);
+  --sl-color-gray-1: var(--text-primary);
+  --sl-color-gray-2: var(--text-primary);
+  --sl-color-gray-3: var(--text-secondary);
+  --sl-color-gray-4: var(--border-strong);
+  --sl-color-gray-5: var(--border-subtle);
+  --sl-color-gray-6: var(--surface-raised);
+  --sl-color-gray-7: var(--surface-raised);
+  --sl-color-black: var(--surface-page);
+
+  --sl-color-accent-low: var(--accent-brand-surface);
+  --sl-color-accent: var(--accent-brand);
+  --sl-color-accent-high: var(--text-link);
+
+  --sl-color-text: var(--text-primary);
+  --sl-color-text-accent: var(--text-link);
+  --sl-color-text-invert: var(--text-on-accent);
+  --sl-color-bg: var(--surface-page);
+  --sl-color-bg-nav: var(--surface-nav);
+  --sl-color-bg-sidebar: var(--surface-sidebar);
+  --sl-color-bg-inline-code: var(--surface-code-inline);
+  --sl-color-bg-accent: var(--accent-brand-surface);
+  --sl-color-hairline-light: var(--border-subtle);
+  --sl-color-hairline: var(--border-subtle);
+  --sl-color-hairline-shade: var(--border-subtle);
+  --sl-color-backdrop-overlay: var(--surface-overlay);
+
+  /* Asides (:::note etc.) and badges: Starlight hue -> our tone.
+     -low is the surface; base and -high are the label/border colour (AAA on the surface). */
+  --sl-color-blue-low: var(--tone-note-surface);
+  --sl-color-blue: var(--tone-note-text);
+  --sl-color-blue-high: var(--tone-note-text);
+  --sl-color-purple-low: var(--tone-insight-surface);
+  --sl-color-purple: var(--tone-insight-text);
+  --sl-color-purple-high: var(--tone-insight-text);
+  --sl-color-orange-low: var(--tone-warning-surface);
+  --sl-color-orange: var(--tone-warning-text);
+  --sl-color-orange-high: var(--tone-warning-text);
+  --sl-color-red-low: var(--tone-danger-surface);
+  --sl-color-red: var(--tone-danger-text);
+  --sl-color-red-high: var(--tone-danger-text);
+  --sl-color-green-low: var(--tone-success-surface);
+  --sl-color-green: var(--tone-success-text);
+  --sl-color-green-high: var(--tone-success-text);
+
+  --sl-shadow-sm: var(--shadow-sm);
+  --sl-shadow-md: var(--shadow-md);
+  --sl-shadow-lg: var(--shadow-lg);
+
+  /* Type */
+  --sl-font: var(--type-family-sans);
+  --sl-font-mono: var(--type-family-mono);
+  --sl-text-body: var(--type-size-body-1);
+  --sl-text-h1: var(--type-size-h1);
+  --sl-text-h2: var(--type-size-h2);
+  --sl-text-h3: var(--type-size-h3);
+  --sl-text-h4: var(--type-size-h4);
+  --sl-text-h5: var(--type-size-h5);
+  --sl-line-height: var(--type-leading-body);
+  --sl-line-height-headings: var(--type-leading-heading);
+
+  /* Layout */
+  --sl-content-width: var(--layout-content-width);
 }

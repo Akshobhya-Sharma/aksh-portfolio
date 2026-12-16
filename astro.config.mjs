@@ -4,10 +4,19 @@ import starlight from "@astrojs/starlight";
 import sitemap from "@astrojs/sitemap";
 import mdx from "@astrojs/mdx";
 import AutoImport from "astro-auto-import";
+import { readFileSync } from "node:fs";
+import { ExpressiveCodeTheme } from "@astrojs/starlight/expressive-code";
 import { mdxElementMap, mdxImports } from "./src/integrations/mdx-globals.mjs";
 
 const site = "https://uxaksh.ca";
 const ogImage = `${site}/open-graph-image.png`;
+
+// Code block themes: both AAA on their own background, checked by `npm run contrast`
+/** @param {string} file */
+const codeTheme = (file) =>
+  ExpressiveCodeTheme.fromJSONString(
+    readFileSync(new URL(`./src/styles/${file}`, import.meta.url), "utf8"),
+  );
 
 /** @param {Record<string, string>} attrs */
 const meta = (attrs) => ({ tag: /** @type {const} */ ("meta"), attrs });
@@ -46,8 +55,10 @@ export default defineConfig({
       ],
       customCss: [
         "./src/styles/fonts.css",
-        "./src/styles/tokens.css",
+        "./src/styles/tokens/primitives.css",
+        "./src/styles/tokens/semantic.css",
         "./src/styles/starlight.css",
+        "./src/styles/base.css",
       ],
       components: {
         SiteTitle: "./src/components/overrides/SiteTitle.astro",
@@ -64,6 +75,15 @@ export default defineConfig({
         { label: "Notes", items: [{ autogenerate: { directory: "notes" } }] },
         { label: "Experiments", items: [{ autogenerate: { directory: "experiments" } }] },
       ],
+      expressiveCode: {
+        themes: [codeTheme("code-theme-dark.json"), codeTheme("code-theme-light.json")],
+        useStarlightUiThemeColors: false,
+        styleOverrides: {
+          borderRadius: "var(--radius-sm)",
+          codeFontFamily: "var(--type-family-mono)",
+          uiFontFamily: "var(--type-family-sans)",
+        },
+      },
       routeMiddleware: "./src/route-data.ts",
       pagefind: true,
       lastUpdated: false,

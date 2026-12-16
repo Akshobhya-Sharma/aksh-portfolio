@@ -9,3 +9,5 @@ specs
 case_studies
 CHANGELOG.md
 archive
+docs-site/DESIGN-TOKENS.md
+docs-site/tokens.json

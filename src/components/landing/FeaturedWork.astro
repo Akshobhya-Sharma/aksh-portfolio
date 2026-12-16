@@ -76,8 +76,8 @@ const featured = await getFeatured();
     margin: 0;
   }
   .featured__item:has(a:focus-visible) {
-    outline: var(--focus-ring-width) solid var(--color-focus);
-    outline-offset: var(--focus-ring-offset);
+    outline: var(--focus-width) solid var(--border-focus);
+    outline-offset: var(--focus-offset);
   }
   .featured__item a:focus-visible {
     outline: none;

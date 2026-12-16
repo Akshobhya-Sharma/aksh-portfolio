@@ -16,12 +16,12 @@ const { siteTitle, siteTitleHref } = Astro.locals.starlightRoute;
   .site-title {
     display: inline-flex;
     align-items: center;
-    min-height: var(--target-size);
-    min-width: var(--target-size);
+    min-height: var(--size-target);
+    min-width: var(--size-target);
     color: var(--text-primary);
   }
   .site-title :global(svg) {
-    height: var(--logo-size);
+    height: var(--layout-logo-size);
     width: auto;
   }
 </style>

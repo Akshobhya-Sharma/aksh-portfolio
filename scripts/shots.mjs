@@ -2,7 +2,7 @@
 // Figma exports. Output: screenshots/<route>/<width>-<theme>.png (gitignored).
 //
 //   npm run shots                       default routes, dev server (drafts included)
-//   npm run shots -- work/figwrite/     only these routes (leading slash optional)
+//   npm run shots -- work/figwrite/     only these routes (leading slash optional; "landing" is /)
 //   npm run shots -- --build            the built site (run `npm run build` first)
 //   npm run shots -- --motion           let animations run (default: reduced motion, static frame)
 //   npm run shots -- --widths=375,1440  other widths
@@ -18,7 +18,9 @@ const option = (name) => args.find((a) => a.startsWith(`--${name}=`))?.split("="
 
 const defaultRoutes = ["/", "/portfolio/", "/work/", "/about/", "/styleguide/"];
 // Routes may omit the leading slash (Git Bash rewrites "/about/" into a Windows path)
-const routes = args.filter((a) => !a.startsWith("--")).map((r) => `/${r.replace(/^\/+/, "")}`);
+const routes = args
+  .filter((a) => !a.startsWith("--"))
+  .map((r) => (r === "landing" ? "/" : `/${r.replace(/^\/+/, "")}`));
 const widths = (option("widths") ?? "320,768,1280").split(",").map(Number);
 const themes = ["light", "dark"];
 const outDir = "screenshots";

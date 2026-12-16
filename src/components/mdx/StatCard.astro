@@ -18,20 +18,20 @@ const { value, label } = Astro.props;
     flex: 1 1 10rem;
     min-width: 0;
     padding: var(--space-16) var(--space-20);
-    border: 1px solid var(--color-neutral-400);
-    background: var(--color-light);
-    color: var(--color-dark);
+    border: 1px solid var(--border-strong);
+    background: var(--surface-raised);
+    color: var(--text-primary);
     overflow-wrap: anywhere;
   }
   .label {
-    font-size: var(--text-body-2);
-    color: var(--color-neutral-700);
+    font-size: var(--type-size-body-2);
+    color: var(--text-secondary);
   }
   .value {
     margin: var(--space-4) 0 0;
-    font-family: var(--font-serif);
-    font-size: var(--text-h2);
-    line-height: var(--leading-heading);
-    color: var(--color-dark);
+    font-family: var(--type-family-serif);
+    font-size: var(--type-size-h2);
+    line-height: var(--type-leading-heading);
+    color: var(--text-primary);
   }
 </style>
