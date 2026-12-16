@@ -160,6 +160,8 @@ Each entry: what was chosen, the alternative, and how to reverse it.
 36. **prose.css deleted.** Starlight's `.sl-markdown-content` styles tables, code, rules and details, themed through the token map. Components reset only `margin-inline`/`margin-block-end`, so they keep Starlight's spacing above them. Reverse: `git checkout main -- src/styles/prose.css` and port selectors to `.sl-markdown-content`.
 37. **Registry covers Starlight built-ins, and the kitchen sink is generated from it** (`npm run kitchen-sink`; `check:registry` fails if the page is stale). Built in Phase 4 to test components; Phase 7 builds the styleguide on it. Placeholders were generated: PNGs with sharp, a 4 s WebM recorded from a canvas in headless Chrome (no ffmpeg on this machine). Reverse: delete `scripts/kitchen-sink.mjs` and write the page by hand.
 
+38. **Fixed: content pages were not committed in Phases 1 to 3.** `.gitignore` had `docs/` (meant for the private log at the repo root), which also matched `src/content/docs/`. Images were tracked only because `git mv` keeps tracked files. The rules are now root-anchored (`/docs/`, `/design/`), and the pages are committed in the Phase 4 follow-up commit. Commits before it do not build from a clean checkout.
+
 (Later phases append to this list.)
 
 ## Acceptance
