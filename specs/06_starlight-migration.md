@@ -178,7 +178,12 @@ Each entry: what was chosen, the alternative, and how to reverse it.
 50. **`Effects` has a `demo` prop** for side-by-side tiers; circle sizes moved from viewport units to container units (`cqmax`), the same on the landing page, where the layer is the viewport's size.
 51. **`locals.starlightRoute` is read through `routeEntry()`** (`src/lib/images.ts`): Astro may render a `StarlightPage` slot before the route is set, and Starlight's getter throws. `locals.contentFile` (typed in `src/env.d.ts`) lets a page render another entry's MDX with its relative image paths.
 
-(Later phases append to this list.)
+52. **Removed:** `public/images/` (old homepage card images; covers live in each case-study folder) and `@astrojs/markdown-satteri` (no longer imported). **Added:** `sharp` as a devDependency (already installed by Astro; the image scripts import it directly, so it is now declared). Reverse: `git checkout main -- public/images`, `npm install` the package.
+53. **a11y now covers every built page plus 404**, in both themes, at 1280 and 320px, with a sideways-scroll check; `--dev` adds the drafts and the kitchen sink. One accepted axe result: `label-content-name-mismatch` on Starlight's search button (its visible "Ctrl K" hint is not in the name; WCAG 2.5.3 is still met because the name contains the visible label "Search"). Reverse: remove it from `accepted` in `scripts/a11y.mjs`.
+54. **Fixes found by the audit:** FileTree rows padded to 24px targets (2.5.8); AsciiDiagram's hidden code block uses `inert` instead of `aria-hidden`, so its copy button is not focusable while hidden (4.1.2).
+55. **No-JS header:** without JS, the header's primary nav shows at every width and the theme select (which needs JS) is hidden (`@media (scripting: none)` in Header.astro). Before, phones without JS had no way to the wiki from the header. Alternative: a `<details>` menu. Reverse: delete that block.
+56. **Budgets** (gzip, lazy images excluded, `npm run budget`): landing light and full tiers JS ≤ 35 KB, total ≤ 120 KB; wiki page JS ≤ 40 KB, total ≤ 150 KB. Most of the JS is Starlight's search UI, loaded when idle; it is counted. Measured in Phase 8: see HANDOFF.md. Alternative: exclude the idle search script. Reverse: change the numbers in `scripts/budget.mjs` and CLAUDE.md.
+57. **CLAUDE.md, `specs/_project.md` and README.md rewritten from scratch** for the new stack. The old `_project.md` milestones and answered questions are in git history (`git show main:specs/_project.md`). CLAUDE.md gained a `## Paths` section.
 
 ## Acceptance
 

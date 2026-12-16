@@ -20,7 +20,9 @@ if (!label.trim() || !description.trim())
     tabindex="0"
     aria-label={`${label} diagram (text version below)`}
   >
-    <div aria-hidden="true">
+    {/* inert: hidden from screen readers (the caption is the text version) and nothing inside,
+        such as the code block's copy button, can take focus */}
+    <div inert>
       <slot />
     </div>
   </div>

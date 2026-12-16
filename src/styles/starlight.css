@@ -72,3 +72,10 @@
   /* Layout */
   --sl-content-width: var(--layout-content-width);
 }
+
+/* Target size (WCAG 2.5.8, 24px minimum): Starlight's file tree folder toggles are 19.5px tall.
+   Padding, not a bigger font, so the tree keeps its look. */
+starlight-file-tree summary {
+  padding-block: 0.15rem;
+  min-block-size: 1.5rem;
+}

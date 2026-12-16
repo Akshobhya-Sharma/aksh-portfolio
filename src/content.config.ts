@@ -6,7 +6,7 @@ import { accents } from "./lib/accents";
 
 // One `docs` collection holds every wiki page: work, notes, experiments, about.
 // Starlight's own fields (title, description, draft, sidebar, template, ...) stay as documented;
-// the fields below are shared by every section. See CLAUDE.md "Frontmatter".
+// the fields below are shared by every section. Documented in templates/case-study.mdx.
 export const collections = {
   docs: defineCollection({
     loader: docsLoader(),

@@ -2,6 +2,8 @@
 // Starlight's header parts in our own layout: logo | search | nav + theme toggle.
 // Below 50rem the nav and toggle live in the sidebar menu, except on pages with no sidebar
 // (the landing page), which keep the toggle in the header so it is always reachable.
+// Without JS the sidebar menu cannot open, so the primary links stay in the header at every
+// width, and the theme menu (which needs JS) is hidden: the theme follows the OS instead.
 import Search from "@astrojs/starlight/components/Search.astro";
 import ThemeSelect from "@astrojs/starlight/components/ThemeSelect.astro";
 import SiteTitle from "./SiteTitle.astro";
@@ -22,7 +24,7 @@ const path = Astro.url.pathname;
     <Search />
   </div>
   <div class="site-header__end print:hidden">
-    <nav class="sl-hidden md:sl-flex" aria-label="Primary">
+    <nav class="site-header__primary sl-hidden md:sl-flex" aria-label="Primary">
       {/* eslint-disable-next-line astro/jsx-a11y/no-redundant-roles */}
       <ul class="site-header__nav" role="list">
         {nav.map((item) => (
@@ -72,6 +74,14 @@ const path = Astro.url.pathname;
     font-size: var(--type-size-subtitle);
     letter-spacing: var(--type-tracking-subtitle);
     text-decoration: none;
+  }
+  @media (scripting: none) {
+    .site-header__primary {
+      display: flex;
+    }
+    .site-header__theme {
+      display: none;
+    }
   }
   .site-header__nav a:hover,
   .site-header__nav a[aria-current="page"] {
