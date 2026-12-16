@@ -2,9 +2,10 @@
 // Starlight's page title (h1, id="_top" kept for the "Overview" link), plus the page's summary,
 // accent bar and cover image when the frontmatter has them. The cover is the only eager image.
 // A cover.dark.png beside the cover is shown in dark mode (see CaseImage for how pairs work).
-import { getImage } from "astro:assets";
 import type { ImageMetadata } from "astro";
 import { findDark } from "../../lib/images";
+import { isWide, pictureSources } from "../../lib/picture";
+import { contentSizes } from "../../lib/sizes";
 
 const PAGE_TITLE_ID = "_top"; // Starlight links "Overview" in the table of contents to this id
 
@@ -15,17 +16,9 @@ const { title, summary, cover, accent } = Astro.locals.starlightRoute.entry.data
   accent?: string;
 };
 
-// <Picture> takes one quality for all formats; AVIF 75 measured smaller and closer to the source
-// than WebP 90 on both covers, so the two formats are generated separately.
-const coverWidths = [720, 1080, 1440, 2160];
-const coverSizes = "(min-width: 72rem) 60rem, 100vw";
-const sources = async (src: ImageMetadata) => {
-  const [avif, webp] = await Promise.all([
-    getImage({ src, format: "avif", quality: 75, widths: coverWidths }),
-    getImage({ src, format: "webp", quality: 90, widths: coverWidths }),
-  ]);
-  return { avif, webp };
-};
+// The cover sits in the content column, sized like any content image (src/lib/sizes.ts).
+const coverSizes = contentSizes({ wide: isWide(Astro.locals) });
+const sources = (src: ImageMetadata) => pictureSources(src);
 const dark = cover ? await findDark(cover.src, undefined) : undefined;
 const variants = cover
   ? dark

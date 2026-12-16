@@ -40,7 +40,7 @@ const slides = await galleryItems(Astro.props, currentFile(Astro.locals), "Carou
               dark={slide.dark}
               alt={slide.alt}
               lightbox={lightbox}
-              sizes="(min-width: 72rem) 40rem, 90vw"
+              scale={0.9}
             />
             {slide.caption && <figcaption>{slide.caption}</figcaption>}
           </figure>

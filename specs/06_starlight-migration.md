@@ -162,6 +162,11 @@ Each entry: what was chosen, the alternative, and how to reverse it.
 
 38. **Fixed: content pages were not committed in Phases 1 to 3.** `.gitignore` had `docs/` (meant for the private log at the repo root), which also matched `src/content/docs/`. Images were tracked only because `git mv` keeps tracked files. The rules are now root-anchored (`/docs/`, `/design/`), and the pages are committed in the Phase 4 follow-up commit. Commits before it do not build from a clean checkout.
 
+39. **Image widths and sizes follow the real layout.** `src/lib/sizes.ts` holds the column widths (720px, 960px wide) and builds `sizes` from Starlight's breakpoints (sidebar at 50rem, table of contents at 72rem) and ImageGrid's column count; checked against the layout at 17 viewport widths. Generated widths: 360, 480, 720, 960, 1080, 1440, 1920 (capped to the source). Before, every image claimed 60rem on desktop and 100vw on phones, so grid cells downloaded full-column files. Alternative: Astro's `layout: constrained` responsive images. Reverse: pass `sizes` to CaseImage.
+40. **AVIF 75 + WebP 90 for every content image; WebP is the `<img>` fallback** (no PNG/JPG fallback: every supported browser decodes WebP). AVIF 75 measured about 30% smaller than AVIF 90 on the case-study screenshots with no visible change to small UI text (side-by-side crops). Alternative: AVIF 90 (the old setting). Reverse: `QUALITY` in `src/lib/picture.ts`.
+41. **ZoomCanvas images are sized for 3x zoom** (widths 1440 to 4320, `sizes` = 3 columns): one file serves every zoom level without JS, so it is larger than a Figure. Lightbox files are capped at 3840px.
+42. **Image audit is a report, not a gate** (`npm run images` writes `docs-site/IMAGE-AUDIT.md`). "Needs" is 2x the shown width at the widest layout, at least 1080px (3x phone). Low-resolution sources are yours to re-export, so they should not fail the build. Alternative: fail `npm run check` on "below 1x". Reverse: add a `--check` flag.
+
 (Later phases append to this list.)
 
 ## Acceptance

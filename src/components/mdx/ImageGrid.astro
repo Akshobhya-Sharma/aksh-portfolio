@@ -10,9 +10,9 @@ interface Props extends GalleryProps {
 }
 const { label, caption, lightbox } = Astro.props;
 const images = await galleryItems(Astro.props, currentFile(Astro.locals), "ImageGrid");
-// Cells are at most a third of the content column; one image gets the full column.
-const sizes = images.length === 1 ? undefined : "(min-width: 42rem) 30rem, 100vw";
 const layout = Math.min(images.length, 5);
+// Columns per layout (see the CSS below): 1, 2, 3, 2 (2x2), then up to 3
+const columns = [1, 1, 2, 3, 2, 3][layout];
 ---
 
 <figure class="grid-figure">
@@ -24,7 +24,7 @@ const layout = Math.min(images.length, 5);
             src={image.src}
             dark={image.dark}
             alt={image.alt}
-            sizes={sizes}
+            columns={columns}
             lightbox={lightbox}
           />
           {image.caption && <figcaption>{image.caption}</figcaption>}

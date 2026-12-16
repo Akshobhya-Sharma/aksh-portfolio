@@ -20,6 +20,21 @@ draft: true # true = dev only (`npm run dev`). Set false to publish.
 # Optional sidebar order (lower comes first; otherwise alphabetical by folder name):
 # sidebar:
 #   order: 1
+#
+# IMAGES (run `npm run images` to check them: docs-site/IMAGE-AUDIT.md)
+# - Export width: the content column is 720px (960px on wide pages). Export full-width images
+#   and covers at 1440px wide (1920px on wide pages): a 720px Figma frame at 2x. Grid images,
+#   carousel slides and phone screens: at least 1080px wide. ZoomCanvas: 3 column widths
+#   (2160px, or 2880px wide). More is wasted; past about 4000px or 2 MB the build slows down.
+# - Format: PNG for UI, screens and anything with text. JPG (quality 85+) for photos.
+#   SVG for diagrams and icons, with the text kept as text. The build makes AVIF and WebP.
+# - Dark mode: export the dark version with the same name plus .dark (flow.png, flow.dark.png)
+#   at the same size. It is used automatically. Same alt text.
+# - Lightbox: add `lightbox` to a Figure, ImageGrid or Carousel when readers need detail they
+#   cannot read at the shown size (dense UI, small text). Not for covers or photos.
+# - Alt text: what the image shows that matters for the text around it. Do not start with
+#   "image of", do not repeat the caption. Text in the image must be in the alt or the page.
+#   Empty alt only for pure decoration (Figure needs `decorative` too).
 ---
 
 {/* Every ## and ### heading appears in "On this page". Use sentence case. */}
@@ -32,7 +47,7 @@ Write the text here. Plain Markdown works: **bold**, _italic_, [links](https://e
 
 {/* Alt text says what the image shows or is for. Never start with "image of". */}
 
-{/* Export from Figma at 2x, PNG for UI and text, JPG for photos. See CLAUDE.md "Images". */}
+{/* Export sizes, formats, dark versions and lightbox: see IMAGES in the frontmatter above. */}
 
 ![What this screen shows](./images/screen.png)
 
