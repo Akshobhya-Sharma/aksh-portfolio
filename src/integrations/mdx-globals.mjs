@@ -14,7 +14,9 @@ const mdx = "./src/components/mdx";
 /** Custom components. The file name is the tag name: Figure.astro -> <Figure />. */
 export const mdxComponents = [
   `${mdx}/AsciiDiagram.astro`,
+  `${mdx}/BeforeAfter.astro`,
   `${mdx}/Callout.astro`,
+  `${mdx}/Carousel.astro`,
   `${mdx}/DataTable.astro`,
   `${mdx}/EntryList.astro`,
   `${mdx}/Figure.astro`,
@@ -23,6 +25,7 @@ export const mdxComponents = [
   `${mdx}/Section.astro`,
   `${mdx}/StatCard.astro`,
   `${mdx}/StatGrid.astro`,
+  `${mdx}/Video.astro`,
   `${mdx}/ZoomCanvas.astro`,
 ];
 

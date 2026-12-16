@@ -1,0 +1,129 @@
+---
+// A short, silent screen recording that loops. Muted, with controls, playsinline and a poster.
+// It plays only while on screen and never under reduced motion; the reader can always pause it
+// (WCAG 2.2.2) and it then stays paused. Without JS it waits for the reader to press play.
+// Add `description` when the recording shows something the caption and text around it do not.
+import { getImage } from "astro:assets";
+import { currentFile, resolveImage, resolveVideo, type ImageSource } from "../../lib/images";
+
+interface Props {
+  src: string; // "./videos/flow.mp4" relative to the MDX file (.mp4 or .webm)
+  label: string; // accessible name: what the recording shows, e.g. "Adding a reminder"
+  poster?: ImageSource; // first frame or a key frame; shown before it plays
+  caption?: string;
+  loop?: boolean;
+}
+const { src, label, poster, caption, loop = true } = Astro.props;
+if (!label?.trim()) throw new Error("Video: label is required");
+const from = currentFile(Astro.locals);
+const url = resolveVideo(src, from);
+const type = src.endsWith(".webm") ? "video/webm" : "video/mp4";
+const posterImage = poster ? await resolveImage(poster, from) : undefined;
+const posterUrl = posterImage
+  ? (
+      await getImage({
+        src: posterImage,
+        format: "webp",
+        quality: 85,
+        width: Math.min(1920, posterImage.width),
+      })
+    ).src
+  : undefined;
+---
+
+<figure class="video">
+  <video
+    data-video
+    controls
+    muted
+    loop={loop}
+    playsinline
+    preload={posterUrl ? "none" : "metadata"}
+    poster={posterUrl}
+    aria-label={label}
+    width={posterImage?.width}
+    height={posterImage?.height}
+  >
+    <source src={url} type={type} />
+    <a href={url}>Download the video: {label}</a>
+  </video>
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>
+
+<script>
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  const videos = [...document.querySelectorAll<HTMLVideoElement>("video[data-video]")];
+  const visible = new Set<HTMLVideoElement>();
+  const userPaused = new WeakSet<HTMLVideoElement>(); // paused by the reader: stays paused
+  const autoPlayed = new WeakSet<HTMLVideoElement>(); // started by us: we may pause it again
+  // play/pause events arrive later as tasks; note which one we caused so it is not the reader's
+  const expected = new WeakMap<HTMLVideoElement, "play" | "pause">();
+  const ours = (video: HTMLVideoElement, type: "play" | "pause") => {
+    if (expected.get(video) !== type) return false;
+    expected.delete(video);
+    return true;
+  };
+
+  const act = (video: HTMLVideoElement, play: boolean) => {
+    expected.set(video, play ? "play" : "pause");
+    if (play) {
+      autoPlayed.add(video);
+      video.play().catch(() => expected.delete(video));
+    } else video.pause();
+  };
+  const sync = () => {
+    for (const video of videos) {
+      const want =
+        visible.has(video) && !reduced.matches && !document.hidden && !userPaused.has(video);
+      if (want && video.paused) act(video, true);
+      // Only pause what we started; a video the reader started is theirs
+      else if (!want && !video.paused && autoPlayed.has(video)) act(video, false);
+    }
+  };
+
+  for (const video of videos) {
+    video.addEventListener("pause", () => {
+      if (ours(video, "pause")) return;
+      userPaused.add(video);
+      autoPlayed.delete(video);
+    });
+    video.addEventListener("play", () => {
+      if (ours(video, "play")) return;
+      userPaused.delete(video);
+      autoPlayed.delete(video);
+    });
+  }
+  const seen = new IntersectionObserver(
+    (entries) => {
+      for (const e of entries) {
+        if (e.isIntersecting) visible.add(e.target as HTMLVideoElement);
+        else visible.delete(e.target as HTMLVideoElement);
+      }
+      sync();
+    },
+    { threshold: 0.5 },
+  );
+  videos.forEach((video) => seen.observe(video));
+  document.addEventListener("visibilitychange", sync);
+  reduced.addEventListener("change", sync);
+</script>
+
+<style>
+  .video {
+    margin-inline: 0;
+    margin-block-end: 0; /* top margin: Starlight's content rhythm */
+    min-width: 0;
+  }
+  video {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--border-subtle);
+    background: var(--surface-raised);
+  }
+  figcaption {
+    margin-block-start: var(--space-8);
+    font-size: var(--type-size-body-2);
+    color: var(--text-secondary);
+  }
+</style>

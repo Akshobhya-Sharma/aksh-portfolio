@@ -15,14 +15,15 @@
     "typecheck": "astro check",
     "a11y": "node scripts/a11y.mjs",
     "a11y:dev": "node scripts/a11y.mjs --dev",
-    "check:registry": "node scripts/check-registry.mjs",
+    "check:registry": "node scripts/check-registry.mjs && node scripts/kitchen-sink.mjs --check",
     "contrast": "node scripts/contrast-check.mjs",
     "check": "npm run format:check && npm run lint && npm run typecheck && npm run build && npm run contrast && npm run tokens -- --check && npm run check:registry && npm run check:archive",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "check:archive": "node scripts/check-archive.mjs",
     "shots": "node scripts/shots.mjs",
-    "tokens": "node scripts/tokens-doc.mjs"
+    "tokens": "node scripts/tokens-doc.mjs",
+    "kitchen-sink": "node scripts/kitchen-sink.mjs"
   },
   "dependencies": {
     "@astrojs/markdown-satteri": "^0.4.5",

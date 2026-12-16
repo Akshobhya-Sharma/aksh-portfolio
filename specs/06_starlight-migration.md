@@ -43,7 +43,7 @@ src/
     tokens/primitives.css        raw values (colour ramps, type, space, radius, shadow, motion)
     tokens/semantic.css          light and dark semantic tokens
     starlight.css                semantic tokens -> Starlight --sl-* properties
-    base.css, prose.css, fonts.css
+    base.css, fonts.css
 docs-site/DESIGN-TOKENS.md       every token, light/dark values, Figma variable names
 templates/case-study.mdx         copy-me starter for a new case study folder
 scripts/                         a11y, contrast, check-registry, check-archive, shots, budget
@@ -95,7 +95,7 @@ GitHub Pages serves `/work/figwrite` by redirecting to `/work/figwrite/`, so old
 | --- | --- | --- |
 | Carousel | mdx/ | CSS scroll-snap list, keyboard-scrollable region, visible previous/next buttons (JS enhancement), no autoplay |
 | Video | mdx/ | Muted loop with controls, `playsinline`, poster; plays only in view and never under reduced motion |
-| Lightbox | mdx/ (also a Figure prop) | Link to the full-resolution file; with JS opens a native `<dialog>`, focus managed, Esc closes |
+| Lightbox | ui/ (a `lightbox` prop on Figure, ImageGrid, Carousel) | Link to the full-resolution file; with JS opens a native `<dialog>`, focus managed, Esc closes |
 | BeforeAfter | mdx/ | Two images compared with a labelled range input; without JS both images show stacked |
 | Featured work | landing/ | 2 to 3 case studies with `featured: true`, newest first |
 | Effects layer + toggle | landing/ | Light tier by default, full tier when earned, static under reduced motion, remembered on/off toggle |
@@ -149,6 +149,16 @@ Each entry: what was chosen, the alternative, and how to reverse it.
 
 27. **Unreferenced media pruned after the build** (`src/integrations/prune-assets.mjs`). Plain image paths need a glob over `src/content/docs`, and Vite emits every globbed file, including images of draft pages (13 MB, publicly reachable at hashed URLs). The integration deletes files in `dist/_astro` that no built HTML, CSS, JS or XML mentions. Alternative: per-file image imports (what the brief rules out). Reverse: remove `pruneAssets()` from the config.
 28. **Registry rewritten in Phase 3** (planned for Phase 7) because its import lines stopped making sense once components became global. Entries now carry `source` (custom, starlight, markdown) and snippets with paths into `src/content/docs/kitchen-sink/images/`; `check:registry` checks registry and auto-import list match both ways. Reverse: `git checkout main -- src/data/components.ts scripts/check-registry.mjs`.
+
+29. **Lightbox is a prop, not a tag** (`lightbox` on Figure, ImageGrid, Carousel). One shared `<dialog>` (`components/ui/Lightbox.astro`) serves every image on the page. Alternative: a `<Lightbox>` wrapper tag. Reverse: add `src/components/mdx/Lightbox.astro` that renders `<CaseImage lightbox />` and register it.
+30. **Dark-mode images by file name.** `flow.dark.png` beside `flow.png` is used in dark mode automatically, for Figure, ImageGrid, Carousel, plain Markdown images and covers; a `dark` prop overrides. Both are in the HTML and CSS shows one (`[data-theme-variant]` in base.css; follows the OS without JS). Lazy images that are hidden are not downloaded; an eager cover's light version is (known cost). Alternative: `<picture>` with `prefers-color-scheme` sources, which ignores the site's theme toggle. Reverse: drop `findDark` calls in CaseImage and PageTitle.
+31. **ImageGrid is the gallery.** It gained `folder` + `alts` (+ `captions`); no separate Gallery component, so the case studies need no change. A wrong alt count fails the build and lists the files. Alternative: a `Gallery` alias. Reverse: register a second file that re-exports ImageGrid.
+32. **No Accordion.** Native `<details>` works in MDX and Starlight styles it; documented in the registry as "Expandable section". Alternative: a component with an `open` prop. Reverse: add `mdx/Accordion.astro` wrapping `<details>`.
+33. **Video plays in view, never under reduced motion, and never resumes after the reader pauses it.** No `autoplay` attribute, so without JS it waits for play. Alternative: `autoplay` attribute (ignores reduced motion). Reverse: in `mdx/Video.astro`.
+34. **BeforeAfter control is a range input under the image** (dragging on the image is a shortcut). Without JS the two images stack with labels. Alternative: a handle on the image only. Reverse: in `mdx/BeforeAfter.astro`.
+35. **DataTable names its scroll region with `aria-label`** (the caption text) instead of an id, so two tables with the same caption no longer produce duplicate ids.
+36. **prose.css deleted.** Starlight's `.sl-markdown-content` styles tables, code, rules and details, themed through the token map. Components reset only `margin-inline`/`margin-block-end`, so they keep Starlight's spacing above them. Reverse: `git checkout main -- src/styles/prose.css` and port selectors to `.sl-markdown-content`.
+37. **Registry covers Starlight built-ins, and the kitchen sink is generated from it** (`npm run kitchen-sink`; `check:registry` fails if the page is stale). Built in Phase 4 to test components; Phase 7 builds the styleguide on it. Placeholders were generated: PNGs with sharp, a 4 s WebM recorded from a canvas in headless Chrome (no ffmpeg on this machine). Reverse: delete `scripts/kitchen-sink.mjs` and write the page by hand.
 
 (Later phases append to this list.)
 

@@ -33,6 +33,11 @@ const { cite } = Astro.props;
     font-size: var(--type-size-h5);
     line-height: var(--type-leading-body);
   }
+  /* Starlight styles every blockquote in content; this one sits inside the bar already */
+  blockquote.quote__text {
+    border: 0;
+    padding: 0;
+  }
   /* Glyphs are decorative: empty alt text keeps them out of the accessibility tree */
   .quote__text--quoted::before {
     content: "\201C" / "";

@@ -36,9 +36,11 @@ Write the text here. Plain Markdown works: **bold**, _italic_, [links](https://e
 
 ![What this screen shows](./images/screen.png)
 
-{/* Figure adds a caption, a dark-theme version and an optional full-size view (lightbox): */}
+{/* Dark mode: export screen.dark.png beside screen.png and it is used automatically. */}
 
-{/* <Figure src="./images/flow.png" dark="./images/flow-dark.png" alt="..." caption="..." lightbox /> */}
+{/* Figure adds a caption and an optional full-size view (lightbox) for dense screens: */}
+
+{/* <Figure src="./images/flow.png" alt="..." caption="..." lightbox /> */}
 
 ## Process
 
@@ -80,4 +82,10 @@ Write the text here. Plain Markdown works: **bold**, _italic_, [links](https://e
 
 <Quote cite="Name, role">What they said.</Quote>
 
-{/* More components (Carousel, Video, BeforeAfter, Lightbox, ZoomCanvas, Section, Tabs, Steps, Cards, Badges): see /styleguide/ and, in dev, /kitchen-sink/. */}
+{/* A flow to step through: <Carousel label="Onboarding" folder="./images/onboarding" alts={["...", "..."]} /> */}
+
+{/* A silent recording: <Video src="./videos/flow.mp4" poster="./images/flow-poster.png" label="What it shows" /> */}
+
+{/* Old vs new: <BeforeAfter before="./images/old.png" after="./images/new.png" beforeAlt="..." afterAlt="..." /> */}
+
+{/* Everything else (ZoomCanvas, Section, Tabs, Steps, Cards, Badges, details): see /styleguide/ and, in dev, /kitchen-sink/. */}

@@ -6,21 +6,24 @@ interface Props {
   src: ImageSource; // "./images/x.png" relative to the MDX file, or an imported image
   alt: string; // empty only with `decorative`
   decorative?: boolean;
+  dark?: ImageSource; // dark-theme variant; a sibling x.dark.png is used automatically
+  lightbox?: boolean; // click to open full size (use for dense UI screenshots)
   caption?: string;
   eager?: boolean;
 }
-const { src, alt, decorative = false, caption, eager = false } = Astro.props;
+const { src, alt, decorative = false, caption, eager = false, dark, lightbox } = Astro.props;
 if (alt === "" && !decorative) throw new Error("Figure: alt is required unless decorative");
 ---
 
 <figure class="figure">
-  <CaseImage src={src} alt={alt} eager={eager} />
+  <CaseImage src={src} alt={alt} eager={eager} dark={dark} lightbox={lightbox} />
   {caption && <figcaption>{caption}</figcaption>}
 </figure>
 
 <style>
   .figure {
-    margin: 0;
+    margin-inline: 0;
+    margin-block-end: 0; /* top margin: Starlight's content rhythm */
   }
   .figure :global(img) {
     max-width: 100%;

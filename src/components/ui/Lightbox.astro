@@ -1,0 +1,129 @@
+---
+// One shared <dialog> for every image link marked data-lightbox (CaseImage with lightbox).
+// Without JS the link opens the full-size file. With JS: a modal dialog, focus moves to Close,
+// Esc closes (native), focus returns to the link, and "Actual size" switches fit/1:1.
+// Rendered once per lightbox image; Astro bundles the script once per page.
+---
+
+<script>
+  let dialog: HTMLDialogElement | undefined;
+  let opener: HTMLElement | null = null;
+
+  function build(): HTMLDialogElement {
+    const d = document.createElement("dialog");
+    d.className = "lightbox";
+    d.innerHTML = `
+      <div class="lightbox__bar">
+        <button type="button" class="lightbox__button" data-size aria-pressed="false">Actual size</button>
+        <button type="button" class="lightbox__button" data-close autofocus>Close</button>
+      </div>
+      <div class="lightbox__stage" tabindex="0"><img class="lightbox__img" alt="" /></div>`;
+    const stage = d.querySelector<HTMLElement>(".lightbox__stage")!;
+    const size = d.querySelector<HTMLButtonElement>("[data-size]")!;
+    d.querySelector("[data-close]")!.addEventListener("click", () => d.close());
+    size.addEventListener("click", () => {
+      const actual = size.getAttribute("aria-pressed") !== "true";
+      size.setAttribute("aria-pressed", String(actual));
+      d.toggleAttribute("data-actual", actual);
+    });
+    // A click on the empty stage (not the image) closes, like a backdrop
+    stage.addEventListener("click", (e) => {
+      if (e.target === stage) d.close();
+    });
+    d.addEventListener("close", () => {
+      document.documentElement.classList.remove("lightbox-open");
+      opener?.focus();
+    });
+    document.body.append(d);
+    return d;
+  }
+
+  document.addEventListener("click", (e) => {
+    if (!(e.target instanceof Element)) return;
+    const link = e.target.closest<HTMLAnchorElement>("a[data-lightbox]");
+    if (!link || e.defaultPrevented || e.button !== 0) return;
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; // keep "open in new tab"
+    e.preventDefault();
+    dialog ??= build();
+    const alt = link.dataset.alt ?? "";
+    const img = dialog.querySelector<HTMLImageElement>(".lightbox__img")!;
+    img.src = link.href;
+    img.alt = alt;
+    dialog.setAttribute("aria-label", alt || "Image");
+    dialog.removeAttribute("data-actual");
+    dialog.querySelector("[data-size]")!.setAttribute("aria-pressed", "false");
+    opener = link;
+    document.documentElement.classList.add("lightbox-open");
+    dialog.showModal();
+  });
+</script>
+
+<style is:global>
+  .lightbox-link {
+    display: block;
+    cursor: zoom-in;
+  }
+  html.lightbox-open {
+    overflow: hidden;
+  }
+  .lightbox {
+    width: 100vw;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: var(--surface-page);
+    color: var(--text-primary);
+  }
+  .lightbox[open] {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .lightbox::backdrop {
+    background: var(--surface-overlay);
+  }
+  .lightbox__bar {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--space-8);
+    padding: var(--space-8) var(--space-16);
+    border-block-end: 1px solid var(--border-subtle);
+  }
+  .lightbox__button {
+    min-width: var(--size-target);
+    min-height: var(--size-target);
+    padding-inline: var(--space-16);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    background: var(--surface-raised);
+    color: var(--text-primary);
+    font: inherit;
+    cursor: pointer;
+  }
+  .lightbox__button[aria-pressed="true"] {
+    background: var(--text-primary);
+    color: var(--surface-page);
+  }
+  .lightbox__stage {
+    display: flex;
+    overflow: auto;
+    padding: var(--space-16);
+  }
+  .lightbox__img {
+    margin: auto;
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+  }
+  .lightbox[data-actual] .lightbox__img {
+    max-width: none;
+    max-height: none;
+  }
+  @media (forced-colors: active) {
+    .lightbox {
+      border: 1px solid CanvasText;
+    }
+  }
+</style>

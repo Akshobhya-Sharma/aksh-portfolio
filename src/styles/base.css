@@ -32,6 +32,31 @@ body {
   color: var(--text-strong);
 }
 
+/* Light/dark image pairs (CaseImage). Starlight's theme script sets data-theme to the resolved
+   theme. Without JS, data-theme is stuck on "dark", so follow the OS instead (as semantic.css does). */
+[data-theme-variant] {
+  display: contents;
+}
+:root[data-theme="light"] [data-theme-variant="dark"],
+:root[data-theme="dark"] [data-theme-variant="light"] {
+  display: none;
+}
+@media (scripting: none) {
+  :root[data-theme] [data-theme-variant] {
+    display: contents;
+  }
+}
+@media (scripting: none) and (prefers-color-scheme: light) {
+  :root[data-theme] [data-theme-variant="dark"] {
+    display: none;
+  }
+}
+@media (scripting: none) and (prefers-color-scheme: dark) {
+  :root[data-theme] [data-theme-variant="light"] {
+    display: none;
+  }
+}
+
 /* Wider reading column for `width: wide` (PageFrame override sets data-width) */
 [data-width="wide"] {
   --sl-content-width: var(--layout-content-width-wide);
