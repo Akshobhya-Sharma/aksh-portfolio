@@ -1,0 +1,39 @@
+---
+// Must be placed inside StatGrid (renders dt/dd). Label comes first in the DOM (valid dl order)
+// and sits above the value; no CSS reordering.
+interface Props {
+  value: string;
+  label: string;
+}
+const { value, label } = Astro.props;
+---
+
+<div class="stat-card">
+  <dt class="label">{label}</dt>
+  <dd class="value">{value}</dd>
+</div>
+
+<style>
+  /* margin: 0 cancels Starlight's spacing between siblings in content; the grid gap spaces cards */
+  .stat-card {
+    margin: 0;
+    flex: 1 1 10rem;
+    min-width: 0;
+    padding: var(--space-16) var(--space-20);
+    border: 1px solid var(--border-strong);
+    background: var(--surface-raised);
+    color: var(--text-primary);
+    overflow-wrap: anywhere;
+  }
+  .label {
+    font-size: var(--type-size-body-2);
+    color: var(--text-secondary);
+  }
+  .value {
+    margin: var(--space-4) 0 0;
+    font-family: var(--type-family-serif);
+    font-size: var(--type-size-h2);
+    line-height: var(--type-leading-heading);
+    color: var(--text-primary);
+  }
+</style>

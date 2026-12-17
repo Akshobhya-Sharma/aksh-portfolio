@@ -1,143 +1,118 @@
 # aksh-portfolio
 
-Portfolio site for Aksh: a homepage and UX case studies. Static output, no client JavaScript, built for keyboard and screen-reader use first. Two case studies are published: Huana and Figwrite. The custom domain (uxaksh.ca) is being connected to GitHub Pages and is not live yet.
+Aksh's portfolio: a landing page and a wiki of case studies, notes and experiments, at https://uxaksh.ca. Static, themed light and dark, readable without JavaScript, built keyboard and screen-reader first.
 
 ## Stack
 
-- [Astro](https://astro.build) 7, static output, TypeScript (strict)
-- Plain CSS with custom properties (no Tailwind, no UI framework)
-- Self-hosted fonts (Newsreader, Figtree)
-- Icons from [Phosphor](https://phosphoricons.com), inlined at build time
-- Node 24, npm
+- [Astro](https://astro.build) 7 and [Starlight](https://starlight.astro.build) 0.43, static output, TypeScript (strict)
+- MDX content with auto-imported components (`astro-auto-import`)
+- Plain CSS custom properties (no Tailwind, no UI framework)
+- Self-hosted fonts (Newsreader, Figtree); [Phosphor](https://phosphoricons.com) icons inlined at build time
+- Site search: Pagefind (built in, no external service)
+- Node 24 (`.nvmrc`), npm
 
-## Requirements
+## Setup
 
-- Node 24 (the version in `.nvmrc`). Node 22.22 or newer also works.
-- For `npm run a11y` only: a local Chrome or Edge, or set `CHROME_PATH`
+1. `nvm use`, then `npm install`.
+2. `npm run dev` and open http://localhost:4321.
+3. Install the recommended VS Code extensions (Astro, Prettier, ESLint) when VS Code offers them.
+
+`npm run a11y`, `npm run budget` and `npm run shots` drive a local Chrome or Edge (set `CHROME_PATH` if it is somewhere unusual). They download nothing.
 
 ## Scripts
 
-| Command                  | What it does                                                  | Needs                        |
-| ------------------------ | ------------------------------------------------------------- | ---------------------------- |
-| `npm install`            | Install dependencies                                          | Node                         |
-| `npm run dev`            | Local dev server                                              | Node                         |
-| `npm run build`          | Static build to `dist/`                                       | Node                         |
-| `npm run format`         | Prettier: format the project in place                         | Node                         |
-| `npm run format:check`   | Prettier: fail if any file is unformatted                     | Node                         |
-| `npm run preview`        | Serve the built `dist/`                                       | a build                      |
-| `npm run lint`           | ESLint (including jsx-a11y rules)                             | Node                         |
-| `npm run typecheck`      | `astro check` (TypeScript and Astro)                          | Node                         |
-| `npm run contrast`       | Checks text and accent colours against the backgrounds        | Node                         |
-| `npm run a11y`           | axe scan (WCAG 2.2 AA) of the built site                      | a build, plus Chrome or Edge |
-| `npm run a11y:dev`       | axe scan of `/components` and `/work/huana` on the dev server | Chrome or Edge               |
-| `npm run check:registry` | Checks the component registry and template import paths       | Node                         |
-| `npm run check`          | format check, lint, typecheck, build, contrast and registry   | Node                         |
-
-`npm run a11y` builds nothing itself: run `npm run build` first. It serves `dist/` on port 4399 and does not download a browser.
-
-## Contributor setup
-
-1. `nvm use` (reads `.nvmrc`, Node 24), then `npm install`.
-2. Install the recommended VS Code extensions from `.vscode/extensions.json` (Astro, Prettier, ESLint). VS Code offers them when you open the folder.
-3. Run `npm run format`, then `npm run check`. The check fails on unformatted files.
+| Command                             | What it does                                                                                                          |
+| ----------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `npm run dev`                       | Dev server. Drafts are visible here only                                                                              |
+| `npm run build` / `npm run preview` | Static build to `dist/` / serve it                                                                                    |
+| `npm run check`                     | Format check, lint, types, build, contrast, token docs, registry, archive. Run before every commit                    |
+| `npm run format`                    | Prettier, in place                                                                                                    |
+| `npm run a11y`                      | axe (WCAG 2.2 AA) on every built page, light and dark, at 1280 and 320px, plus a sideways-scroll check. Needs a build |
+| `npm run a11y:dev`                  | The same on the dev server, adding drafts and the kitchen sink                                                        |
+| `npm run budget`                    | Transfer size and JS per page type against the budgets. Needs a build                                                 |
+| `npm run contrast`                  | Text contrast for every token pair in both themes, including over the effects layer                                   |
+| `npm run tokens`                    | Regenerates `docs-site/DESIGN-TOKENS.md` and `tokens.json` from the CSS                                               |
+| `npm run images`                    | Image audit: resolution and weight of every content image, in `docs-site/IMAGE-AUDIT.md`                              |
+| `npm run kitchen-sink`              | Regenerates the kitchen-sink page from the component registry                                                         |
+| `npm run shots`                     | Screenshots of key pages in both themes into `screenshots/` (gitignored)                                              |
+| `npm run check:archive`             | Confirms `archive/` still matches the originals on `main`                                                             |
 
 ## Project structure
 
 ```
 src/
-  data/home.ts          All homepage content (edit this to change the page)
-  components/           Header, Hero, SkillSet, Toolkit, Projects, CategoryTile,
-                        ProjectCard, Footer, Icon, Link (new-tab handling for
-                        off-site links)
-  layouts/BaseLayout.astro  Skip link markup, font preloads, style imports
-  pages/index.astro     The homepage
-  styles/               tokens.css (design tokens), main.css (focus ring, reduced
-                        motion, shell, sections), fonts.css
-  assets/logo.svg, assets/work/<slug>/ (case study images)
-  content/work/         Case studies (.mdx); content.config.ts defines the schema
-  components/case-study/  MDX components; registry in data/components.ts
-  pages/work/[slug].astro  Case study route; pages/[dev].astro is /components (dev only)
-public/
-  fonts/                Self-hosted woff2 and OFL licence files
-  images/               Homepage card images (placeholder.svg kept for new cards)
-  CNAME                 Custom domain for GitHub Pages (staged, see Deploy)
-  favicon.svg           Site icon (SVG only)
-scripts/                a11y.mjs, contrast-check.mjs, check-registry.mjs
-templates/              case-study.mdx (copy into src/content/work)
-specs/                  Feature specs (the build contract)
-design/                 Figma screenshots (PNG). Gitignored: not in clones.
-docs/                   Case-study cheat sheet and project log. Gitignored: local only.
-.github/                Deploy workflow and Dependabot config
-eslint.config.js        ESLint flat config (Astro, TypeScript, jsx-a11y)
-.prettierrc, .prettierignore   Prettier config (specs/ and docs/ are excluded)
-.editorconfig           Editor basics (LF, 2 spaces)
-.gitattributes          text=auto (LF line endings)
-.nvmrc                  Node version (24)
+  content/docs/            All pages. One folder per page, index.mdx inside, images beside it
+    portfolio/             Wiki home (/portfolio/)
+    work/<slug>/           Case studies (/work/<slug>/)
+    about/ notes/ experiments/
+    kitchen-sink/          Draft page using every component (dev and /styleguide/ only)
+  components/
+    overrides/             Starlight component overrides (see the README there)
+    mdx/                   Components available in every MDX file
+    landing/               Landing page: featured work, effects layer and tier script
+    ui/                    CaseImage (image pipeline), Lightbox, Icon
+  pages/index.astro        Landing page
+  pages/styleguide.astro   Tokens, effects tiers and components, side by side in both themes
+  styles/tokens/           primitives.css (raw values), semantic.css (light and dark)
+  styles/                  starlight.css (tokens to Starlight), base.css, fonts.css
+  data/components.ts       Component registry: snippets, variants, how-to
+  lib/                     Image resolution, sizes, collection queries, accents
+  integrations/            MDX auto-imports, unused-asset pruning
+templates/case-study.mdx   Starter for a new case study, with image rules
+docs-site/                 Generated token reference and image audit
+scripts/                   Checks and tools behind the npm scripts
+archive/                   Read-only originals of the case studies
+specs/                     Build specs (the contract for each change)
+public/                    Fonts, favicon, Open Graph image, robots.txt, CNAME
 ```
 
-## Editing content
+## Writing
 
-All homepage text, links, projects and icons live in `src/data/home.ts`. Components do not hold copy.
+### A new case study
 
-- **Categories:** add `{ id, title, gradient }` to `categories`. Gradient is `"tile-blue"` or `"tile-green"`. A category with no projects is not rendered.
-- **Projects:** add an entry to `projects` with a unique `slug`, a `categoryId` that matches a category, an `accent` and an `image`. Change `categoryId` to move a card. Array order is page order. The `slug` is used for `/work/<slug>`; see How to write a case study.
-- **Images:** put the file in `public/images/`, then set the project's `image` to `{ src: "/images/<file>", alt: "...", width, height }`. Give real pixel dimensions. Use `alt: ""` for purely decorative images. Do not start alt text with "image" or "photo".
-- **Accents:** `accent` is a token name. To add one, define `--color-accent-<name>` in `src/styles/tokens.css`, add it to `accentTokens`, and run `npm run contrast`. Remove the token when its project is removed. Accents must reach 4.5:1 on the page background.
-- **Gradients:** the `--tile-*` values in `tokens.css`. White text on them must stay at 4.5:1 or better; `npm run contrast` checks this.
-- **Icons:** set a skill's `icon` to any Phosphor icon name, for example `"microscope"`. Browse names at phosphoricons.com.
-- **Footer:** `footer.availability` and `footer.linkedin` make up the first line (the LinkedIn link opens in a new tab). `footer.email` sets the mailto link. `footer.extraLines` sets the small print lines below it.
+1. Create `src/content/docs/work/<slug>/`. The folder name is the URL.
+2. Copy `templates/case-study.mdx` into it as `index.mdx`. Put images in `images/` beside it.
+3. Fill in the frontmatter; each field is explained in the template. Misspelled or unknown fields are ignored without an error, so check spelling against the template.
+4. Write. Components need no import. Open `/styleguide/` in dev for every component with a copy-ready snippet.
+5. `draft: true` keeps it in dev. Set `draft: false` to publish, and `featured: true` to show it on the landing page (newest three).
+6. Run `npm run check`, `npm run a11y:dev` and `npm run images`.
 
-## How to write a case study
+Notes and experiments work the same way, in their own folders.
 
-1. Copy `templates/case-study.mdx` to `src/content/work/<slug>.mdx`. The slug is the URL (`/work/<slug>`) and must match the project's `slug` in `src/data/home.ts`.
-2. Fill in the frontmatter. Unknown or misspelled keys fail the build.
-   - `title`, `summary` (also the meta description), `category` and `accent` (use the values in `home.ts`), `date`, `draft`.
-   - `width`: `default` (about 70 characters per line) or `wide`. It is not called `layout` because MDX reserves that key.
-   - `cover` (optional): `src` and `alt`. The alt text is required when there is a cover.
-3. `draft: true` shows the page in `npm run dev` only and leaves it out of the build. Set it to `false` to publish.
-4. Components are imported at the top of the file. Open `/components` in dev for copy-ready import lines and snippets.
-5. Images go in `src/assets/work/<slug>/`. Show them with `Figure`: write alt text that says what the image is for, and use `alt=""` with `decorative` only for decoration.
-6. Each `##` heading becomes an item in the "on this page" nav. Use sentence case; the nav lowercases it.
-7. Links: write normal Markdown links. Links to other sites open in a new tab automatically, with an icon and screen-reader text saying so. Same-site and `mailto:` links open in the same tab.
-8. Spell out abbreviations on first use, with the short form in brackets: "large language model (LLM)".
-9. Preview with `npm run dev`, then open `/work/<slug>` and `/components`.
-10. Before publishing, set `draft: false` and run `npm run check` and `npm run a11y`.
+### Images
 
-## How to add a component
+- Markdown images work: `![alt](./images/screen.png)`. Use `Figure` for a caption or lightbox, `ImageGrid` for several, `Carousel`, `BeforeAfter`, `ZoomCanvas` and `Video` for the rest.
+- Dark mode: export `screen.dark.png` beside `screen.png`, same size. It is swapped in automatically, with the same alt text.
+- Export sizes and formats are in the template's IMAGES comment. The build makes AVIF and WebP at widths that match the layout.
+- Alt text says what the image shows that matters to the text. Do not start with "image of".
 
-1. Spec: copy `specs/_component.template.md` to the next numbered file in `specs/` (`specs/NN <name>.md`), fill it in, and ask Claude to build it.
-2. Build: the component goes in `src/components/case-study/`. Tokens only, no client JS.
-3. Register: add an entry to `src/data/components.ts` (id, name, import line, variants with snippets, how-to text), then add its live example to `src/pages/[dev].astro`.
-4. Check it on `/components` in dev.
-5. Run `npm run check`, `npm run a11y` and `npm run a11y:dev`.
+### A new section
 
-## Design tokens
+Add a folder with an `index.mdx` under `src/content/docs/`, then add it to `sidebar` in `astro.config.mjs` (`listGroup` lists its pages). Work, Notes and Experiments only reach the live site once they hold a published page: until then the build leaves out their sidebar group, index page and header link. Wrap any other link to them in `<IfPublished section="notes">`. The list is in `src/lib/sections.mjs`.
 
-`src/styles/tokens.css` is the only place for colours, spacing, type sizes and focus styles. Component CSS refers to tokens and does not hard-code values.
+### A new component
 
-## Layout conventions
+1. Write a spec: copy `specs/_component.template.md` to the next number in `specs/`.
+2. Build it in `src/components/mdx/` with semantic tokens only. It must work without JS.
+3. Add it to `mdxComponents` in `src/integrations/mdx-globals.mjs` and to `src/data/components.ts`.
+4. `npm run kitchen-sink`, check it on `/styleguide/`, then `npm run check`, `a11y` and `a11y:dev`.
 
-- `.shell` (max width 1440px, centred) sits on the section element in Hero, SkillSet, Toolkit and Footer, and on an inner wrapper in Header and Projects. The Toolkit light band and the section rules in those sections stop at 1440px; the Projects rule is full width.
-- Section separators use `border-bottom` on `.section` (main.css), not margins or `<hr>`. The footer has none.
-- Breakpoints: below 1024px stacks two-column sections; below 42rem makes the Projects card groups and ImageGrid one column. That breakpoint is in rem so grids also stack at high zoom. ImageGrid never shows more than three columns.
-- Project cards: the title and summary sit above the stretched link, so their text can be selected. Clicking the image, padding or empty space opens the case study; clicking text does not.
+### Tokens
 
-## Fonts and icons, with licences
+Change `src/styles/tokens/primitives.css` (raw values) or `semantic.css` (`light-dark(<light>, <dark>)`), then run `npm run contrast` and `npm run tokens`. `docs-site/DESIGN-TOKENS.md` maps every token to its Figma variable path.
 
-- **Newsreader** (headings), SIL Open Font License 1.1. Licence: `public/fonts/OFL-Newsreader.txt`
-- **Figtree** (body text), SIL Open Font License 1.1. Licence: `public/fonts/OFL-Figtree.txt`
-- Font files are woff2 in `public/fonts/`, loaded with `font-display: swap` from `src/styles/fonts.css`. `BaseLayout.astro` preloads the two critical weights.
-- **Phosphor Icons** (`@phosphor-icons/core`), MIT licence. Used at build time only. The package is about 18MB installed, but none of it is shipped to the browser. Icon sizes are rem props on `Icon.astro`, not tokens: hero button 1.5rem, card button 1.75rem, skills 2rem, back to top and external-link icon 1rem.
+## Targets
 
-## Deploy and domain
+- WCAG 2.2 AA minimum; text contrast aims for 7:1 in both themes.
+- Every page reads and navigates without JS. JS is an enhancement; nothing moves without it or under reduced motion.
+- Budgets, gzip, lazy images excluded: landing page JS ≤ 35 KB and total ≤ 120 KB; wiki page JS ≤ 40 KB and total ≤ 150 KB.
+- No analytics, trackers or third-party requests.
 
-`.github/workflows/deploy.yml` builds the site and publishes `dist/` to GitHub Pages. It runs manually only (`workflow_dispatch`); a push to `main` does not deploy.
+## Deploy
 
-The custom domain, uxaksh.ca, is being connected. `site` in `astro.config.mjs` and `public/CNAME` are staged for it. There is no `base` setting, so until the domain is connected, a Pages deploy at the `github.io/<repo>` path would 404 its assets. Verify the domain in GitHub Settings > Pages before adding DNS records (takeover risk), then turn on Enforce HTTPS once the certificate is issued.
+`.github/workflows/deploy.yml` builds and publishes `dist/` to GitHub Pages. It runs manually only (`workflow_dispatch`). The domain is set in `astro.config.mjs` (`site`) and `public/CNAME`; DNS is at NameSilo.
 
-## Accessibility and performance targets
+## Licences
 
-- WCAG 2.2 AA is the floor; text contrast aims for AAA (7:1 or better).
-- No client JavaScript. Limit: 150KB transferred per page, excluding lazy-loaded images. The homepage is about 79KB; `/work/figwrite` is about 117KB at desktop width, mostly its cover.
-- Images are AVIF with a WebP fallback. Case-study images use quality 90; covers use AVIF 75 and WebP 90, which measured smaller and closer to the source than a single quality.
-- Motion is limited to transform, opacity and colour. Colour transitions run only under `prefers-reduced-motion: no-preference`, and a global reduce override in `main.css` covers the rest.
+- Newsreader and Figtree: SIL Open Font License 1.1 (`public/fonts/OFL-*.txt`).
+- Phosphor Icons (`@phosphor-icons/core`): MIT, used at build time only.

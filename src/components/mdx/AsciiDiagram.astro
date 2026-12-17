@@ -1,0 +1,60 @@
+---
+// The drawing is a fenced ```text block in the slot. MDX keeps its spaces and box characters there;
+// a template literal prop loses two leading spaces per line.
+interface Props {
+  label: string; // short name, shown in the caption
+  // Text alternative. Describe the steps and how they connect, in reading order.
+  // Start with what the diagram shows. Do not describe the characters.
+  description: string;
+}
+const { label, description } = Astro.props;
+if (!label.trim() || !description.trim())
+  throw new Error("AsciiDiagram: label and description are required");
+---
+
+<figure class="ascii">
+  {/* eslint-disable astro/jsx-a11y/no-noninteractive-tabindex */}
+  <div
+    class="ascii__box"
+    role="region"
+    tabindex="0"
+    aria-label={`${label} diagram (text version below)`}
+  >
+    {/* inert: hidden from screen readers (the caption is the text version) and nothing inside,
+        such as the code block's copy button, can take focus */}
+    <div inert>
+      <slot />
+    </div>
+  </div>
+  {/* eslint-enable astro/jsx-a11y/no-noninteractive-tabindex */}
+  <figcaption>
+    <strong>{label}.</strong> {description}
+  </figcaption>
+</figure>
+
+<style>
+  .ascii {
+    margin-inline: 0;
+    margin-block-end: 0; /* top margin: Starlight's content rhythm */
+    min-width: 0;
+  }
+  .ascii__box {
+    max-width: 100%;
+    overflow: auto;
+    border: 1px solid var(--border-strong);
+  }
+  .ascii__box :global(pre) {
+    margin: 0;
+    width: max-content;
+    min-width: 100%;
+    overflow: visible;
+    font-family: var(--type-family-mono);
+    font-size: var(--type-size-body-2);
+    line-height: var(--type-leading-body);
+  }
+  figcaption {
+    margin-block-start: var(--space-8);
+    font-size: var(--type-size-body-2);
+    color: var(--text-secondary);
+  }
+</style>

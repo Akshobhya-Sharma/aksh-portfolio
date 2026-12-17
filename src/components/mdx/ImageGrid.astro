@@ -1,0 +1,86 @@
+---
+// A grid of images: list them with `images`, or point `folder` at a folder and give `alts`.
+import { currentFile, galleryItems, type GalleryProps } from "../../lib/images";
+import CaseImage from "../ui/CaseImage.astro";
+
+interface Props extends GalleryProps {
+  label?: string; // names the list for screen readers
+  caption?: string;
+  lightbox?: boolean; // click any image to open it full size
+}
+const { label, caption, lightbox } = Astro.props;
+const images = await galleryItems(Astro.props, currentFile(Astro.locals), "ImageGrid");
+const layout = Math.min(images.length, 5);
+// Columns per layout (see the CSS below): 1, 2, 3, 2 (2x2), then up to 3
+const columns = [1, 1, 2, 3, 2, 3][layout];
+---
+
+<figure class="grid-figure">
+  <ul class="grid" data-layout={layout} aria-label={label}>
+    {images.map((image) => (
+      <li>
+        <figure class="cell">
+          <CaseImage
+            src={image.src}
+            dark={image.dark}
+            alt={image.alt}
+            columns={columns}
+            lightbox={lightbox}
+          />
+          {image.caption && <figcaption>{image.caption}</figcaption>}
+        </figure>
+      </li>
+    ))}
+  </ul>
+  {caption && <figcaption class="grid-caption">{caption}</figcaption>}
+</figure>
+
+<style>
+  .grid-figure {
+    margin-inline: 0;
+    margin-block-end: 0; /* top margin: Starlight's content rhythm */
+  }
+  .cell {
+    margin: 0;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-16);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .grid > li {
+    min-width: 0;
+    margin: 0; /* Starlight spaces list items in content; the grid gap does it here */
+  }
+  .cell :global(img) {
+    width: 100%;
+    height: auto;
+  }
+  figcaption {
+    margin-block-start: var(--space-8);
+    font-size: var(--type-size-body-2);
+    color: var(--text-secondary);
+  }
+  /* 1: full width. 2 and 4: two columns (4 is 2x2). 3: three columns. 5+: up to three
+     columns, fewer when a cell would drop below 12rem.
+     Below 42rem (rem, so it also stacks at 400% zoom) every layout is one column. */
+  @media (min-width: 42rem) {
+    .grid[data-layout="2"],
+    .grid[data-layout="4"] {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .grid[data-layout="3"] {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .grid[data-layout="5"] {
+      /* The min track is at least a third of the row, so a fourth column never fits */
+      grid-template-columns: repeat(
+        auto-fit,
+        minmax(max(min(100%, 12rem), (100% - 2 * var(--space-16)) / 3), 1fr)
+      );
+    }
+  }
+</style>

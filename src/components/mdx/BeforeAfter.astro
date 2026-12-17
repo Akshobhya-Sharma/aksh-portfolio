@@ -1,0 +1,193 @@
+---
+// Compares two images of the same size. Without JS both show, stacked, each with a visible label.
+// With JS they overlap and a labelled range input (arrow keys, Page Up/Down, Home/End, or
+// dragging on the image) moves the split. Both images keep their alt text either way.
+import type { ImageSource } from "../../lib/images";
+import CaseImage from "../ui/CaseImage.astro";
+
+interface Props {
+  before: ImageSource; // "./images/x.png" relative to the MDX file
+  after: ImageSource; // same pixel size as `before`
+  beforeAlt: string;
+  afterAlt: string;
+  beforeLabel?: string; // visible tag, default "Before"
+  afterLabel?: string; // visible tag, default "After"
+  caption?: string;
+  start?: number; // starting split, 0 to 100 (percent of `before` shown)
+}
+const {
+  before,
+  after,
+  beforeAlt,
+  afterAlt,
+  beforeLabel = "Before",
+  afterLabel = "After",
+  caption,
+  start = 50,
+} = Astro.props;
+if (typeof beforeAlt !== "string" || typeof afterAlt !== "string")
+  throw new Error("BeforeAfter: beforeAlt and afterAlt are required");
+---
+
+<figure class="ba" data-before-after style={`--ba-split: ${start}%`}>
+  <div class="ba__stage">
+    <div class="ba__layer ba__layer--before">
+      <p class="ba__tag">{beforeLabel}</p>
+      <CaseImage src={before} alt={beforeAlt} />
+    </div>
+    <div class="ba__layer ba__layer--after">
+      <p class="ba__tag">{afterLabel}</p>
+      <CaseImage src={after} alt={afterAlt} />
+    </div>
+  </div>
+  <label class="ba__control" hidden>
+    <span>
+      Split between {beforeLabel.toLowerCase()} and {afterLabel.toLowerCase()}
+    </span>
+    <input
+      type="range"
+      min="0"
+      max="100"
+      step="1"
+      value={start}
+      data-before={beforeLabel}
+      data-after={afterLabel}
+    />
+  </label>
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>("[data-before-after]")) {
+    const stage = root.querySelector<HTMLElement>(".ba__stage")!;
+    const control = root.querySelector<HTMLElement>(".ba__control")!;
+    const input = control.querySelector<HTMLInputElement>("input")!;
+
+    const set = (value: number) => {
+      const v = Math.round(Math.max(0, Math.min(100, value)));
+      input.value = String(v);
+      input.setAttribute(
+        "aria-valuetext",
+        `${v}% ${input.dataset.before}, ${100 - v}% ${input.dataset.after}`,
+      );
+      root.style.setProperty("--ba-split", `${v}%`);
+    };
+    input.addEventListener("input", () => set(Number(input.value)));
+
+    // Dragging on the image is a shortcut; the range input stays the accessible control
+    const fromPointer = (e: PointerEvent) => {
+      const box = stage.getBoundingClientRect();
+      set(((e.clientX - box.left) / box.width) * 100);
+    };
+    stage.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0) return;
+      stage.setPointerCapture(e.pointerId);
+      fromPointer(e);
+    });
+    stage.addEventListener("pointermove", (e) => {
+      if (stage.hasPointerCapture(e.pointerId)) fromPointer(e);
+    });
+
+    root.dataset.enhanced = "";
+    control.hidden = false;
+    set(Number(input.value));
+  }
+</script>
+
+<style>
+  .ba {
+    margin-inline: 0;
+    margin-block-end: 0; /* top margin: Starlight's content rhythm */
+    min-width: 0;
+  }
+  .ba__stage {
+    display: grid;
+    gap: var(--space-16);
+  }
+  /* Starlight adds a top margin between siblings in content; the grid gap spaces layers */
+  .ba__layer {
+    margin: 0;
+  }
+  .ba__layer :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .ba .ba__tag {
+    margin: 0 0 var(--space-4);
+    font-size: var(--type-size-body-2);
+    font-weight: var(--type-weight-medium);
+    color: var(--text-primary);
+  }
+  /* Enhanced: one frame. After sizes it; Before sits on top, clipped from the right by the split */
+  [data-enhanced] .ba__stage {
+    position: relative;
+    gap: 0;
+    touch-action: pan-y; /* horizontal drags move the split, vertical ones still scroll */
+    cursor: ew-resize;
+    user-select: none;
+  }
+  [data-enhanced] .ba__layer--before {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    clip-path: inset(0 calc(100% - var(--ba-split)) 0 0);
+  }
+  [data-enhanced] .ba__layer--before :global(img) {
+    height: 100%;
+    object-fit: cover;
+  }
+  /* The split line */
+  [data-enhanced] .ba__stage::after {
+    content: "";
+    position: absolute;
+    z-index: 2;
+    inset-block: 0;
+    inset-inline-start: var(--ba-split);
+    width: 2px;
+    margin-inline-start: -1px;
+    background: var(--surface-page);
+    box-shadow: 0 0 0 1px var(--text-strong);
+    pointer-events: none;
+  }
+  [data-enhanced] .ba__tag {
+    position: absolute;
+    inset-block-start: var(--space-8);
+    z-index: 3;
+    padding: var(--space-2) var(--space-8);
+    border-radius: var(--radius-sm);
+    background: var(--surface-page);
+  }
+  [data-enhanced] .ba__layer--before .ba__tag {
+    inset-inline-start: var(--space-8);
+  }
+  [data-enhanced] .ba__layer--after .ba__tag {
+    inset-inline-end: var(--space-8);
+  }
+  .ba__control:not([hidden]) {
+    display: grid;
+    gap: var(--space-4);
+    margin-block-start: var(--space-8);
+    font-size: var(--type-size-body-2);
+    color: var(--text-secondary);
+  }
+  .ba__control input {
+    width: 100%;
+    min-height: var(--size-target);
+    margin: 0;
+    accent-color: var(--text-link);
+  }
+  figcaption {
+    margin-block-start: var(--space-8);
+    font-size: var(--type-size-body-2);
+    color: var(--text-secondary);
+  }
+  @media (forced-colors: active) {
+    [data-enhanced] .ba__stage::after {
+      background: CanvasText;
+    }
+    [data-enhanced] .ba__tag {
+      border: 1px solid CanvasText;
+    }
+  }
+</style>

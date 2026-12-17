@@ -28,7 +28,10 @@ pnpm-debug.log*
 !.vscode/extensions.json
 
 # Design exports (local only)
-design/
+/design/
 
 # Private project log (local only)
-docs/
+/docs/
+
+# Screenshots from npm run shots (local only)
+screenshots/

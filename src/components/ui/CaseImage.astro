@@ -1,0 +1,103 @@
+---
+// Shared image pipeline for every content image (Figure, ImageGrid, Carousel, BeforeAfter,
+// ZoomCanvas and plain Markdown images), so none of them can drift into a blurry variant.
+// Widths, sizes and quality live in src/lib/sizes.ts and src/lib/picture.ts.
+//
+// Dark mode: pass `dark`, or put a sibling file named x.dark.png beside x.png. Both images are
+// rendered; CSS in base.css shows the one that matches the theme. Hidden lazy images are not
+// downloaded, so a reader only pays for the variant they see.
+// Lightbox: wraps the image in a link to the full-resolution file; Lightbox.astro opens it in a
+// <dialog> when JS runs, otherwise the link opens the file.
+import { Image, getImage } from "astro:assets";
+import type { ImageMetadata } from "astro";
+import { currentFile, findDark, resolveImage, type ImageSource } from "../../lib/images";
+import { isWide, pictureSources } from "../../lib/picture";
+import { contentSizes, WIDTHS } from "../../lib/sizes";
+import Lightbox from "./Lightbox.astro";
+
+interface Props {
+  src: ImageSource; // resolved relative to the MDX file being rendered
+  alt: string;
+  dark?: ImageSource; // dark-theme variant; defaults to a ".dark" sibling file if one exists
+  lightbox?: boolean;
+  eager?: boolean;
+  widths?: number[]; // capped to the source width by Astro
+  columns?: number; // grid columns this image sits in, for `sizes`
+  scale?: number; // shown at this multiple of the column width (Carousel 0.9, ZoomCanvas 3)
+  sizes?: string; // overrides the computed sizes
+}
+const {
+  src: source,
+  alt,
+  dark: darkSource,
+  lightbox = false,
+  eager = false,
+  widths = WIDTHS,
+  columns = 1,
+  scale = 1,
+} = Astro.props;
+const sizes = Astro.props.sizes ?? contentSizes({ wide: isWide(Astro.locals), columns, scale });
+const from = currentFile(Astro.locals);
+const light = await resolveImage(source, from);
+const dark = darkSource ? await resolveImage(darkSource, from) : await findDark(source, from);
+
+async function render(image: ImageMetadata, theme?: "light" | "dark") {
+  const isSvg = image.format === "svg"; // vector: passed through, no AVIF/WebP
+  // Only one variant is visible; the other stays lazy so it is never fetched.
+  const isEager = eager && theme !== "dark";
+  const full = lightbox
+    ? (
+        await getImage({
+          src: image,
+          format: isSvg ? "svg" : "webp",
+          quality: 90,
+          width: Math.min(image.width, 3840), // full size, capped: a 16000px source stays usable
+        })
+      ).src
+    : undefined;
+  const sources = isSvg ? undefined : await pictureSources(image, widths);
+  return { image, theme, isSvg, isEager, full, sources };
+}
+const variants = dark
+  ? [await render(light, "light"), await render(dark, "dark")]
+  : [await render(light)];
+---
+
+{variants.map(({ image, theme, isSvg, isEager, full, sources }) => {
+  const img =
+    isSvg || !sources ? (
+      <Image
+        src={image}
+        alt={alt}
+        format="svg"
+        loading={isEager ? "eager" : "lazy"}
+        decoding="async"
+        fetchpriority={isEager ? "high" : undefined}
+      />
+    ) : (
+      <picture>
+        <source type="image/avif" srcset={sources.avif.srcSet.attribute} sizes={sizes} />
+        <img
+          src={sources.webp.src}
+          srcset={sources.webp.srcSet.attribute}
+          sizes={sizes}
+          width={image.width}
+          height={image.height}
+          alt={alt}
+          loading={isEager ? "eager" : "lazy"}
+          decoding="async"
+          fetchpriority={isEager ? "high" : undefined}
+        />
+      </picture>
+    );
+  const content = full ? (
+    <a href={full} class="lightbox-link" data-lightbox data-alt={alt}>
+      {img}
+      <span class="sr-only">{alt ? " (open full size)" : "Open image full size"}</span>
+    </a>
+  ) : (
+    img
+  );
+  return theme ? <span data-theme-variant={theme}>{content}</span> : content;
+})}
+{lightbox && <Lightbox />}

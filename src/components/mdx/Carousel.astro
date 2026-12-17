@@ -1,0 +1,178 @@
+---
+// A row of images that scrolls sideways, one at a time. List them with `images`, or point
+// `folder` at a folder and give `alts`.
+// Without JS: a keyboard-scrollable region with scroll-snap. With JS: visible previous/next
+// buttons and an "Image 2 of 5" status. Never moves on its own.
+import { currentFile, galleryItems, type GalleryProps } from "../../lib/images";
+import CaseImage from "../ui/CaseImage.astro";
+import Icon from "../ui/Icon.astro";
+
+interface Props extends GalleryProps {
+  label: string; // names the carousel for screen readers, e.g. "Onboarding screens"
+  caption?: string;
+  lightbox?: boolean; // click any image to open it full size
+}
+const { label, caption, lightbox } = Astro.props;
+if (!label?.trim()) throw new Error("Carousel: label is required");
+const slides = await galleryItems(Astro.props, currentFile(Astro.locals), "Carousel");
+---
+
+<figure class="carousel" data-carousel>
+  <section class="carousel__inner" aria-roledescription="carousel" aria-label={label}>
+    <div class="carousel__controls" hidden>
+      <button type="button" class="carousel__button" data-step="-1" aria-label="Previous image">
+        <Icon name="arrow-left" size="1.25rem" />
+      </button>
+      <p class="carousel__status" aria-live="polite">
+        Image <span data-current>1</span> of {slides.length}
+      </p>
+      <button type="button" class="carousel__button" data-step="1" aria-label="Next image">
+        <Icon name="arrow-right" size="1.25rem" />
+      </button>
+    </div>
+    {/* eslint-disable-next-line astro/jsx-a11y/no-noninteractive-tabindex */}
+    <ul class="carousel__track" tabindex="0" aria-label={`${label}, scroll sideways`}>
+      {slides.map((slide) => (
+        <li class="carousel__slide">
+          <figure class="carousel__figure">
+            <CaseImage
+              src={slide.src}
+              dark={slide.dark}
+              alt={slide.alt}
+              lightbox={lightbox}
+              scale={0.9}
+            />
+            {slide.caption && <figcaption>{slide.caption}</figcaption>}
+          </figure>
+        </li>
+      ))}
+    </ul>
+  </section>
+  {caption && <figcaption class="carousel__caption">{caption}</figcaption>}
+</figure>
+
+<script>
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+
+  for (const root of document.querySelectorAll<HTMLElement>("[data-carousel]")) {
+    const track = root.querySelector<HTMLElement>(".carousel__track")!;
+    const slides = [...track.querySelectorAll<HTMLElement>(".carousel__slide")];
+    const controls = root.querySelector<HTMLElement>(".carousel__controls")!;
+    const current = root.querySelector<HTMLElement>("[data-current]")!;
+    const [prev, next] = root.querySelectorAll<HTMLButtonElement>("[data-step]");
+    let index = 0;
+
+    // aria-disabled, not disabled: a disabled button drops keyboard focus
+    const update = (i: number) => {
+      index = i;
+      current.textContent = String(i + 1);
+      prev.setAttribute("aria-disabled", String(i === 0));
+      next.setAttribute("aria-disabled", String(i === slides.length - 1));
+    };
+
+    const go = (i: number) => {
+      const slide = slides[Math.max(0, Math.min(slides.length - 1, i))];
+      track.scrollTo({
+        left: slide.offsetLeft - track.offsetLeft,
+        behavior: reduced.matches ? "auto" : "smooth",
+      });
+    };
+
+    for (const button of [prev, next]) {
+      button.addEventListener("click", () => {
+        if (button.getAttribute("aria-disabled") === "true") return;
+        go(index + Number(button.dataset.step));
+      });
+    }
+
+    // The slide most in view is the current one, however the reader scrolled
+    const seen = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) update(slides.indexOf(entry.target as HTMLElement));
+        }
+      },
+      { root: track, threshold: 0.6 },
+    );
+    slides.forEach((slide) => seen.observe(slide));
+
+    if (slides.length > 1) controls.hidden = false;
+    update(0);
+  }
+</script>
+
+<style>
+  .carousel {
+    margin-inline: 0;
+    margin-block-end: 0; /* top margin: Starlight's content rhythm */
+    min-width: 0;
+  }
+  .carousel__figure {
+    margin: 0;
+  }
+  .carousel__controls:not([hidden]) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-8);
+    margin-block-end: var(--space-8);
+  }
+  /* Starlight adds a top margin between siblings in content; the flex gap spaces these */
+  .carousel__controls > * {
+    margin: 0;
+  }
+  .carousel__controls .carousel__status {
+    font-size: var(--type-size-body-2);
+    color: var(--text-secondary);
+  }
+  .carousel__button {
+    display: grid;
+    place-items: center;
+    min-width: var(--size-target);
+    min-height: var(--size-target);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-full);
+    background: var(--surface-raised);
+    color: var(--text-primary);
+    cursor: pointer;
+  }
+  .carousel__button[aria-disabled="true"] {
+    color: var(--text-secondary);
+    border-color: var(--border-subtle);
+    cursor: default;
+  }
+  .carousel__track {
+    display: flex;
+    gap: var(--space-16);
+    margin: 0;
+    padding: 0 0 var(--space-8);
+    list-style: none;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+  }
+  /* Starlight spaces list items in content; slides sit side by side instead */
+  .carousel__track > .carousel__slide {
+    flex: 0 0 90%;
+    min-width: 0;
+    margin: 0;
+    scroll-snap-align: start;
+  }
+  .carousel__track > .carousel__slide:only-child {
+    flex-basis: 100%;
+  }
+  .carousel__slide :global(img) {
+    width: 100%;
+    height: auto;
+  }
+  figcaption {
+    margin-block-start: var(--space-8);
+    font-size: var(--type-size-body-2);
+    color: var(--text-secondary);
+  }
+  @media (forced-colors: active) {
+    .carousel__button[aria-disabled="true"] {
+      color: GrayText;
+    }
+  }
+</style>

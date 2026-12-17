@@ -1,0 +1,27 @@
+---
+// Inline SVG (not <img>) so the logo uses currentColor and follows the theme.
+import Logo from "../../assets/logo.svg";
+
+const { siteTitle, siteTitleHref } = Astro.locals.starlightRoute;
+---
+
+<a href={siteTitleHref} class="site-title">
+  <Logo aria-hidden="true" focusable="false" />
+  <span class="sr-only" translate="no">
+    {siteTitle}, home
+  </span>
+</a>
+
+<style>
+  .site-title {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--size-target);
+    min-width: var(--size-target);
+    color: var(--text-primary);
+  }
+  .site-title :global(svg) {
+    height: var(--layout-logo-size);
+    width: auto;
+  }
+</style>

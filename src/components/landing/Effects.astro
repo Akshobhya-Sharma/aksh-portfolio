@@ -1,0 +1,256 @@
+---
+// Landing background effects plus the motion toggle. The tier is chosen before paint by
+// fx-tier.js (inlined in the page head) and read here from <html data-fx>:
+//   static  circles and grain, no motion (reduced motion, toggle off, or no JS)
+//   light   three circles drift (CSS transform animation only, no filter: blur)
+//   full    light, plus the circles drift slowly toward the pointer (transform only). No extra
+//           circles: more overlap would push secondary text and links under 7:1.
+// Motion pauses when the layer is off screen or the tab is hidden. The toggle is the WCAG 2.2.2
+// pause mechanism; its choice is remembered in localStorage ("fx": "on" | "off").
+// Purely decorative: aria-hidden, no pointer events, behind content (z-index -1).
+// Contrast: scripts/contrast-check.mjs checks text over all three circles plus grain, stacked.
+//
+// `demo` (the styleguide): a fixed tier inside a positioned box, without the toggle. Sizes are in
+// container units (cqmax), so a demo box looks like a scaled-down landing page.
+interface Props {
+  demo?: "static" | "light" | "full";
+}
+const { demo } = Astro.props;
+---
+
+<div class="fx" aria-hidden="true" data-demo={demo}>
+  <div class="fx__layer">
+    <div class="fx__circle fx__circle--1"></div>
+    <div class="fx__circle fx__circle--2"></div>
+    <div class="fx__circle fx__circle--3"></div>
+  </div>
+  <div class="fx__grain"></div>
+</div>
+
+{!demo && (
+  <div class="fx-controls">
+    <button type="button" class="fx-toggle" aria-pressed="true" hidden>
+      <span class="fx-toggle__track" aria-hidden="true">
+        <span class="fx-toggle__thumb"></span>
+      </span>
+      Background motion
+    </button>
+  </div>
+)}
+
+<script>
+  const root = document.documentElement;
+  const layers = [...document.querySelectorAll<HTMLElement>(".fx")];
+  const button = document.querySelector<HTMLButtonElement>(".fx-toggle");
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  const tierOf = (layer: HTMLElement) => layer.dataset.demo ?? root.dataset.fx;
+
+  // Toggle (landing only)
+  if (button) {
+    // The best tier this device earned (fx-tier.js may upgrade to "full" a second after load)
+    let best = root.dataset.fx === "full" ? "full" : "light";
+    const moving = () => root.dataset.fx === "light" || root.dataset.fx === "full";
+    const sync = () => {
+      button.setAttribute("aria-pressed", String(moving()));
+      button.hidden = reduced.matches; // nothing moves anyway
+    };
+    new MutationObserver(() => {
+      if (root.dataset.fx === "full") best = "full";
+      sync();
+    }).observe(root, { attributes: true, attributeFilter: ["data-fx"] });
+    button.addEventListener("click", () => {
+      const on = !moving();
+      root.dataset.fx = on ? best : "static";
+      try {
+        localStorage.setItem("fx", on ? "on" : "off");
+      } catch {
+        /* storage blocked: the choice lasts until reload */
+      }
+    });
+    reduced.addEventListener("change", () => {
+      root.dataset.fx = reduced.matches ? "static" : best;
+    });
+    sync();
+  }
+
+  // Pause off screen and in hidden tabs
+  const onScreen = new WeakMap<Element, boolean>();
+  const pause = () =>
+    layers.forEach((l) => l.toggleAttribute("data-paused", !onScreen.get(l) || document.hidden));
+  const seen = new IntersectionObserver((entries) => {
+    entries.forEach((e) => onScreen.set(e.target, e.isIntersecting));
+    pause();
+  });
+  layers.forEach((l) => seen.observe(l));
+  document.addEventListener("visibilitychange", pause);
+
+  // Full tier: the circle layer drifts a little toward the pointer, eased, transform only
+  let target = { x: 0, y: 0 };
+  const current = { x: 0, y: 0 };
+  let frame = 0;
+  const step = () => {
+    current.x += (target.x - current.x) * 0.05;
+    current.y += (target.y - current.y) * 0.05;
+    for (const layer of layers) {
+      if (tierOf(layer) !== "full") continue;
+      layer.style.setProperty("--fx-px", current.x.toFixed(3));
+      layer.style.setProperty("--fx-py", current.y.toFixed(3));
+    }
+    const settled = Math.abs(target.x - current.x) + Math.abs(target.y - current.y) < 0.002;
+    frame = settled ? 0 : requestAnimationFrame(step);
+  };
+  addEventListener(
+    "pointermove",
+    (e) => {
+      if (
+        reduced.matches ||
+        !layers.some((l) => tierOf(l) === "full" && !l.hasAttribute("data-paused"))
+      )
+        return;
+      target = { x: e.clientX / innerWidth - 0.5, y: e.clientY / innerHeight - 0.5 };
+      if (!frame) frame = requestAnimationFrame(step);
+    },
+    { passive: true },
+  );
+</script>
+
+<style is:global>
+  /* Global: the tier lives on <html>, outside this component's scope */
+  .fx {
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: -1;
+    height: 100lvh;
+    overflow: clip;
+    pointer-events: none;
+    container-type: size;
+    /* Fade out at the bottom so the layer has no visible edge */
+    mask-image: linear-gradient(to bottom, #000 60%, transparent);
+  }
+  .fx[data-demo] {
+    inset: 0;
+    z-index: 0;
+    height: auto;
+    mask-image: none;
+  }
+  .fx__layer {
+    position: absolute;
+    inset: 0;
+    translate: calc(var(--fx-px, 0) * 3cqmax) calc(var(--fx-py, 0) * 3cqmax);
+  }
+  .fx__circle {
+    position: absolute;
+    width: var(--fx-size);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    /* A gradient that fades to transparent: soft edges without filter: blur */
+    background: radial-gradient(closest-side, var(--fx-color), transparent);
+    animation: var(--fx-drift) var(--fx-duration) var(--motion-ease-ambient) infinite alternate;
+  }
+  .fx__circle--1 {
+    --fx-size: 60cqmax;
+    --fx-color: var(--fx-circle-1);
+    --fx-drift: fx-drift-1;
+    --fx-duration: var(--motion-duration-ambient);
+    inset-block-start: -25cqmax;
+    inset-inline-start: -15cqmax;
+  }
+  .fx__circle--2 {
+    --fx-size: 50cqmax;
+    --fx-color: var(--fx-circle-2);
+    --fx-drift: fx-drift-2;
+    --fx-duration: calc(var(--motion-duration-ambient) * 1.3);
+    inset-block-start: -5cqmax;
+    inset-inline-end: -20cqmax;
+  }
+  .fx__circle--3 {
+    --fx-size: 45cqmax;
+    --fx-color: var(--fx-circle-3);
+    --fx-drift: fx-drift-3;
+    --fx-duration: calc(var(--motion-duration-ambient) * 0.8);
+    inset-block-start: 25cqmax;
+    inset-inline-start: 25cqw;
+  }
+  /* Motion only in the light and full tiers. Never without JS (no data-fx), where it could
+     not be paused, and never under reduced motion (fx-tier.js sets static; base.css too). */
+  :root:not([data-fx="light"], [data-fx="full"]) .fx:not([data-demo]) .fx__circle,
+  .fx[data-demo="static"] .fx__circle {
+    animation: none;
+  }
+  .fx[data-paused] .fx__circle {
+    animation-play-state: paused;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .fx__circle {
+      animation: none !important;
+    }
+  }
+  @keyframes fx-drift-1 {
+    to {
+      transform: translate3d(12cqmax, 8cqmax, 0) scale(1.1);
+    }
+  }
+  @keyframes fx-drift-2 {
+    to {
+      transform: translate3d(-10cqmax, 10cqmax, 0) scale(0.9);
+    }
+  }
+  @keyframes fx-drift-3 {
+    to {
+      transform: translate3d(8cqmax, -9cqmax, 0) scale(1.15);
+    }
+  }
+  /* Static grain: a noise texture as a mask over the strongest text colour, so it suits both themes */
+  .fx__grain {
+    position: absolute;
+    inset: 0;
+    background: var(--text-strong);
+    opacity: var(--fx-grain-opacity);
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.6 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+    mask-size: 160px;
+  }
+  @media (forced-colors: active) {
+    .fx {
+      display: none;
+    }
+  }
+
+  .fx-controls {
+    display: flex;
+    justify-content: flex-end;
+  }
+  .fx-toggle:not([hidden]) {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-8);
+    min-height: var(--size-target);
+    padding: var(--space-4) var(--space-12);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-full);
+    background: var(--surface-page);
+    color: var(--text-primary);
+    font: inherit;
+    font-size: var(--type-size-body-2);
+    cursor: pointer;
+  }
+  .fx-toggle__track {
+    display: inline-flex;
+    align-items: center;
+    width: 2.25rem;
+    height: 1.25rem;
+    padding: 2px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-full);
+  }
+  .fx-toggle__thumb {
+    width: 0.875rem;
+    height: 0.875rem;
+    border-radius: 50%;
+    background: var(--text-secondary);
+    transition: translate var(--motion-duration-fast) var(--motion-ease-standard);
+  }
+  .fx-toggle[aria-pressed="true"] .fx-toggle__thumb {
+    translate: 1rem 0;
+    background: var(--text-strong);
+  }
+</style>

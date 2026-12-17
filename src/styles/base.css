@@ -1,0 +1,75 @@
+/* ==========================================================================
+   BASE: site-wide element styles on top of Starlight. Tokens only.
+   This file is unlayered, so it beats every Starlight rule: style elements here only when
+   Starlight does not (links already use --sl-color-text-accent, mapped to --text-link).
+   ========================================================================== */
+
+body {
+  font-size: var(--type-size-body-1);
+}
+
+/* Headings: serif light, in content, page titles and the hero */
+:is(.sl-markdown-content, .content-panel, .hero) :is(h1, h2, h3, h4) {
+  font-family: var(--type-family-serif);
+  font-weight: var(--type-weight-light);
+  line-height: var(--type-leading-heading);
+  color: var(--text-strong);
+}
+
+/* Focus: one visible ring everywhere (3:1+ against every surface, both themes) */
+:focus-visible {
+  outline: var(--focus-width) solid var(--border-focus);
+  outline-offset: var(--focus-offset);
+}
+@media (forced-colors: active) {
+  :focus-visible {
+    outline-color: Highlight;
+  }
+}
+
+::selection {
+  background: var(--accent-brand-surface);
+  color: var(--text-strong);
+}
+
+/* Light/dark image pairs (CaseImage). Starlight's theme script sets data-theme to the resolved
+   theme. Without JS, data-theme is stuck on "dark", so follow the OS instead (as semantic.css does). */
+[data-theme-variant] {
+  display: contents;
+}
+:root[data-theme="light"] [data-theme-variant="dark"],
+:root[data-theme="dark"] [data-theme-variant="light"] {
+  display: none;
+}
+@media (scripting: none) {
+  :root[data-theme] [data-theme-variant] {
+    display: contents;
+  }
+}
+@media (scripting: none) and (prefers-color-scheme: light) {
+  :root[data-theme] [data-theme-variant="dark"] {
+    display: none;
+  }
+}
+@media (scripting: none) and (prefers-color-scheme: dark) {
+  :root[data-theme] [data-theme-variant="light"] {
+    display: none;
+  }
+}
+
+/* Wider reading column for `width: wide` (PageFrame override sets data-width) */
+[data-width="wide"] {
+  --sl-content-width: var(--layout-content-width-wide);
+}
+
+/* Motion: nothing animates for people who ask for less */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

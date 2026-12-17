@@ -1,0 +1,85 @@
+---
+// 2 or 3 case studies with `featured: true` in their frontmatter, newest first.
+// Renders nothing when none are published (drafts count in dev only).
+import { Image } from "astro:assets";
+import { getFeatured, hrefOf } from "../../lib/collections";
+
+interface Props {
+  heading?: string;
+}
+const { heading = "Featured work" } = Astro.props;
+const featured = await getFeatured();
+---
+
+{featured.length > 0 && (
+  <section class="featured" aria-labelledby="featured-heading">
+    <h2 id="featured-heading">{heading}</h2>
+    {/* eslint-disable-next-line astro/jsx-a11y/no-redundant-roles */}
+    <ul class="featured__list" role="list">
+      {featured.map((entry) => (
+        <li
+          class="featured__item"
+          style={entry.data.accent && `--card-accent: var(--accent-${entry.data.accent})`}
+        >
+          {entry.data.cover && (
+            <Image
+              src={entry.data.cover.src}
+              alt=""
+              widths={[480, 720, 960]}
+              sizes="(min-width: 50rem) 22rem, 100vw"
+              quality={80}
+              loading="lazy"
+            />
+          )}
+          <h3>
+            <a href={hrefOf(entry)}>{entry.data.title}</a>
+          </h3>
+          {entry.data.summary && <p>{entry.data.summary}</p>}
+        </li>
+      ))}
+    </ul>
+  </section>
+)}
+
+<style>
+  .featured__list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr));
+    gap: var(--space-24);
+    margin: var(--space-24) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  /* Whole card is clickable via the stretched title link; one tab stop per card */
+  .featured__item {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-12);
+    padding: var(--space-16);
+    border: 1px solid var(--border-subtle);
+    border-block-start: var(--space-4) solid var(--card-accent, var(--border-strong));
+  }
+  .featured__item :global(img) {
+    width: 100%;
+    height: auto;
+  }
+  .featured__item h3 {
+    margin: 0;
+  }
+  .featured__item a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+  .featured__item p {
+    margin: 0;
+  }
+  .featured__item:has(a:focus-visible) {
+    outline: var(--focus-width) solid var(--border-focus);
+    outline-offset: var(--focus-offset);
+  }
+  .featured__item a:focus-visible {
+    outline: none;
+  }
+</style>

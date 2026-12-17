@@ -2,3 +2,6 @@
 * text=auto eol=lf
 
 public/CNAME text eol=lf
+
+# Archived originals: stored exactly as copied, no line-ending conversion
+archive/case-studies/** -text

@@ -1,25 +1,56 @@
-// Verifies every relative import in src/data/components.ts resolves from src/content/work/.
-import { existsSync, readFileSync } from "node:fs";
-import { dirname, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+// Verifies the component registry (src/data/components.ts) against what MDX can use:
+// - every auto-imported component (ours and Starlight's) has a registry entry, and back,
+//   except those listed in `undocumented` (kept off the styleguide on purpose)
+// - every custom entry's file exists
+// - snippets have no import lines (components are global)
+// - image paths in snippets exist in src/content/docs/kitchen-sink/ (where snippets are tested)
+import { existsSync } from "node:fs";
+import { basename } from "node:path";
+import { components } from "../src/data/components.ts";
+import {
+  mdxComponents,
+  starlightComponents,
+  undocumented,
+} from "../src/integrations/mdx-globals.mjs";
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const source = readFileSync(resolve(root, "src/data/components.ts"), "utf8");
-const from = resolve(root, "src/content/work");
-const imports = new Set();
-// Template-literal helper paths: expand `${name}` using the names passed to imp("...").
-for (const [, name] of source.matchAll(/imp\("(\w+)"\)/g))
-  imports.add(`../../components/case-study/${name}.astro`);
-for (const [, p] of source.matchAll(/from "(\.\.\/[^"$]+)"/g)) imports.add(p);
+let failed = 0;
+const fail = (message) => {
+  failed++;
+  console.log(`FAIL ${message}`);
+};
 
-// The template is copied into src/content/work, so its imports resolve from there too.
-const template = readFileSync(resolve(root, "templates/case-study.mdx"), "utf8");
-for (const [, p] of template.matchAll(/^import .* from "(\.\.\/[^"]+)"/gm)) imports.add(p);
+// Names an MDX file can use: ours (file name = tag name) and Starlight's.
+const custom = new Set(mdxComponents.map((path) => basename(path, ".astro")));
+const builtIns = new Set(starlightComponents);
+const available = new Set([...custom, ...builtIns]);
+// Names the registry documents. An entry may cover both kinds (Card is ours, CardGrid Starlight's).
+const documented = new Set(
+  components.filter((c) => c.source !== "markdown").flatMap((c) => c.covers ?? [c.name]),
+);
+const skip = new Set(undocumented);
 
-let failed = false;
-for (const p of imports) {
-  const ok = existsSync(resolve(from, p));
-  if (!ok) failed = true;
-  console.log(`${ok ? "OK  " : "MISSING"} ${p}`);
+for (const name of available)
+  if (!documented.has(name) && !skip.has(name))
+    fail(`${name} is auto-imported but has no registry entry (or add it to undocumented)`);
+for (const name of documented) {
+  if (skip.has(name)) fail(`${name} is in undocumented but has a registry entry`);
+  if (!available.has(name)) fail(`${name} has a registry entry but is not auto-imported`);
 }
-process.exit(failed ? 1 : 0);
+for (const name of custom)
+  if (!existsSync(`src/components/mdx/${name}.astro`))
+    fail(`src/components/mdx/${name}.astro is missing`);
+
+for (const entry of components) {
+  for (const { name, snippet } of entry.variants) {
+    if (/^\s*import\s/m.test(snippet)) fail(`${entry.name} / ${name}: snippet has an import line`);
+    for (const [, path] of snippet.matchAll(/["'(](\.\/(?:images|videos)\/[^"')]+)["')]/g)) {
+      if (!existsSync(`src/content/docs/kitchen-sink/${path.slice(2)}`))
+        fail(`${entry.name} / ${name}: ${path} not found in src/content/docs/kitchen-sink/`);
+    }
+  }
+}
+
+if (failed) process.exit(1);
+console.log(
+  `Registry OK: ${components.length} entries, ${custom.size} custom and ${builtIns.size} Starlight components (${skip.size} left off the styleguide).`,
+);
