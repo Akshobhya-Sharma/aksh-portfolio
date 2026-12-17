@@ -1,9 +1,17 @@
 ---
 // Starlight's sidebar, restyled with tokens in src/styles/wiki.css. Entries come from the `sidebar`
-// config and are flattened in src/route-data.ts.
-import Default from "@astrojs/starlight/components/Sidebar.astro";
+// config and are flattened in src/route-data.ts. SidebarList adds the top-level icons.
+import MobileMenuFooter from "@astrojs/starlight/components/MobileMenuFooter.astro";
+import SidebarPersister from "@astrojs/starlight/components/SidebarPersister.astro";
+import SidebarList from "./SidebarList.astro";
+
+const { sidebar } = Astro.locals.starlightRoute;
 ---
 
-<Default>
-  <slot />
-</Default>
+<SidebarPersister>
+  <SidebarList sublist={sidebar} />
+</SidebarPersister>
+
+<div class="md:sl-hidden">
+  <MobileMenuFooter />
+</div>
