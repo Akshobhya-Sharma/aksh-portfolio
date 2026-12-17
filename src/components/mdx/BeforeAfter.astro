@@ -39,6 +39,7 @@ if (typeof beforeAlt !== "string" || typeof afterAlt !== "string")
       <p class="ba__tag">{afterLabel}</p>
       <CaseImage src={after} alt={afterAlt} />
     </div>
+    <span class="ba__handle" aria-hidden="true"></span>
   </div>
   <label class="ba__control" hidden>
     <span>
@@ -74,7 +75,11 @@ if (typeof beforeAlt !== "string" || typeof afterAlt !== "string")
     };
     input.addEventListener("input", () => set(Number(input.value)));
 
-    // Dragging on the image is a shortcut; the range input stays the accessible control
+    // Dragging anywhere on the stage (image, line or handle) is a shortcut; the range input stays
+    // the accessible control (keys), and a click or tap still positions the line (WCAG 2.5.7).
+    // Images must not start the browser's own image drag, which would cancel the pointer.
+    for (const img of stage.querySelectorAll("img")) img.draggable = false;
+    stage.addEventListener("dragstart", (e) => e.preventDefault());
     const fromPointer = (e: PointerEvent) => {
       const box = stage.getBoundingClientRect();
       set(((e.clientX - box.left) / box.width) * 100);
@@ -82,11 +87,18 @@ if (typeof beforeAlt !== "string" || typeof afterAlt !== "string")
     stage.addEventListener("pointerdown", (e) => {
       if (e.button !== 0) return;
       stage.setPointerCapture(e.pointerId);
+      stage.toggleAttribute("data-dragging", true);
       fromPointer(e);
     });
     stage.addEventListener("pointermove", (e) => {
       if (stage.hasPointerCapture(e.pointerId)) fromPointer(e);
     });
+    const end = (e: PointerEvent) => {
+      if (stage.hasPointerCapture(e.pointerId)) stage.releasePointerCapture(e.pointerId);
+      stage.removeAttribute("data-dragging");
+    };
+    stage.addEventListener("pointerup", end);
+    stage.addEventListener("pointercancel", end);
 
     root.dataset.enhanced = "";
     control.hidden = false;
@@ -126,6 +138,14 @@ if (typeof beforeAlt !== "string" || typeof afterAlt !== "string")
     touch-action: pan-y; /* horizontal drags move the split, vertical ones still scroll */
     cursor: ew-resize;
     user-select: none;
+    -webkit-user-select: none;
+  }
+  [data-enhanced] .ba__stage :global(img) {
+    -webkit-user-drag: none;
+    user-drag: none;
+  }
+  [data-enhanced] .ba__stage[data-dragging] {
+    cursor: grabbing;
   }
   [data-enhanced] .ba__layer--before {
     position: absolute;
@@ -148,6 +168,26 @@ if (typeof beforeAlt !== "string" || typeof afterAlt !== "string")
     margin-inline-start: -1px;
     background: var(--surface-page);
     box-shadow: 0 0 0 1px var(--text-strong);
+    pointer-events: none;
+  }
+  /* Handle: a 44px grip on the line, with arrows; the whole stage is the drag target */
+  .ba__handle {
+    display: none;
+  }
+  [data-enhanced] .ba__handle {
+    display: block;
+    position: absolute;
+    z-index: 2;
+    inset-block-start: 50%;
+    inset-inline-start: var(--ba-split);
+    inline-size: var(--size-target);
+    block-size: var(--size-target);
+    margin: calc(var(--size-target) / -2) 0 0 calc(var(--size-target) / -2);
+    border: 2px solid var(--text-strong);
+    border-radius: 50%;
+    background: var(--surface-page)
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 7l-5 5 5 5M15 7l5 5-5 5'/%3E%3C/svg%3E")
+      center / 60% no-repeat;
     pointer-events: none;
   }
   [data-enhanced] .ba__tag {
@@ -185,6 +225,10 @@ if (typeof beforeAlt !== "string" || typeof afterAlt !== "string")
   @media (forced-colors: active) {
     [data-enhanced] .ba__stage::after {
       background: CanvasText;
+    }
+    [data-enhanced] .ba__handle {
+      border-color: CanvasText;
+      background-color: Canvas;
     }
     [data-enhanced] .ba__tag {
       border: 1px solid CanvasText;
