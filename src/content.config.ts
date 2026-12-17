@@ -40,7 +40,7 @@ export const collections = {
           tags: z.array(z.string()).default([]),
           cover: z.object({ src: image(), alt: z.string().min(1) }).optional(),
           accent: z.enum(accents).optional(), // decoration only
-          featured: z.boolean().default(false), // shown on the landing page (work only, max 3)
+          featured: z.boolean().default(false), // shown on the landing page (work only, newest first, no limit)
           width: z.enum(["default", "wide"]).default("default"), // wide: larger content column
         }),
     }),

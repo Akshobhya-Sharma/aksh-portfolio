@@ -17,9 +17,9 @@ export async function getSection(section: string): Promise<Entry[]> {
   return entries.sort(newestFirst);
 }
 
-/** Case studies with `featured: true`, newest first, at most three. */
+/** Case studies with `featured: true`, newest first, all of them. */
 export async function getFeatured(): Promise<Entry[]> {
-  return (await getSection("work")).filter((entry) => entry.data.featured).slice(0, 3);
+  return (await getSection("work")).filter((entry) => entry.data.featured);
 }
 
 export const hrefOf = (entry: Entry) => `/${entry.id}/`;
