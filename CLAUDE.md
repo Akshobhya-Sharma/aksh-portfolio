@@ -6,8 +6,7 @@ Astro 7 + Starlight 0.43 static site: a landing page plus a wiki (Home, Work, Ab
 
 - Specs: `specs/` (`_project.md` is the site brief). Flat and numbered by the user: never rename, move or reorganise a spec; a new one is `specs/NN_<name>.md` with the next number.
 - Design: `design/` (gitignored). Open only when asked. Token reference: `docs-site/DESIGN-TOKENS.md` (generated).
-- Project log: `docs/Aksh_Portfolio_Project_Log.md` (human-facing, gitignored; never load).
-- Read-only: `docs/`.
+- Project log: `docs/Aksh_Portfolio_Project_Log.md` (human-facing, gitignored; never load). `docs/` is read-only.
 
 ## Commands
 
@@ -19,8 +18,8 @@ Astro 7 + Starlight 0.43 static site: a landing page plus a wiki (Home, Work, Ab
 ## Structure
 
 - `src/content/docs/<section>/<slug>/index.mdx` with images beside it. Components are auto-imported (`src/integrations/mdx-globals.mjs`); MDX files have no imports.
-- `src/components/`: `overrides/` (Starlight overrides, see its README), `mdx/` (content components), `landing/`, `ui/` (CaseImage pipeline, Lightbox, Icon, MotionToggle).
-- `src/styles/tokens/primitives.css` → `semantic.css` (`light-dark()`) → `src/styles/starlight.css` (maps to `--sl-*`). Components use semantic tokens only. Global shell in `src/styles/base.css`; wiki template (rails, article rhythm, prev/next) in `src/styles/wiki.css`.
+- `src/components/`: `overrides/` (Starlight overrides, see its README), `mdx/` (content components), `landing/`, `ui/` (CaseImage pipeline, Lightbox, Icon, SiteFooter, MotionToggle).
+- `src/styles/tokens/primitives.css` → `semantic.css` (`light-dark()`) → `src/styles/starlight.css` (maps to `--sl-*`). Components use semantic tokens only. Global shell in `src/styles/base.css` (glass surfaces read `--glass-bg`/`--glass-blur`, fallbacks there); wiki template (rails, article rhythm, prev/next) in `src/styles/wiki.css`.
 - `src/pages/index.astro` (landing), `src/pages/styleguide.astro` (workbench, noindex). Registry: `src/data/components.ts`.
 
 ## Rules
