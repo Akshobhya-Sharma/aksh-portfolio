@@ -57,6 +57,18 @@ body {
   }
 }
 
+/* The page box (--page-max, tokens/semantic.css): the frame is at most 1440px and centred, so above
+   that the rails, article and landing content stay together with empty page either side. The
+   landing page (no sidebar) fills the box less its page padding, left-aligned like the header. */
+.main-frame {
+  inline-size: 100%; /* a flex item with auto margins would otherwise shrink to its content */
+  max-inline-size: var(--page-max);
+  margin-inline: auto;
+}
+:root:not([data-has-sidebar]) {
+  --sl-content-width: calc(var(--page-max) - 2 * var(--space-page-pad));
+}
+
 /* Wider reading column for `width: wide` (PageFrame override sets data-width) */
 [data-width="wide"] {
   --sl-content-width: var(--layout-content-width-wide);
@@ -90,7 +102,9 @@ body {
    page content below it moves down with it. */
 :root {
   --sl-nav-height: 4rem;
-  --sl-nav-pad-x: var(--space-page-pad);
+  --sl-nav-pad-x: calc(
+    var(--page-edge) + var(--space-page-pad)
+  ); /* header content sits in the box */
 }
 @media (scripting: none) and (max-width: 49.99rem) {
   :root {

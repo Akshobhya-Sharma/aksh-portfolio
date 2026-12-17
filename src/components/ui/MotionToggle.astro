@@ -54,7 +54,7 @@
   .fx-controls {
     position: fixed;
     inset-block-end: var(--space-16);
-    inset-inline-end: var(--space-page-pad);
+    inset-inline-end: calc(var(--page-edge) + var(--space-page-pad)); /* the box's right edge */
     z-index: 7; /* above the site footer (6) */
   }
   /* Short windows (400% zoom, landscape phones): fixed would cover the page, so it joins the end
@@ -64,7 +64,7 @@
       position: static;
       display: flex;
       justify-content: flex-end;
-      padding: 0 var(--space-page-pad) var(--space-16);
+      padding: 0 calc(var(--page-edge) + var(--space-page-pad)) var(--space-16);
     }
   }
   @media print {

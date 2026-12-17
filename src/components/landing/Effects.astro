@@ -7,7 +7,8 @@
 //   full    light, plus the layer drifts a little toward the pointer (transform only). No extra
 //           circles: more overlap would push secondary text and links under 7:1.
 // The layer covers the whole page (absolute inside <body>, which is positioned in base.css), so
-// the circles sit bottom-right whatever the page height. Sizes and positions are in cqw (a share
+// the circles sit bottom-right whatever the page height. Above the 1440px page box (--page-max)
+// the layer stays full width so the glow hugs the window edge, and sizes are capped to the box. Sizes and positions are in cqw (a share
 // of the page width), capped in cqh so a short page (no featured work yet) keeps them clear of
 // the hero. Peak alphas (--fx-circle-*) are the most scripts/contrast-check.mjs allows
 // with all three stacked; scripts/circles-geometry.mjs checks that no circle reaches text that is
@@ -121,25 +122,25 @@ const { demo } = Astro.props;
     animation: fx-float var(--fx-duration) var(--motion-ease-ambient) infinite alternate;
   }
   .fx__circle--1 {
-    --d: min(60cqw, 52cqh);
+    --d: min(60cqw, 52cqh, calc(var(--page-max) * 0.6));
     --cx: 88cqw;
-    --cy: min(38cqw, 28cqh);
+    --cy: min(38cqw, 28cqh, calc(var(--page-max) * 0.38));
     --fx-color: var(--fx-circle-1);
     --fx-duration: calc(var(--motion-duration-ambient) * 2);
   }
   .fx__circle--2 {
-    --d: min(52cqw, 45cqh);
+    --d: min(52cqw, 45cqh, calc(var(--page-max) * 0.52));
     --cx: 82cqw;
-    --cy: min(10cqw, 9cqh);
+    --cy: min(10cqw, 9cqh, calc(var(--page-max) * 0.1));
     --fx-color: var(--fx-circle-2);
     /* Stops short of the top so its soft edge stays below the headline */
     --fx-travel: calc(100cqh - 2 * var(--cy) - 0.35 * var(--d));
     --fx-duration: calc(var(--motion-duration-ambient) * 2.6);
   }
   .fx__circle--3 {
-    --d: min(40cqw, 35cqh);
+    --d: min(40cqw, 35cqh, calc(var(--page-max) * 0.4));
     --cx: 94cqw;
-    --cy: min(5cqw, 5cqh);
+    --cy: min(5cqw, 5cqh, calc(var(--page-max) * 0.05));
     --fx-color: var(--fx-circle-3);
     --fx-duration: calc(var(--motion-duration-ambient) * 1.6);
   }

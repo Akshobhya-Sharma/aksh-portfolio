@@ -99,6 +99,8 @@ Components use only these.
 
 | CSS | Figma (Semantic) | Light | Dark | Purpose |
 | --- | --- | --- | --- | --- |
+| `--page-max` | `page/max` | `--layout-content-max` | `--layout-content-max` |  |
+| `--page-edge` | `page/edge` | `max(0px, calc((100% - --page-max) / 2))` | `max(0px, calc((100% - --page-max) / 2))` |  |
 | `--space-page-pad` | `space/page-pad` | `--space-16` | `--space-16` | page padding, header/footer inset, wiki gutters |
 | `--space-section` | `space/section` | `--space-48` | `--space-48` | between landing sections, above footer |
 | `--space-rule-gap` | `space/rule-gap` | `--space-48` | `--space-48` | after hero rule, above article H2 rules |

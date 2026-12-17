@@ -1,6 +1,8 @@
 ---
 // Wiki pages from the TOC breakpoint (72rem) up: three soft circles fixed at the bottom-right of
-// the viewport, behind the "On this page" column (its rail is transparent there, see wiki.css).
+// the viewport, behind the "On this page" column (its rail is translucent, see wiki.css). Above about 1900px
+// the box (--page-max) ends inside the window, so the cluster sits in the empty page beside the
+// TOC rail instead; it is still fixed to the window corner.
 // They do not travel. In the light and full motion tiers the group turns about a point
 // near the corner (one turn in 48s: slow enough to stay calm, fast enough to notice) (transform only); in every other case it is still. Below 72rem the static
 // cluster in the footer (ui/SiteFooter.astro) is used instead.

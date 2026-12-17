@@ -105,6 +105,12 @@
   --fx-parallax: 3cqw; /* pointer drift: the layer moves at most half of this */
 
   /* ---- Spacing (mobile value; larger viewports override below) ---- */
+  /* One 1440px box shared by the header, wiki frame, landing and footer; bars and bands stay full
+     width, their contents sit in the box. --page-edge is the gap between the window edge and the
+     box: 0 below 1440px. It is substituted as text, so % resolves where it is used (the window
+     width on a fixed element, the parent's width on a block). See design/redesign/11-wide-layout.md. */
+  --page-max: var(--layout-content-max);
+  --page-edge: max(0px, calc((100% - var(--page-max)) / 2));
   --space-page-pad: var(--space-16); /* page padding, header/footer inset, wiki gutters */
   --space-section: var(--space-48); /* between landing sections, above footer */
   --space-rule-gap: var(--space-48); /* after hero rule, above article H2 rules */

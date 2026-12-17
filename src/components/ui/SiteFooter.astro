@@ -47,12 +47,8 @@ const wikiCircles = entry.data.template !== "splash";
     position: relative;
     z-index: 6;
     border-block-start: 1px solid var(--border-subtle);
-    padding: var(--space-section) var(--space-page-pad);
-  }
-  @media (min-width: 48rem) {
-    .site-footer {
-      padding-inline: var(--space-section);
-    }
+    /* Text starts where the header logo does: box edge + page padding */
+    padding: var(--space-section) calc(var(--page-edge) + var(--space-page-pad));
   }
   /* Wiki: translucent with a blur, so circles behind it are muted. Solid fallbacks below. */
   .site-footer[data-wiki] {

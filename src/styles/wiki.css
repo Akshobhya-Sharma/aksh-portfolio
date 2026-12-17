@@ -13,6 +13,11 @@
 }
 
 /* ---- Frame: article centred between the rails, rails under the header ---- */
+/* The left rail is fixed to the window: start it at the box edge (0 below 1440px). The TOC rail is
+   fixed too but keeps its place in the frame, so it follows the box on its own. */
+.sidebar-pane {
+  inset-inline-start: var(--page-edge);
+}
 /* Rails: opaque while the sidebar is a menu (below 50rem) and the TOC is not a rail (below 72rem).
    As rails they are translucent with a blur (--surface-glass), so the background circles behind
    them are muted further. The site footer (ui/SiteFooter.astro) uses the same treatment. */
