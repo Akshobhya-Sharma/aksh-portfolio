@@ -8,32 +8,49 @@ import type { ImageSource } from "../../lib/images";
 import { isWide } from "../../lib/picture";
 import { contentSizes } from "../../lib/sizes";
 import CaseImage from "../ui/CaseImage.astro";
+import PhosphorIcon, { type IconName } from "../ui/Icon.astro";
 
 interface Props {
-  title: string;
+  title?: string; // omit when the body opens with its own Markdown heading (see `phosphor`)
   icon?: StarlightIcon; // decorative; Starlight's icon names
+  // decorative Phosphor icon, used instead of `icon`. Without `title` the body opens with a Markdown
+  // heading ("### UX Design"), which sits beside the icon: the heading stays a real heading in the
+  // page outline and table of contents, which a title prop could not do.
+  phosphor?: IconName;
   image?: ImageSource; // "./images/x.png" relative to the MDX file
   alt?: string; // required with image; "" only for pure decoration
   dark?: ImageSource; // dark-theme variant; a sibling x.dark.png is used automatically
   lightbox?: boolean;
 }
-const { title, icon, image, alt, dark, lightbox } = Astro.props;
+const { title, icon, phosphor, image, alt, dark, lightbox } = Astro.props;
 if (image && alt === undefined) throw new Error(`Card "${title}": alt is required with image`);
 // CardGrid: one column below 50rem, two above
 const sizes = contentSizes({ wide: isWide(Astro.locals), columns: 2, stackBelow: 50 });
 ---
 
-<article class:list={["card", { "card--image": image }]}>
+<article class:list={["card", { "card--image": image, "card--section": phosphor && !title }]}>
   {image && (
     <div class="card__media">
       <CaseImage src={image} alt={alt ?? ""} dark={dark} lightbox={lightbox} sizes={sizes} />
     </div>
   )}
   <div class="card__content">
-    <p class="card__title">
-      {icon && <Icon name={icon} class="card__icon" size="1.333em" />}
-      <span set:html={title} />
-    </p>
+    {phosphor && !title ? (
+      <span class="card__icon">
+        <PhosphorIcon name={phosphor} size="1.5rem" />
+      </span>
+    ) : (
+      <p class="card__title">
+        {phosphor ? (
+          <span class="card__icon">
+            <PhosphorIcon name={phosphor} size="1.5rem" />
+          </span>
+        ) : (
+          icon && <Icon name={icon} class="card__icon" size="1.333em" />
+        )}
+        <span set:html={title} />
+      </p>
+    )}
     <div class="card__body">
       <slot />
     </div>
@@ -76,6 +93,7 @@ const sizes = contentSizes({ wide: isWide(Astro.locals), columns: 2, stackBelow:
     color: var(--text-strong);
   }
   .card__icon {
+    display: inline-flex;
     flex-shrink: 0;
     color: var(--accent-brand);
   }
@@ -85,5 +103,46 @@ const sizes = contentSizes({ wide: isWide(Astro.locals), columns: 2, stackBelow:
   }
   .card__body > :global(:first-child) {
     margin-top: 0;
+  }
+  /* Section card: icon and the body's own heading share the first row, the text runs full width
+     below. The body's wrapper dissolves so its children join the grid. */
+  .card--section .card__content {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    column-gap: var(--space-12);
+    row-gap: var(--space-8);
+  }
+  .card--section .card__icon {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .card--section .card__body {
+    display: contents;
+  }
+  .card--section .card__body > :global(.sl-heading-wrapper) {
+    grid-column: 2;
+    grid-row: 1;
+    margin: 0;
+    align-self: center;
+    /* Starlight sizes the wrapper like an h3; match the title so the row is one line tall */
+    font-size: var(--type-size-h5);
+    line-height: var(--type-leading-heading);
+  }
+  .card--section .card__body > :global(:not(.sl-heading-wrapper)) {
+    grid-column: 1 / -1;
+    margin: 0;
+  }
+  /* Same look as a text card's title (base.css would make a heading serif light) */
+  .card--section.card--section .card__body :global(h3) {
+    margin: 0;
+    font-family: inherit;
+    font-size: var(--type-size-h5);
+    font-weight: var(--type-weight-medium);
+    line-height: var(--type-leading-heading);
+    color: var(--text-strong);
+  }
+  .card--section .card__body :global(.sl-anchor-link) {
+    margin: 0; /* the content rhythm's top margin would push the heading line down */
   }
 </style>

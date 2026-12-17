@@ -398,10 +398,26 @@ Placeholder answer. Markdown works here.
   </Card>
 </CardGrid>`,
       },
+      {
+        name: "with a Phosphor icon and a heading",
+        snippet: `<CardGrid>
+  <Card phosphor="sparkle">
+    ### Placeholder heading
+
+    Placeholder text.
+  </Card>
+  <Card phosphor="browser">
+    ### Placeholder heading
+
+    Placeholder text.
+  </Card>
+</CardGrid>`,
+      },
     ],
     howTo: [
       "Use cards to group short, parallel points: two per row on wider screens, one on phones.",
-      "Text cards can take an icon from Starlight's built-in set (decorative). Image cards take image and alt; the image sits on top, gets a .dark sibling automatically, and accepts lightbox.",
+      'Text cards can take an icon from Starlight\'s built-in set (decorative), or phosphor="name" for any Phosphor icon (phosphoricons.com). Leave out title and open the card with a Markdown heading (### Name) when the card is a subsection of the page: it stays a real h3 in the outline and the table of contents.',
+      "Image cards take image and alt; the image sits on top, gets a .dark sibling automatically, and accepts lightbox.",
     ],
   },
   {
