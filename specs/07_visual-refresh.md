@@ -1,6 +1,6 @@
 # Spec: Visual refresh (landing + internal page template)
 
-Type: build Status: built 2026-12-17 (phases 1-7), awaiting owner review; not committed Branch: `visual-refresh` (from `main`)
+Type: build Status: built 2026-12-17 (phases 1-7), committed; post-build QA fixes 2026-12-17, awaiting owner QA Branch: `visual-refresh` (from `main`)
 
 ## Goal
 
@@ -44,6 +44,13 @@ Bring the landing page and the Starlight internal page template in line with Aks
 16. **Contrast check stays as is; light theme drops the grain** to free room for the light circles. Dark keeps grain.
 17. **Landing circles live on the right and travel top to bottom.** Their drift is a slow vertical float down the right side of the page, not around the text. Running text keeps a readable measure (about 40em, e.g. 640px at 16px) so text and circles rarely meet. `npm run circles` is advisory: it reports overlaps but does not fail the build or sit in `check`.
 18. **Wiki circles sit bottom-right, behind the "On this page" column**, and do not travel: at most a slow rotation of the cluster (automatic motion, so gated like the landing and paused by the "Background motion" toggle, which wiki pages now get too). Below the TOC breakpoint the cluster stays in the footer zone, static.
+
+## Decisions (Aksh, 2026-12-17, post-build QA)
+
+19. **Footer is its own full-width band** below a hairline, as in the mockup crops; the glow shows through it. Replaces 12. On wiki pages the footer, sidebar and "On this page" are translucent with blur (solid fallback without `backdrop-filter`, under reduced transparency and forced colours). Circles now move perceptibly (ambient 24s token, wiki turn 48s); dark circle peak 0.40 and grain 0.05 to stay inside the unchanged contrast check.
+20. **Prev/next are compact** side by side; full width only when stacked below 40rem.
+21. **Sidebar order:** Home, Work, Notes, Experiments, About me. Top-level entries carry Phosphor icons (house, briefcase, notebook, flask, user). Detail in `design/redesign/10-icons-and-skill-cards.md`.
+22. **About "Skill set" is four icon cards** (mdx `Card` with `phosphor` prop); prose and h3 headings unchanged. `/portfolio/` gets a "Home" link card. BeforeAfter drags smoothly with pointer capture.
 
 ## Known defects to fix (detail in `03-ux-spec.md`)
 
