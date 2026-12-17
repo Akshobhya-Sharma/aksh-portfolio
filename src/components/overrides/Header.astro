@@ -7,12 +7,14 @@
 import Search from "@astrojs/starlight/components/Search.astro";
 import ThemeSelect from "@astrojs/starlight/components/ThemeSelect.astro";
 import SiteTitle from "./SiteTitle.astro";
+import { isLive } from "../../lib/sections.mjs";
 
 const { hasSidebar } = Astro.locals.starlightRoute;
+// A list section (work) links here once it has a published page (src/lib/sections.mjs)
 const nav = [
-  { label: "work", href: "/work/" },
+  { label: "work", href: "/work/", section: "work" },
   { label: "about", href: "/about/" },
-];
+].filter((item) => !item.section || isLive(item.section, import.meta.env.DEV));
 const path = Astro.url.pathname;
 ---
 

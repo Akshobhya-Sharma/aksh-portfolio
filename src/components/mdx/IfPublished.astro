@@ -1,0 +1,13 @@
+---
+// Shows its content only when a list section (work, notes, experiments) is live: always in dev,
+// in production once the section holds a published page. Use it around links to a section, so
+// no link points at a page the build left out. <IfPublished section="notes">...</IfPublished>
+import { isLive } from "../../lib/sections.mjs";
+
+interface Props {
+  section: string; // folder name under src/content/docs
+}
+const show = isLive(Astro.props.section, import.meta.env.DEV);
+---
+
+{show && <slot />}

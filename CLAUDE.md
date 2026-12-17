@@ -12,7 +12,7 @@ Astro 7 + Starlight 0.43 static site: a landing page plus a wiki (Home, Work, Ab
 ## Commands
 
 - `npm run dev` · `npm run build` · `npm run check` (format, lint, types, build, contrast, tokens, registry, archive; run before every commit)
-- `npm run a11y` (built site, axe WCAG 2.2 AA, both themes, 1280 and 320px) · `npm run a11y:dev` (adds drafts and the kitchen sink)
+- `npm run a11y` (built site, axe WCAG 2.2 AA, both themes, 1280 and 320px) · `npm run a11y:dev` (adds drafts; `-- --url=http://localhost:4321` reuses a running dev server)
 - `npm run budget` (needs a build) · `npm run images` (writes `docs-site/IMAGE-AUDIT.md`) · `npm run shots` · `npm run contrast`
 - `npm run tokens` after changing tokens · `npm run kitchen-sink` after changing `src/data/components.ts`
 
@@ -35,6 +35,6 @@ Astro 7 + Starlight 0.43 static site: a landing page plus a wiki (Home, Work, Ab
 ## Recipes
 
 - New case study: folder `src/content/docs/work/<slug>/`, copy `templates/case-study.mdx` to `index.mdx`, add `images/`. Nothing else to edit.
-- New section: folder with `index.mdx` under `src/content/docs/`, then a `sidebar` entry in `astro.config.mjs`.
+- New section: folder with `index.mdx` under `src/content/docs/`, then a `sidebar` entry in `astro.config.mjs`. List sections (`src/lib/sections.mjs`) stay out of builds until they hold a published page; wrap links to them in `<IfPublished>`.
 - New component: spec first; build in `src/components/mdx/`, add to `mdxComponents` in `mdx-globals.mjs` and an entry in `src/data/components.ts`, run `npm run kitchen-sink`, check `/styleguide/`, then `check`, `a11y`, `a11y:dev`.
 - Tokens: edit `primitives.css` or `semantic.css`, then `npm run contrast` and `npm run tokens`.

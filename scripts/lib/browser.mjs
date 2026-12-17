@@ -38,7 +38,9 @@ export async function startServer({ dev, port }) {
     await new Promise((r) => setTimeout(r, 200));
   }
   server.kill();
-  throw new Error(`Server on port ${port} did not start`);
+  throw new Error(
+    `Server on port ${port} did not start.${dev ? " If astro dev is already running, pass --url=<its address>." : ""}`,
+  );
 }
 
 /** Sets Starlight's stored theme before any page script runs. */

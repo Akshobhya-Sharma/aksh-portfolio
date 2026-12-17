@@ -7,9 +7,17 @@ sidebar:
 
 {/* Wiki home (/portfolio/). Placeholder structure: rewrite freely. */}
 
+{/* IfPublished hides a link until its section has a published page (no links to empty pages). */}
+
 <CardGrid>
-  <LinkCard title="Work" href="/work/" description="Case studies." />
+  <IfPublished section="work">
+    <LinkCard title="Work" href="/work/" description="Case studies." />
+  </IfPublished>
   <LinkCard title="About" href="/about/" description="Who I am and how to reach me." />
-  <LinkCard title="Notes" href="/notes/" description="Short write-ups." />
-  <LinkCard title="Experiments" href="/experiments/" description="Things I am trying out." />
+  <IfPublished section="notes">
+    <LinkCard title="Notes" href="/notes/" description="Short write-ups." />
+  </IfPublished>
+  <IfPublished section="experiments">
+    <LinkCard title="Experiments" href="/experiments/" description="Things I am trying out." />
+  </IfPublished>
 </CardGrid>

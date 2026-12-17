@@ -10,7 +10,8 @@ export interface ComponentVariant {
 export interface ComponentEntry {
   id: string;
   name: string;
-  /** custom: ours, in src/components/mdx/. starlight: a Starlight built-in. markdown: no component. */
+  /** custom: ours, in src/components/mdx/. starlight: a Starlight built-in. markdown: no component.
+   *  An entry covering both (Card + CardGrid) is listed under its main component's source. */
   source: "custom" | "starlight" | "markdown";
   /** Component files this entry documents, if not just `name` (e.g. StatGrid + StatCard). */
   covers?: string[];
@@ -70,9 +71,14 @@ export const components: ComponentEntry[] = [
         name: "markdown table",
         snippet: `<DataTable caption="Placeholder caption">\n\n| Column A | Column B | Column C | Column D |\n| -------- | -------- | -------- | -------- |\n| Placeholder | Placeholder | Placeholder | Placeholder |\n| Placeholder | Placeholder | Placeholder | Placeholder |\n\n</DataTable>`,
       },
+      {
+        name: "with status badges",
+        snippet: `<DataTable caption="Placeholder status caption">\n\n| Item | Status |\n| ---- | ------ |\n| Placeholder | <Badge text="Done" variant="success" /> |\n| Placeholder | <Badge text="In progress" variant="caution" /> |\n| Placeholder | <Badge text="Not started" /> |\n\n</DataTable>`,
+      },
     ],
     howTo: [
-      "Wrap wide tables in DataTable. A caption is required: it names the table for screen readers. The table scrolls sideways inside its own box, which readers can reach with the keyboard. Use it for tables with three or more columns.",
+      "Use DataTable for every table: write a plain markdown table between the tags. A caption is required: it names the table for screen readers. The table scrolls sideways inside its own box, which readers can reach with the keyboard. ",
+      "Status pills: put a Badge in a cell. The badge text carries the meaning; its colour only reinforces it.",
       "Put a blank line between the tags and the table. Do not write a caption inside the table: DataTable adds it.",
     ],
   },
@@ -245,10 +251,6 @@ Placeholder text.
     source: "markdown",
     variants: [
       {
-        name: "table",
-        snippet: `| Column A | Column B |\n| -------- | -------- |\n| Placeholder | Placeholder |`,
-      },
-      {
         name: "code",
         snippet: "```ts\nconst placeholder = true;\n```",
       },
@@ -258,10 +260,9 @@ Placeholder text.
       },
     ],
     howTo: [
-      "Tables and code blocks in plain markdown are styled already. No wrapper needed.",
-      "Table: use a plain markdown table for short tables with two or three columns. For wider tables, use DataTable so they scroll without moving the page.",
+      "Code blocks and images in plain markdown are styled already. No wrapper needed. For tables, use DataTable.",
       "Image: a plain markdown image goes through the same pipeline as Figure (AVIF and WebP, sharp at 2x) and picks up a .dark sibling. Use Figure when it needs a caption or lightbox.",
-      "Code: use a fenced code block and add the language after the opening backticks, for example ```ts. Code is highlighted at build time.",
+      "Code: use a fenced code block and add the language after the three opening backticks (ts, css, html). Code is highlighted at build time.",
     ],
   },
   {
@@ -353,31 +354,8 @@ Placeholder answer. Markdown works here.
       "Leave a blank line after summary and before the closing tag so the content is read as markdown.",
     ],
   },
-  {
-    id: "entrylist",
-    name: "EntryList",
-    source: "custom",
-    variants: [{ name: "a section", snippet: `<EntryList section="work" />` }],
-    howTo: [
-      "Lists every published page in a section folder, newest first, as link cards. Each section's index.mdx uses it, so a new page appears without editing anything else.",
-    ],
-  },
   // Starlight built-ins: documented here so the styleguide and kitchen sink show them themed.
   // Reference: https://starlight.astro.build/components/using-components/
-  {
-    id: "aside",
-    name: "Aside",
-    source: "starlight",
-    variants: [
-      { name: "note", snippet: `:::note\nPlaceholder note, written as a markdown aside.\n:::` },
-      { name: "tip", snippet: `:::tip[Placeholder title]\nPlaceholder tip.\n:::` },
-      { name: "caution", snippet: `:::caution\nPlaceholder caution.\n:::` },
-      { name: "danger", snippet: `:::danger\nPlaceholder danger.\n:::` },
-    ],
-    howTo: [
-      "Starlight's asides, written in markdown with three colons. Use Callout instead when you need the insight or muted tone, or a label plus a title.",
-    ],
-  },
   {
     id: "tabs",
     name: "Tabs",
@@ -399,7 +377,7 @@ Placeholder answer. Markdown works here.
   {
     id: "cards",
     name: "Card and CardGrid",
-    source: "starlight",
+    source: "custom",
     covers: ["Card", "CardGrid"],
     variants: [
       {
@@ -409,8 +387,22 @@ Placeholder answer. Markdown works here.
   <Card title="Placeholder card" icon="rocket">Placeholder text.</Card>
 </CardGrid>`,
       },
+      {
+        name: "with images",
+        snippet: `<CardGrid>
+  <Card title="Placeholder card" image="./images/screens/01.png" alt="Placeholder: screen one">
+    Placeholder text.
+  </Card>
+  <Card title="Placeholder card" image="./images/screens/02.png" alt="Placeholder: screen two">
+    Placeholder text.
+  </Card>
+</CardGrid>`,
+      },
     ],
-    howTo: ["Use cards to group short, parallel points. Icons are Starlight's built-in set."],
+    howTo: [
+      "Use cards to group short, parallel points: two per row on wider screens, one on phones.",
+      "Text cards can take an icon from Starlight's built-in set (decorative). Image cards take image and alt; the image sits on top, gets a .dark sibling automatically, and accepts lightbox.",
+    ],
   },
   {
     id: "linkcard",
@@ -419,23 +411,10 @@ Placeholder answer. Markdown works here.
     variants: [
       {
         name: "with description",
-        snippet: `<LinkCard title="Placeholder link" href="/work/" description="Placeholder description." />`,
+        snippet: `<LinkCard title="Placeholder link" href="/about/" description="Placeholder description." />`,
       },
     ],
     howTo: ["Use a LinkCard for a prominent link to another page, with a one-line description."],
-  },
-  {
-    id: "linkbutton",
-    name: "LinkButton",
-    source: "starlight",
-    variants: [
-      {
-        name: "primary and secondary",
-        snippet: `<LinkButton href="/work/">Placeholder primary</LinkButton>
-<LinkButton href="/about/" variant="secondary">Placeholder secondary</LinkButton>`,
-      },
-    ],
-    howTo: ["A link styled as a button, for the one main action on a page. It is still a link."],
   },
   {
     id: "steps",
@@ -467,7 +446,9 @@ Placeholder answer. Markdown works here.
         snippet: `<Badge text="Placeholder" /> <Badge text="Note" variant="note" /> <Badge text="Tip" variant="tip" /> <Badge text="Caution" variant="caution" /> <Badge text="Success" variant="success" /> <Badge text="Danger" variant="danger" />`,
       },
     ],
-    howTo: ["Short status labels. The text carries the meaning; colour only reinforces it."],
+    howTo: [
+      "Short status labels (pills), inline or in a DataTable cell. The text carries the meaning; colour only reinforces it.",
+    ],
   },
   {
     id: "filetree",
@@ -489,28 +470,5 @@ Placeholder answer. Markdown works here.
       },
     ],
     howTo: ["Shows a folder structure from a nested markdown list."],
-  },
-  {
-    id: "code",
-    name: "Code",
-    source: "starlight",
-    variants: [
-      {
-        name: "from a string",
-        snippet: `<Code code="const placeholder = true;" lang="ts" title="placeholder.ts" />`,
-      },
-    ],
-    howTo: [
-      "Use a fenced code block in most cases. Code is for code built from a variable, as on the styleguide.",
-    ],
-  },
-  {
-    id: "icon",
-    name: "Icon",
-    source: "starlight",
-    variants: [{ name: "inline", snippet: `<Icon name="star" label="Placeholder icon" />` }],
-    howTo: [
-      "Starlight's icon set. Give a label when the icon means something on its own; leave it out when text beside it says the same.",
-    ],
   },
 ];

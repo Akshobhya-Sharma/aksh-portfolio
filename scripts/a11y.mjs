@@ -2,6 +2,8 @@
 // both themes, at 1280px and 320px, plus a horizontal-scroll check at 320px (reflow, WCAG 1.4.10).
 //   npm run a11y        every page in the built site (run `npm run build` first)
 //   npm run a11y:dev    the dev server, including drafts (case studies, kitchen sink)
+//   npm run a11y:dev -- --url=http://localhost:4321   use a dev server that is already running
+//                       (Astro allows one dev server per project)
 // Automated checks find about a third of issues: still test with a keyboard and a screen reader.
 import { readdirSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -34,7 +36,17 @@ try {
   console.error("No dist/ folder: run `npm run build` first.");
   process.exit(2);
 }
-if (dev) paths.push("/kitchen-sink/", "/work/figwrite/", "/work/huana/");
+// Drafts, and section indexes that builds leave out while a section is empty (src/lib/sections.mjs)
+if (dev)
+  for (const path of [
+    "/kitchen-sink/",
+    "/work/figwrite/",
+    "/work/huana/",
+    "/work/",
+    "/notes/",
+    "/experiments/",
+  ])
+    if (!paths.includes(path)) paths.push(path);
 paths = [...new Set(paths)].sort();
 
 // Reviewed and accepted, with the reason. Matched on rule id and element.
@@ -57,7 +69,13 @@ const runAxe = (page) =>
     ),
   );
 
-const { url, stop } = await startServer({ dev, port: 4399 });
+const running = process.argv
+  .find((a) => a.startsWith("--url="))
+  ?.slice(6)
+  .replace(/\/$/, "");
+const { url, stop } = running
+  ? { url: running, stop: () => {} }
+  : await startServer({ dev, port: 4399 });
 const browser = await puppeteer.launch({ executablePath: findChrome(), headless: true });
 let failures = 0;
 try {

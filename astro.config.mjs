@@ -8,8 +8,15 @@ import { readFileSync } from "node:fs";
 import { ExpressiveCodeTheme } from "@astrojs/starlight/expressive-code";
 import { mdxElementMap, mdxImports } from "./src/integrations/mdx-globals.mjs";
 import { pruneAssets } from "./src/integrations/prune-assets.mjs";
+import { isLive } from "./src/lib/sections.mjs";
 
 const site = "https://uxaksh.ca";
+// `astro dev` shows drafts and empty sections; builds leave them out (src/lib/sections.mjs)
+const dev = process.argv.includes("dev");
+
+/** A sidebar group listing a section folder, or nothing while the section has no published page. */
+const listGroup = (/** @type {string} */ label, /** @type {string} */ directory) =>
+  isLive(directory, dev) ? [{ label, items: [{ autogenerate: { directory } }] }] : [];
 const ogImage = `${site}/open-graph-image.png`;
 
 // Code block themes: both AAA on their own background, checked by `npm run contrast`
@@ -69,13 +76,14 @@ export default defineConfig({
         PageTitle: "./src/components/overrides/PageTitle.astro",
         Footer: "./src/components/overrides/Footer.astro",
       },
-      // Each section is a folder in src/content/docs; its index.mdx is the "Overview" entry.
+      // Each section is a folder in src/content/docs; its index.mdx is the "All ..." entry.
+      // Work, Notes and Experiments appear once they hold a published page.
       sidebar: [
         { label: "Home", slug: "portfolio" },
-        { label: "Work", items: [{ autogenerate: { directory: "work" } }] },
+        ...listGroup("Work", "work"),
         { label: "About", slug: "about" },
-        { label: "Notes", items: [{ autogenerate: { directory: "notes" } }] },
-        { label: "Experiments", items: [{ autogenerate: { directory: "experiments" } }] },
+        ...listGroup("Notes", "notes"),
+        ...listGroup("Experiments", "experiments"),
       ],
       expressiveCode: {
         themes: [codeTheme("code-theme-dark.json"), codeTheme("code-theme-light.json")],

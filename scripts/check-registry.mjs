@@ -1,12 +1,17 @@
 // Verifies the component registry (src/data/components.ts) against what MDX can use:
-// - every auto-imported component (ours and Starlight's) has a registry entry, and back
+// - every auto-imported component (ours and Starlight's) has a registry entry, and back,
+//   except those listed in `undocumented` (kept off the styleguide on purpose)
 // - every custom entry's file exists
 // - snippets have no import lines (components are global)
 // - image paths in snippets exist in src/content/docs/kitchen-sink/ (where snippets are tested)
 import { existsSync } from "node:fs";
 import { basename } from "node:path";
 import { components } from "../src/data/components.ts";
-import { mdxComponents, starlightComponents } from "../src/integrations/mdx-globals.mjs";
+import {
+  mdxComponents,
+  starlightComponents,
+  undocumented,
+} from "../src/integrations/mdx-globals.mjs";
 
 let failed = 0;
 const fail = (message) => {
@@ -14,29 +19,26 @@ const fail = (message) => {
   console.log(`FAIL ${message}`);
 };
 
-const global = new Set(mdxComponents.map((path) => basename(path, ".astro")));
+// Names an MDX file can use: ours (file name = tag name) and Starlight's.
+const custom = new Set(mdxComponents.map((path) => basename(path, ".astro")));
+const builtIns = new Set(starlightComponents);
+const available = new Set([...custom, ...builtIns]);
+// Names the registry documents. An entry may cover both kinds (Card is ours, CardGrid Starlight's).
 const documented = new Set(
-  components.filter((c) => c.source === "custom").flatMap((c) => c.covers ?? [c.name]),
+  components.filter((c) => c.source !== "markdown").flatMap((c) => c.covers ?? [c.name]),
 );
+const skip = new Set(undocumented);
 
-for (const name of global)
-  if (!documented.has(name)) fail(`${name} is auto-imported but has no registry entry`);
+for (const name of available)
+  if (!documented.has(name) && !skip.has(name))
+    fail(`${name} is auto-imported but has no registry entry (or add it to undocumented)`);
 for (const name of documented) {
-  if (!global.has(name)) fail(`${name} has a registry entry but is not in mdxComponents`);
+  if (skip.has(name)) fail(`${name} is in undocumented but has a registry entry`);
+  if (!available.has(name)) fail(`${name} has a registry entry but is not auto-imported`);
+}
+for (const name of custom)
   if (!existsSync(`src/components/mdx/${name}.astro`))
     fail(`src/components/mdx/${name}.astro is missing`);
-}
-
-const builtIns = new Set(starlightComponents);
-const documentedBuiltIns = new Set(
-  components.filter((c) => c.source === "starlight").flatMap((c) => c.covers ?? [c.name]),
-);
-for (const name of builtIns)
-  if (!documentedBuiltIns.has(name))
-    fail(`Starlight ${name} is auto-imported but has no registry entry`);
-for (const name of documentedBuiltIns)
-  if (!builtIns.has(name))
-    fail(`Starlight ${name} has a registry entry but is not in starlightComponents`);
 
 for (const entry of components) {
   for (const { name, snippet } of entry.variants) {
@@ -50,5 +52,5 @@ for (const entry of components) {
 
 if (failed) process.exit(1);
 console.log(
-  `Registry OK: ${components.length} entries, ${global.size} custom and ${builtIns.size} Starlight components.`,
+  `Registry OK: ${components.length} entries, ${custom.size} custom and ${builtIns.size} Starlight components (${skip.size} left off the styleguide).`,
 );

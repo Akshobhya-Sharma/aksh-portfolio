@@ -16,10 +16,12 @@ export const mdxComponents = [
   `${mdx}/AsciiDiagram.astro`,
   `${mdx}/BeforeAfter.astro`,
   `${mdx}/Callout.astro`,
+  `${mdx}/Card.astro`,
   `${mdx}/Carousel.astro`,
   `${mdx}/DataTable.astro`,
   `${mdx}/EntryList.astro`,
   `${mdx}/Figure.astro`,
+  `${mdx}/IfPublished.astro`,
   `${mdx}/ImageGrid.astro`,
   `${mdx}/Quote.astro`,
   `${mdx}/Section.astro`,
@@ -29,11 +31,17 @@ export const mdxComponents = [
   `${mdx}/ZoomCanvas.astro`,
 ];
 
-/** Starlight built-ins, by name. */
+/**
+ * Available in MDX but left off the styleguide on purpose (check:registry allows them):
+ * page-structure helpers, and built-ins a case study does not need (Aside duplicates Callout,
+ * Code duplicates fenced code blocks).
+ */
+export const undocumented = ["EntryList", "IfPublished", "Aside", "Code", "Icon", "LinkButton"];
+
+/** Starlight built-ins, by name. Card is ours (adds an image), so it is not listed here. */
 export const starlightComponents = [
   "Aside",
   "Badge",
-  "Card",
   "CardGrid",
   "Code",
   "FileTree",

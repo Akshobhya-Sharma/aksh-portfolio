@@ -72,7 +72,7 @@ public/                    Fonts, favicon, Open Graph image, robots.txt, CNAME
 
 1. Create `src/content/docs/work/<slug>/`. The folder name is the URL.
 2. Copy `templates/case-study.mdx` into it as `index.mdx`. Put images in `images/` beside it.
-3. Fill in the frontmatter; each field is explained in the template. Unknown keys fail the build.
+3. Fill in the frontmatter; each field is explained in the template. Misspelled or unknown fields are ignored without an error, so check spelling against the template.
 4. Write. Components need no import. Open `/styleguide/` in dev for every component with a copy-ready snippet.
 5. `draft: true` keeps it in dev. Set `draft: false` to publish, and `featured: true` to show it on the landing page (newest three).
 6. Run `npm run check`, `npm run a11y:dev` and `npm run images`.
@@ -88,7 +88,7 @@ Notes and experiments work the same way, in their own folders.
 
 ### A new section
 
-Add a folder with an `index.mdx` under `src/content/docs/`, then add it to `sidebar` in `astro.config.mjs` (`autogenerate` lists its pages).
+Add a folder with an `index.mdx` under `src/content/docs/`, then add it to `sidebar` in `astro.config.mjs` (`listGroup` lists its pages). Work, Notes and Experiments only reach the live site once they hold a published page: until then the build leaves out their sidebar group, index page and header link. Wrap any other link to them in `<IfPublished section="notes">`. The list is in `src/lib/sections.mjs`.
 
 ### A new component
 
