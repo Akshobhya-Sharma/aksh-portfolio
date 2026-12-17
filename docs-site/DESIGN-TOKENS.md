@@ -25,12 +25,13 @@ Components use only these.
 
 | CSS | Figma (Semantic) | Light | Dark | Purpose |
 | --- | --- | --- | --- | --- |
-| `--surface-page` | `surface/page` | `--color-neutral-50` | `--color-neutral-950` |  |
-| `--surface-raised` | `surface/raised` | `--color-neutral-25` | `--color-neutral-900` | cards, bands |
-| `--surface-tint` | `surface/tint` | `--color-neutral-100` | `--color-neutral-800` | quote, section |
-| `--surface-nav` | `surface/nav` | `--color-neutral-50` | `--color-neutral-950` | header |
-| `--surface-sidebar` | `surface/sidebar` | `--color-neutral-50` | `--color-neutral-950` |  |
-| `--surface-code-inline` | `surface/code-inline` | `--color-neutral-100` | `--color-neutral-800` |  |
+| `--surface-page` | `surface/page` | `--color-neutral-50` | `--color-charcoal-900` |  |
+| `--surface-raised` | `surface/raised` | `--color-neutral-25` | `--color-charcoal-850` | cards, bands |
+| `--surface-tint` | `surface/tint` | `--color-neutral-100` | `--color-charcoal-800` | quote, section |
+| `--surface-nav` | `surface/nav` | `--color-neutral-50` | `--color-charcoal-900` | header |
+| `--surface-sidebar` | `surface/sidebar` | `--color-neutral-50` | `--color-charcoal-900` |  |
+| `--surface-code-inline` | `surface/code-inline` | `--color-neutral-100` | `--color-charcoal-800` |  |
+| `--surface-tint-accent` | `surface/tint-accent` | `--color-emerald-50` | `--color-emerald-950` | active sidebar item |
 | `--surface-inverse` | `surface/inverse` | `--color-neutral-900` | `--color-neutral-100` | skip link |
 | `--surface-overlay` | `surface/overlay` | `rgb(30 28 27 / 0.66)` | `rgb(0 0 0 / 0.75)` | behind dialogs |
 
@@ -40,25 +41,29 @@ Components use only these.
 | --- | --- | --- | --- | --- |
 | `--text-strong` | `text/strong` | `--color-neutral-950` | `--color-neutral-0` | headings |
 | `--text-primary` | `text/primary` | `--color-neutral-900` | `--color-neutral-100` | body |
-| `--text-secondary` | `text/secondary` | `--color-neutral-600` | `--color-neutral-200` | captions |
-| `--text-link` | `text/link` | `--color-slate-800` | `--color-slate-300` |  |
-| `--text-on-inverse` | `text/on-inverse` | `--color-neutral-25` | `--color-neutral-950` |  |
-| `--text-on-accent` | `text/on-accent` | `--color-neutral-50` | `--color-neutral-950` | on --accent-brand |
+| `--text-secondary` | `text/secondary` | `--color-neutral-600` | `--color-neutral-175` | captions |
+| `--text-link` | `text/link` | `--color-emerald-800` | `--color-emerald-200` |  |
+| `--text-on-inverse` | `text/on-inverse` | `--color-neutral-25` | `--color-charcoal-900` |  |
+| `--text-on-accent` | `text/on-accent` | `--color-neutral-50` | `--color-charcoal-900` | on --accent-brand |
 
 ### Borders
 
 | CSS | Figma (Semantic) | Light | Dark | Purpose |
 | --- | --- | --- | --- | --- |
-| `--border-subtle` | `border/subtle` | `--color-neutral-200` | `--color-neutral-600` | decorative |
+| `--border-subtle` | `border/subtle` | `--color-neutral-200` | `--color-charcoal-600` | decorative |
 | `--border-strong` | `border/strong` | `--color-neutral-400` | `--color-neutral-400` | UI, 3:1 |
-| `--border-focus` | `border/focus` | `--color-slate-800` | `--color-slate-300` |  |
+| `--border-focus` | `border/focus` | `--color-emerald-800` | `--color-emerald-300` |  |
 
 ### Accents
 
 | CSS | Figma (Semantic) | Light | Dark | Purpose |
 | --- | --- | --- | --- | --- |
-| `--accent-brand` | `accent/brand` | `--color-slate-800` | `--color-slate-300` |  |
-| `--accent-brand-surface` | `accent/brand-surface` | `--color-slate-100` | `--color-slate-900` |  |
+| `--accent-brand` | `accent/brand` | `--color-emerald-800` | `--color-emerald-300` |  |
+| `--accent-brand-surface` | `accent/brand-surface` | `--surface-tint-accent` | `--surface-tint-accent` |  |
+| `--accent-mint` | `accent/mint` | `--color-emerald-800` | `--color-emerald-300` | "focus", bars, rules, active TOC |
+| `--accent-hue-teal` | `accent/hue-teal` | `--color-teal-700` | `--color-teal-300` |  |
+| `--accent-hue-plum` | `accent/hue-plum` | `--color-plum-700` | `--color-plum-300` |  |
+| `--accent-hue-rust` | `accent/hue-rust` | `--color-rust-800` | `--color-rust-300` |  |
 | `--accent-home` | `accent/home` | `--color-rust-700` | `--color-rust-300` |  |
 | `--accent-huana` | `accent/huana` | `--color-emerald-700` | `--color-emerald-300` |  |
 | `--accent-figwrite` | `accent/figwrite` | `--color-sage-700` | `--color-sage-300` |  |
@@ -78,16 +83,33 @@ Components use only these.
 | `--tone-success-text` | `tone/success/text` | `--color-green-800` | `--color-green-200` |  |
 | `--tone-success-surface` | `tone/success/surface` | `--color-green-50` | `--color-green-950` |  |
 | `--tone-muted-text` | `tone/muted/text` | `--color-neutral-700` | `--color-neutral-150` |  |
-| `--tone-muted-surface` | `tone/muted/surface` | `--color-neutral-100` | `--color-neutral-800` |  |
+| `--tone-muted-surface` | `tone/muted/surface` | `--color-neutral-100` | `--color-charcoal-800` |  |
 
 ### Landing effects (decorative, behind text)
 
 | CSS | Figma (Semantic) | Light | Dark | Purpose |
 | --- | --- | --- | --- | --- |
-| `--fx-circle-1` | `fx/circle-1` | `rgb(166 75 26 / 0.06)` | `rgb(240 162 122 / 0.045)` |  |
-| `--fx-circle-2` | `fx/circle-2` | `rgb(26 77 128 / 0.05)` | `rgb(167 200 236 / 0.04)` |  |
-| `--fx-circle-3` | `fx/circle-3` | `rgb(12 107 74 / 0.05)` | `rgb(111 208 168 / 0.04)` |  |
-| `--fx-grain-opacity` | `fx/grain-opacity` | `0.06` | `0.07` |  |
+| `--fx-circle-1` | `fx/circle-1` | `rgb(255 205 175 / 0.17)` | `rgb(170 50 10 / 0.4)` |  |
+| `--fx-circle-2` | `fx/circle-2` | `rgb(250 205 235 / 0.17)` | `rgb(115 20 85 / 0.4)` |  |
+| `--fx-circle-3` | `fx/circle-3` | `rgb(185 235 250 / 0.17)` | `rgb(0 70 100 / 0.4)` |  |
+| `--fx-grain-opacity` | `fx/grain-opacity` | `0` | `0.05` | light: no grain, to leave room for the circles |
+| `--surface-glass` | `surface/glass` | `color-mix(in srgb, --surface-page 38%, transparent)` | `color-mix(in srgb, --surface-page 38%, transparent)` | rails and footer over the circles, with the blur below |
+| `--surface-glass-solid` | `surface/glass-solid` | `color-mix(in srgb, --surface-page 88%, transparent)` | `color-mix(in srgb, --surface-page 88%, transparent)` | below 50rem: no blur, mostly opaque |
+| `--fx-glass-blur` | `fx/glass-blur` | `16px` | `16px` |  |
+| `--fx-parallax` | `fx/parallax` | `3cqw` | `3cqw` | pointer drift: the layer moves at most half of this |
+
+### Spacing (mobile value; larger viewports override below)
+
+| CSS | Figma (Semantic) | Light | Dark | Purpose |
+| --- | --- | --- | --- | --- |
+| `--page-max` | `page/max` | `--layout-content-max` | `--layout-content-max` |  |
+| `--page-edge` | `page/edge` | `max(0px, calc((100% - --page-max) / 2))` | `max(0px, calc((100% - --page-max) / 2))` |  |
+| `--space-page-pad` | `space/page-pad` | `--space-16` | `--space-16` | page padding, header/footer inset, wiki gutters |
+| `--space-section` | `space/section` | `--space-48` | `--space-48` | between landing sections, above footer |
+| `--space-rule-gap` | `space/rule-gap` | `--space-48` | `--space-48` | after hero rule, above article H2 rules |
+| `--space-block` | `space/block` | `--space-24` | `--space-24` | between blocks, hero paragraph to buttons |
+| `--space-card-pad` | `space/card-pad` | `--space-16` | `--space-16` | card text, footer plate |
+| `--space-grid-gap` | `space/grid-gap` | `--space-16` | `--space-16` | cards, image grids, prev/next |
 
 ### Shadows
 
@@ -110,24 +132,27 @@ Raw values. Only semantic tokens and the Starlight map refer to these.
 | `--color-neutral-50` | `color/neutral/50` | `#fcfbf8` | page, light |
 | `--color-neutral-100` | `color/neutral/100` | `#f2f0ee` | tint surface, light; body text, dark |
 | `--color-neutral-150` | `color/neutral/150` | `#e7e4e0` |  |
+| `--color-neutral-175` | `color/neutral/175` | `#d4d0cc` | secondary text, dark (AAA on charcoal-800) |
 | `--color-neutral-200` | `color/neutral/200` | `#c9c4c0` | decorative borders, light; secondary text, dark (AAA) |
-| `--color-neutral-300` | `color/neutral/300` | `#a9a29b` |  |
 | `--color-neutral-400` | `color/neutral/400` | `#8c8278` | UI borders (3:1) both themes; never text on light |
-| `--color-neutral-500` | `color/neutral/500` | `#6b625a` |  |
 | `--color-neutral-600` | `color/neutral/600` | `#45403b` | secondary text, light (AAA); decorative borders, dark |
 | `--color-neutral-700` | `color/neutral/700` | `#2c2926` |  |
-| `--color-neutral-800` | `color/neutral/800` | `#242220` | tint surface, dark |
 | `--color-neutral-900` | `color/neutral/900` | `#1e1c1b` | body text, light; raised surface, dark |
 | `--color-neutral-950` | `color/neutral/950` | `#161514` | page, dark |
+
+### Colour: charcoal ramp (dark theme surfaces, cool grey)
+
+| CSS | Figma (Primitives) | Value | Purpose |
+| --- | --- | --- | --- |
+| `--color-charcoal-900` | `color/charcoal/900` | `#262628` | page, dark |
+| `--color-charcoal-850` | `color/charcoal/850` | `#2f2f32` | raised, dark |
+| `--color-charcoal-800` | `color/charcoal/800` | `#38383c` | tint, dark |
+| `--color-charcoal-600` | `color/charcoal/600` | `#5b5b60` | decorative border, dark |
 
 ### Colour: hue ramps (tones, links, accents)
 
 | CSS | Figma (Primitives) | Value | Purpose |
 | --- | --- | --- | --- |
-| `--color-slate-100` | `color/slate/100` | `#e6ebf1` |  |
-| `--color-slate-300` | `color/slate/300` | `#a9c4e6` | link and focus, dark |
-| `--color-slate-800` | `color/slate/800` | `#2c3e50` | link and focus, light |
-| `--color-slate-900` | `color/slate/900` | `#1b2633` |  |
 | `--color-blue-50` | `color/blue/50` | `#eef4fa` |  |
 | `--color-blue-200` | `color/blue/200` | `#a7c8ec` |  |
 | `--color-blue-700` | `color/blue/700` | `#1a4d80` |  |
@@ -148,10 +173,19 @@ Raw values. Only semantic tokens and the Starlight map refer to these.
 | `--color-green-200` | `color/green/200` | `#a6dcb5` |  |
 | `--color-green-800` | `color/green/800` | `#1d5a33` |  |
 | `--color-green-950` | `color/green/950` | `#142219` |  |
+| `--color-emerald-50` | `color/emerald/50` | `#eaf3ee` | accent tint, light |
+| `--color-emerald-200` | `color/emerald/200` | `#8fdcbc` | link, dark |
+| `--color-emerald-300` | `color/emerald/300` | `#6fd0a8` | mint: brand, focus, bars on dark |
+| `--color-emerald-700` | `color/emerald/700` | `#0c6b4a` | large text and decoration, light |
+| `--color-emerald-800` | `color/emerald/800` | `#0a5a3e` | accent text, link, focus: light |
+| `--color-emerald-950` | `color/emerald/950` | `#2a3532` | accent tint, dark |
 | `--color-rust-300` | `color/rust/300` | `#f0a27a` |  |
 | `--color-rust-700` | `color/rust/700` | `#a64b1a` |  |
-| `--color-emerald-300` | `color/emerald/300` | `#6fd0a8` |  |
-| `--color-emerald-700` | `color/emerald/700` | `#0c6b4a` |  |
+| `--color-rust-800` | `color/rust/800` | `#8a3c11` | the circle's hue as text on light ("focus" gradient), 7:1 |
+| `--color-teal-300` | `color/teal/300` | `#6cc8e8` |  |
+| `--color-teal-700` | `color/teal/700` | `#0b5a78` |  |
+| `--color-plum-300` | `color/plum/300` | `#e89ad0` |  |
+| `--color-plum-700` | `color/plum/700` | `#8a2a6a` |  |
 | `--color-sage-300` | `color/sage/300` | `#a9bfb7` |  |
 | `--color-sage-700` | `color/sage/700` | `#495b55` |  |
 
@@ -161,6 +195,7 @@ Raw values. Only semantic tokens and the Starlight map refer to these.
 | --- | --- | --- | --- |
 | `--type-family-serif` | `type/family/serif` | `"Newsreader", Georgia, "Times New Roman", serif` | headings |
 | `--type-family-mono` | `type/family/mono` | `ui-monospace, SFMono-Regular, Menlo, Consolas, monospace` | code |
+| `--type-size-display` | `type/size/display` | `clamp(2.25rem, 1.667rem + 2.917vw, 4rem)` | 36 -> 64px, landing hero |
 | `--type-size-h1` | `type/size/h1` | `clamp(2.125rem, 1.465rem + 2.817vw, 4rem)` | 34 -> 64px |
 | `--type-size-h2` | `type/size/h2` | `clamp(1.875rem, 1.479rem + 1.69vw, 3rem)` | 30 -> 48px |
 | `--type-size-h3` | `type/size/h3` | `clamp(1.625rem, 1.405rem + 0.939vw, 2.25rem)` | 26 -> 36px |
@@ -170,9 +205,8 @@ Raw values. Only semantic tokens and the Starlight map refer to these.
 | `--type-size-body-2` | `type/size/body-2` | `1rem` | 16px |
 | `--type-size-subtitle` | `type/size/subtitle` | `1rem` | 16px, labels and nav |
 | `--type-size-button` | `type/size/button` | `1rem` | 16px |
-| `--type-size-small` | `type/size/small` | `0.875rem` | 14px: UI chrome only (badges, kbd), never body text |
+| `--type-size-contact` | `type/size/contact` | `clamp(1.75rem, 1.333rem + 2.083vw, 3rem)` | 28 -> 48px, footer contact link |
 | `--type-weight-light` | `type/weight/light` | `300` |  |
-| `--type-weight-regular` | `type/weight/regular` | `400` |  |
 | `--type-weight-medium` | `type/weight/medium` | `500` |  |
 | `--type-leading-heading` | `type/leading/heading` | `1.15` |  |
 | `--type-leading-body` | `type/leading/body` | `1.5` | WCAG 1.4.12 floor |
@@ -190,7 +224,6 @@ Raw values. Only semantic tokens and the Starlight map refer to these.
 | `--space-20` | `space/20` | `20px` |  |
 | `--space-24` | `space/24` | `24px` |  |
 | `--space-32` | `space/32` | `32px` |  |
-| `--space-40` | `space/40` | `40px` |  |
 | `--space-48` | `space/48` | `48px` |  |
 | `--space-64` | `space/64` | `64px` |  |
 | `--space-96` | `space/96` | `96px` |  |
@@ -199,10 +232,8 @@ Raw values. Only semantic tokens and the Starlight map refer to these.
 
 | CSS | Figma (Primitives) | Value | Purpose |
 | --- | --- | --- | --- |
-| `--radius-none` | `radius/none` | `0` |  |
 | `--radius-sm` | `radius/sm` | `4px` |  |
 | `--radius-md` | `radius/md` | `8px` |  |
-| `--radius-lg` | `radius/lg` | `16px` |  |
 | `--radius-full` | `radius/full` | `9999px` |  |
 
 ### Motion
@@ -212,9 +243,21 @@ Raw values. Only semantic tokens and the Starlight map refer to these.
 | `--motion-duration-fast` | `motion/duration/fast` | `150ms` | hover, colour |
 | `--motion-duration-base` | `motion/duration/base` | `250ms` | small movement |
 | `--motion-duration-slow` | `motion/duration/slow` | `600ms` | dialogs, larger movement |
-| `--motion-duration-ambient` | `motion/duration/ambient` | `24s` | landing effects loop |
-| `--motion-ease-standard` | `motion/ease/standard` | `cubic-bezier(0.2, 0, 0, 1)` |  |
-| `--motion-ease-ambient` | `motion/ease/ambient` | `ease-in-out` |  |
+| `--motion-duration-press` | `motion/duration/press` | `90ms` | direct manipulation, under 100ms |
+| `--motion-duration-enter` | `motion/duration/enter` | `300ms` | hero and reveal |
+| `--motion-duration-ambient` | `motion/duration/ambient` | `24s` | background circle loop, times a per-circle factor and --fx-pace |
+| `--motion-duration-hue` | `motion/duration/hue` | `calc(--motion-duration-ambient * 2 * --fx-pace)` | "focus" colour: one full colour cycle (48s; 72s below 64rem) |
+| `--fx-pace` | `fx/pace` | `1` | ambient pace: 1 from 64rem, 1.5 below (semantic.css): one dial for all background motion |
+| `--motion-ease-standard` | `motion/ease/standard` | `cubic-bezier(0.2, 0, 0, 1)` | enter and hover |
+| `--motion-ease-exit` | `motion/ease/exit` | `cubic-bezier(0.4, 0, 1, 1)` | return from hover, close |
+| `--motion-ease-state` | `motion/ease/state` | `cubic-bezier(0.4, 0, 0.2, 1)` | colour and state changes, theme |
+| `--motion-ease-ambient` | `motion/ease/ambient` | `cubic-bezier(0.37, 0, 0.63, 1)` | sine: peak speed 1.57x the average |
+| `--motion-stagger` | `motion/stagger` | `60ms` | step between siblings |
+| `--motion-shift-sm` | `motion/shift/sm` | `4px` | button arrow nudge |
+| `--motion-shift-md` | `motion/shift/md` | `6px` | prev/next arrow slide |
+| `--motion-rise` | `motion/rise` | `12px` | entrance travel |
+| `--motion-lift` | `motion/lift` | `-2px` | card hover lift |
+| `--motion-zoom` | `motion/zoom` | `1.03` | card image zoom |
 
 ### Layout
 
@@ -223,8 +266,6 @@ Raw values. Only semantic tokens and the Starlight map refer to these.
 | `--layout-content-max` | `layout/content-max` | `1440px` |  |
 | `--layout-content-width` | `layout/content-width` | `45rem` | reading column (about 70 characters) |
 | `--layout-content-width-wide` | `layout/content-width-wide` | `60rem` | frontmatter width: wide |
-| `--layout-gap` | `layout/gap` | `clamp(24px, -2.667px + 2.604vw, 64px)` |  |
-| `--layout-section-pad-block` | `layout/section-pad-block` | `clamp(48px, 36.732px + 3.005vw, 80px)` |  |
 | `--layout-logo-size` | `layout/logo-size` | `clamp(24px, 19.775px + 1.127vw, 36px)` |  |
 | `--size-target` | `size/target` | `2.75rem` | minimum interactive target, 44px |
 | `--focus-width` | `focus/width` | `3px` |  |

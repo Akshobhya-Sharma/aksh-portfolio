@@ -1,14 +1,21 @@
 ---
-// Starlight's page frame, plus two styling hooks on a display: contents wrapper:
+// Starlight's page frame, plus what every page shares: the static grain, the site footer
+// (full width, after the frame), the circle layer (landing/Effects.astro, the same on every page),
+// and the "Background motion" toggle (after the frame, so it is last in the tab order). Also two styling hooks on a display: contents wrapper:
 // - data-width: frontmatter `width: wide` widens the content column (see base.css)
 // - data-section: the first path segment (work, notes, ...) for per-section styling
 import Default from "@astrojs/starlight/components/PageFrame.astro";
+import Effects from "../landing/Effects.astro";
+import MotionToggle from "../ui/MotionToggle.astro";
+import SiteFooter from "../ui/SiteFooter.astro";
 
 const { entry, id } = Astro.locals.starlightRoute;
 const width = (entry.data as { width?: string }).width ?? "default";
 const section = id.split("/")[0] || "landing";
 ---
 
+<div class="site-grain" aria-hidden="true"></div>
+<Effects />
 <div class="frame" data-width={width} data-section={section}>
   <Default>
     <slot name="header" slot="header" />
@@ -16,6 +23,9 @@ const section = id.split("/")[0] || "landing";
     <slot />
   </Default>
 </div>
+<SiteFooter />
+{/* Last in the DOM so it is last in the tab order; it is position: fixed */}
+<MotionToggle />
 
 <style>
   .frame {

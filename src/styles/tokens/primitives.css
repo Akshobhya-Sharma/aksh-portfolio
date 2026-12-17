@@ -16,22 +16,21 @@
   --color-neutral-50: #fcfbf8; /* page, light */
   --color-neutral-100: #f2f0ee; /* tint surface, light; body text, dark */
   --color-neutral-150: #e7e4e0;
+  --color-neutral-175: #d4d0cc; /* secondary text, dark (AAA on charcoal-800) */
   --color-neutral-200: #c9c4c0; /* decorative borders, light; secondary text, dark (AAA) */
-  --color-neutral-300: #a9a29b;
   --color-neutral-400: #8c8278; /* UI borders (3:1) both themes; never text on light */
-  --color-neutral-500: #6b625a;
   --color-neutral-600: #45403b; /* secondary text, light (AAA); decorative borders, dark */
   --color-neutral-700: #2c2926;
-  --color-neutral-800: #242220; /* tint surface, dark */
   --color-neutral-900: #1e1c1b; /* body text, light; raised surface, dark */
   --color-neutral-950: #161514; /* page, dark */
 
-  /* ---- Colour: hue ramps (tones, links, accents) ---- */
-  --color-slate-100: #e6ebf1;
-  --color-slate-300: #a9c4e6; /* link and focus, dark */
-  --color-slate-800: #2c3e50; /* link and focus, light */
-  --color-slate-900: #1b2633;
+  /* ---- Colour: charcoal ramp (dark theme surfaces, cool grey) ---- */
+  --color-charcoal-900: #262628; /* page, dark */
+  --color-charcoal-850: #2f2f32; /* raised, dark */
+  --color-charcoal-800: #38383c; /* tint, dark */
+  --color-charcoal-600: #5b5b60; /* decorative border, dark */
 
+  /* ---- Colour: hue ramps (tones, links, accents) ---- */
   --color-blue-50: #eef4fa;
   --color-blue-200: #a7c8ec;
   --color-blue-700: #1a4d80;
@@ -57,11 +56,24 @@
   --color-green-800: #1d5a33;
   --color-green-950: #142219;
 
+  /* Emerald: links, focus and brand. 800 = text on light; 300 (mint) = brand and focus on dark;
+     200 = link text on dark. 700 = large text and decoration on light only. */
+  --color-emerald-50: #eaf3ee; /* accent tint, light */
+  --color-emerald-200: #8fdcbc; /* link, dark */
+  --color-emerald-300: #6fd0a8; /* mint: brand, focus, bars on dark */
+  --color-emerald-700: #0c6b4a; /* large text and decoration, light */
+  --color-emerald-800: #0a5a3e; /* accent text, link, focus: light */
+  --color-emerald-950: #2a3532; /* accent tint, dark */
+
   /* Project accents (decoration and large text only) */
   --color-rust-300: #f0a27a;
   --color-rust-700: #a64b1a;
-  --color-emerald-300: #6fd0a8;
-  --color-emerald-700: #0c6b4a;
+  --color-rust-800: #8a3c11; /* the circle's hue as text on light ("focus" gradient), 7:1 */
+  /* Teal and plum: the other two circle hues as text. 300 on dark, 700 on light; 7:1 on the page */
+  --color-teal-300: #6cc8e8;
+  --color-teal-700: #0b5a78;
+  --color-plum-300: #e89ad0;
+  --color-plum-700: #8a2a6a;
   --color-sage-300: #a9bfb7;
   --color-sage-700: #495b55;
 
@@ -72,6 +84,7 @@
   --type-family-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; /* code */
 
   /* Fluid sizes: min at a 375px viewport, max at 1440px. 16px is the floor. */
+  --type-size-display: clamp(2.25rem, 1.667rem + 2.917vw, 4rem); /* 36 -> 64px, landing hero */
   --type-size-h1: clamp(2.125rem, 1.465rem + 2.817vw, 4rem); /* 34 -> 64px */
   --type-size-h2: clamp(1.875rem, 1.479rem + 1.69vw, 3rem); /* 30 -> 48px */
   --type-size-h3: clamp(1.625rem, 1.405rem + 0.939vw, 2.25rem); /* 26 -> 36px */
@@ -81,10 +94,13 @@
   --type-size-body-2: 1rem; /* 16px */
   --type-size-subtitle: 1rem; /* 16px, labels and nav */
   --type-size-button: 1rem; /* 16px */
-  --type-size-small: 0.875rem; /* 14px: UI chrome only (badges, kbd), never body text */
+  --type-size-contact: clamp(
+    1.75rem,
+    1.333rem + 2.083vw,
+    3rem
+  ); /* 28 -> 48px, footer contact link */
 
   --type-weight-light: 300;
-  --type-weight-regular: 400;
   --type-weight-medium: 500;
 
   --type-leading-heading: 1.15;
@@ -101,32 +117,41 @@
   --space-20: 20px;
   --space-24: 24px;
   --space-32: 32px;
-  --space-40: 40px;
   --space-48: 48px;
   --space-64: 64px;
   --space-96: 96px;
 
   /* ---- Radius ---- */
-  --radius-none: 0;
   --radius-sm: 4px;
   --radius-md: 8px;
-  --radius-lg: 16px;
   --radius-full: 9999px;
 
   /* ---- Motion ---- */
   --motion-duration-fast: 150ms; /* hover, colour */
   --motion-duration-base: 250ms; /* small movement */
   --motion-duration-slow: 600ms; /* dialogs, larger movement */
-  --motion-duration-ambient: 24s; /* landing effects loop */
-  --motion-ease-standard: cubic-bezier(0.2, 0, 0, 1);
-  --motion-ease-ambient: ease-in-out;
+  --motion-duration-press: 90ms; /* direct manipulation, under 100ms */
+  --motion-duration-enter: 300ms; /* hero and reveal */
+  --motion-duration-ambient: 24s; /* background circle loop, times a per-circle factor and --fx-pace */
+  --motion-duration-hue: calc(
+    var(--motion-duration-ambient) * 2 * var(--fx-pace)
+  ); /* "focus" colour: one full colour cycle (48s; 72s below 64rem) */
+  --fx-pace: 1; /* ambient pace: 1 from 64rem, 1.5 below (semantic.css): one dial for all background motion */
+  --motion-ease-standard: cubic-bezier(0.2, 0, 0, 1); /* enter and hover */
+  --motion-ease-exit: cubic-bezier(0.4, 0, 1, 1); /* return from hover, close */
+  --motion-ease-state: cubic-bezier(0.4, 0, 0.2, 1); /* colour and state changes, theme */
+  --motion-ease-ambient: cubic-bezier(0.37, 0, 0.63, 1); /* sine: peak speed 1.57x the average */
+  --motion-stagger: 60ms; /* step between siblings */
+  --motion-shift-sm: 4px; /* button arrow nudge */
+  --motion-shift-md: 6px; /* prev/next arrow slide */
+  --motion-rise: 12px; /* entrance travel */
+  --motion-lift: -2px; /* card hover lift */
+  --motion-zoom: 1.03; /* card image zoom */
 
   /* ---- Layout ---- */
   --layout-content-max: 1440px;
   --layout-content-width: 45rem; /* reading column (about 70 characters) */
   --layout-content-width-wide: 60rem; /* frontmatter width: wide */
-  --layout-gap: clamp(24px, -2.667px + 2.604vw, 64px);
-  --layout-section-pad-block: clamp(48px, 36.732px + 3.005vw, 80px);
   --layout-logo-size: clamp(24px, 19.775px + 1.127vw, 36px);
 
   --size-target: 2.75rem; /* minimum interactive target, 44px */

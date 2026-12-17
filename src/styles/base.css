@@ -4,8 +4,48 @@
    Starlight does not (links already use --sl-color-text-accent, mapped to --text-link).
    ========================================================================== */
 
+/* Only Figtree 400/500 and Newsreader 300 are hosted (fonts.css). Starlight asks for 600/700
+   in places (dt, th, strong, aside titles, search); without this the browser fakes a blurry
+   bold. With it, those render in the heaviest hosted face (500) instead. */
+:root {
+  font-synthesis-weight: none;
+}
+
 body {
   font-size: var(--type-size-body-1);
+}
+
+/* Glass surface (wiki rails, content column, footer): components read --glass-bg / --glass-blur.
+   Below 50rem no blur (it re-samples the moving circles every frame on a phone): a mostly opaque
+   surface mutes them instead. Fallbacks: no backdrop-filter support, reduced transparency,
+   forced colours. */
+:root {
+  --glass-bg: var(--surface-glass-solid);
+  --glass-blur: none;
+}
+@media (min-width: 50rem) {
+  :root {
+    --glass-bg: var(--surface-glass);
+    --glass-blur: blur(var(--fx-glass-blur));
+  }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root {
+    --glass-bg: var(--surface-page);
+    --glass-blur: none;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --glass-bg: var(--surface-page);
+    --glass-blur: none;
+  }
+}
+@media (forced-colors: active) {
+  :root {
+    --glass-bg: Canvas;
+    --glass-blur: none;
+  }
 }
 
 /* Headings: serif light, in content, page titles and the hero */
@@ -57,6 +97,18 @@ body {
   }
 }
 
+/* The page box (--page-max, tokens/semantic.css): the page (header aside, which is full width and fixed) is at most 1440px and centred, so above
+   that the rails, article and landing content stay together with empty page either side. The
+   landing page (no sidebar) fills the box less its page padding, left-aligned like the header. */
+.page {
+  inline-size: 100%; /* a flex item with auto margins would otherwise shrink to its content */
+  max-inline-size: var(--page-max);
+  margin-inline: auto;
+}
+:root:not([data-has-sidebar]) {
+  --sl-content-width: calc(var(--page-max) - 2 * var(--space-page-pad));
+}
+
 /* Wider reading column for `width: wide` (PageFrame override sets data-width) */
 [data-width="wide"] {
   --sl-content-width: var(--layout-content-width-wide);
@@ -71,5 +123,70 @@ body {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* Theme crossfade (Header.astro script): the old and new page fade over 250ms, opacity only. The
+   overlay never takes pointer events. */
+::view-transition {
+  pointer-events: none;
+}
+::view-transition-group(root) {
+  animation-duration: var(--motion-duration-base);
+  animation-timing-function: var(--motion-ease-state);
+}
+
+/* Header: 64px at every width, page padding from the spacing tokens (Starlight's defaults are
+   56px and 16/24px). Without JS the sidebar menu is unavailable, so below 50rem the header keeps
+   the primary links and wraps to two rows: the extra height is added to --sl-nav-height so the
+   page content below it moves down with it. */
+:root {
+  --sl-nav-height: 4rem;
+  --sl-nav-pad-x: calc(
+    var(--page-edge) + var(--space-page-pad)
+  ); /* header content sits in the box */
+}
+@media (scripting: none) and (max-width: 49.99rem) {
+  :root {
+    --sl-nav-height: 7rem;
+  }
+}
+/* Header bottom border: the shell divider is one token, decorative */
+:root .header.header {
+  border-block-end: 1px solid var(--border-subtle);
+}
+
+/* Anchors and focus never land under the sticky header (2.4.11): header 64 + 8 minimum */
+html {
+  scroll-padding-block-start: calc(var(--sl-nav-height) + var(--space-16));
+  /* ...and never under the fixed motion toggle (44px + its 16px offset + 16px air) */
+  scroll-padding-block-end: calc(var(--size-target) + var(--space-32));
+}
+@media (max-height: 32rem) {
+  html {
+    scroll-padding-block-end: 0; /* the toggle is in the page flow here, see ui/MotionToggle.astro */
+  }
+}
+/* Positioning context for the styleguide demo layers (the page circle layer is fixed) */
+body {
+  position: relative;
+}
+
+/* Static grain, both templates (PageFrame.astro): a noise texture as a mask over the strongest
+   text colour, so it suits both themes. Opacity is a token; contrast-check.mjs covers it (it assumes the mask peaks at 0.6 alpha: the
+   table below caps it there, and steepens the noise so the grain reads as grain, not haze). */
+.site-grain {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--text-strong);
+  opacity: var(--fx-grain-opacity);
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='table' tableValues='0 0 0.6 0.6'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  mask-size: 160px;
+}
+@media print, (forced-colors: active) {
+  .site-grain {
+    display: none;
   }
 }

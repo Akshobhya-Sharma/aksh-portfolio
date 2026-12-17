@@ -1,0 +1,109 @@
+---
+// The "Background motion" toggle, on every page: the WCAG 2.2.2 pause mechanism for the
+// automatic motion (circles floating, scroll reveal). It switches
+// <html data-fx> between the best tier this device earned and "static" and remembers the choice
+// in localStorage ("fx": "on" | "off"). Hidden until this script wires it; also hidden under
+// reduced motion, where nothing moves anyway. Hover and press movement is not affected.
+---
+
+<div class="fx-controls">
+  <button type="button" class="fx-toggle" aria-pressed="true" hidden>
+    <span class="fx-toggle__track" aria-hidden="true">
+      <span class="fx-toggle__thumb"></span>
+    </span>
+    Background motion
+  </button>
+</div>
+
+<script>
+  const root = document.documentElement;
+  const button = document.querySelector<HTMLButtonElement>(".fx-toggle");
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+
+  if (button) {
+    // The best tier this device earned (fx-tier.js may upgrade to "full" a second after load)
+    let best = root.dataset.fx === "full" ? "full" : "light";
+    const moving = () => root.dataset.fx === "light" || root.dataset.fx === "full";
+    const sync = () => {
+      button.setAttribute("aria-pressed", String(moving()));
+      button.hidden = reduced.matches; // nothing moves anyway
+    };
+    new MutationObserver(() => {
+      if (root.dataset.fx === "full") best = "full";
+      sync();
+    }).observe(root, { attributes: true, attributeFilter: ["data-fx"] });
+    button.addEventListener("click", () => {
+      const on = !moving();
+      root.dataset.fx = on ? best : "static";
+      try {
+        localStorage.setItem("fx", on ? "on" : "off");
+      } catch {
+        /* storage blocked: the choice lasts until reload */
+      }
+    });
+    reduced.addEventListener("change", () => {
+      root.dataset.fx = reduced.matches ? "static" : best;
+    });
+    sync();
+  }
+</script>
+
+<style is:global>
+  /* Fixed bottom-right, opaque. base.css reserves scroll-padding-block-end for its height so a
+     focused element is never left under it. */
+  .fx-controls {
+    position: fixed;
+    inset-block-end: var(--space-16);
+    inset-inline-end: calc(var(--page-edge) + var(--space-page-pad)); /* the box's right edge */
+    z-index: 7; /* above the site footer (6) */
+  }
+  /* Short windows (400% zoom, landscape phones): fixed would cover the page, so it joins the end
+     of the page instead (base.css drops the matching scroll padding) */
+  @media (max-height: 32rem) {
+    .fx-controls {
+      position: static;
+      display: flex;
+      justify-content: flex-end;
+      padding: 0 calc(var(--page-edge) + var(--space-page-pad)) var(--space-16);
+    }
+  }
+  @media print {
+    .fx-controls {
+      display: none;
+    }
+  }
+  .fx-toggle:not([hidden]) {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-8);
+    min-height: var(--size-target);
+    padding: var(--space-4) var(--space-12);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-full);
+    background: var(--surface-page);
+    color: var(--text-primary);
+    font: inherit;
+    font-size: var(--type-size-body-2);
+    cursor: pointer;
+  }
+  .fx-toggle__track {
+    display: inline-flex;
+    align-items: center;
+    width: 2.25rem;
+    height: 1.25rem;
+    padding: 2px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-full);
+  }
+  .fx-toggle__thumb {
+    width: 0.875rem;
+    height: 0.875rem;
+    border-radius: 50%;
+    background: var(--text-secondary);
+    transition: translate var(--motion-duration-fast) var(--motion-ease-standard);
+  }
+  .fx-toggle[aria-pressed="true"] .fx-toggle__thumb {
+    translate: 1rem 0;
+    background: var(--text-strong);
+  }
+</style>

@@ -1,0 +1,134 @@
+---
+// The site footer, on the landing page and the wiki alike (rendered by overrides/PageFrame.astro,
+// after the page, so it spans the full width under the rails). A band of its own: a full-width
+// hairline above, then the "open for small projects" line, the LinkedIn link and the no-tracking
+// note, with the background circles glowing through (landing/Effects.astro, a page-wide layer
+// behind everything). On the wiki the band is translucent with a blur (the glass tokens, as the
+// rails and the content column in wiki.css); on the landing page it is transparent.
+const { entry } = Astro.locals.starlightRoute;
+const isWiki = entry.data.template !== "splash";
+---
+
+<footer class="site-footer" data-wiki={isWiki ? "" : undefined}>
+  <div class="site-footer__inner">
+    <p>
+      I am currently employed, however, I am <strong>open for small projects</strong>.
+    </p>
+    <p class="site-footer__contact">
+      <a href="https://www.linkedin.com/in/akshobhya-s/" target="_blank" rel="noopener">
+        <span class="site-footer__label">LinkedIn</span>
+        <span class="site-footer__arrow" aria-hidden="true">
+          {" "}
+          ↗
+        </span>
+        <span class="sr-only"> (opens in new tab)</span>
+      </a>
+    </p>
+    <p class="site-footer__note">
+      I do not track anything on this website. It is simply a way for me to document my work so
+      others can see what I do and learn from what I learn.
+    </p>
+  </div>
+</footer>
+
+<style>
+  /* Own band: full-width hairline above. Over the fixed rails and the motion toggle's neighbours
+     (z-index above the sidebar menu), so the rails stop at the hairline. */
+  .site-footer {
+    position: relative;
+    z-index: 6;
+    border-block-start: 1px solid var(--border-subtle);
+    /* Text starts where the header logo does: box edge + page padding */
+    padding: var(--space-section) calc(var(--page-edge) + var(--space-page-pad));
+  }
+  /* Wiki: translucent with a blur, so circles behind it are muted (glass tokens, base.css) */
+  .site-footer[data-wiki] {
+    background: var(--glass-bg);
+    backdrop-filter: var(--glass-blur);
+  }
+  @media (forced-colors: active) {
+    .site-footer {
+      border-block-start-color: CanvasText;
+    }
+  }
+  .site-footer__inner {
+    display: grid;
+    gap: var(--space-block);
+    max-inline-size: 36em;
+    color: var(--text-primary);
+    font-size: var(--type-size-body-1);
+  }
+  .site-footer__inner p {
+    margin: 0;
+  }
+  .site-footer__contact {
+    font-family: var(--type-family-serif);
+    font-size: var(--type-size-contact);
+    font-weight: var(--type-weight-light);
+    line-height: var(--type-leading-heading);
+    overflow-wrap: anywhere;
+  }
+  .site-footer__contact a {
+    display: inline-block;
+    min-block-size: var(--size-target);
+    color: var(--text-strong);
+    text-decoration: none;
+    transition: color var(--motion-duration-fast) var(--motion-ease-exit);
+  }
+  .site-footer__label {
+    position: relative;
+    display: inline-block;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+  .site-footer__arrow {
+    display: inline-block;
+    white-space: pre;
+  }
+  .site-footer__contact a:hover {
+    color: var(--accent-mint);
+  }
+  .site-footer__contact a:hover .site-footer__label {
+    text-decoration-thickness: 2px;
+  }
+  /* Movement: a mint underline grows from the left over the static one; the arrow follows 40ms
+     later. Only once JS has set data-fx, and never under reduced motion. */
+  .site-footer__label::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: 0.09em;
+    block-size: 2px;
+    background: var(--accent-mint);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--motion-duration-base) var(--motion-ease-exit);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :root[data-fx] .site-footer__arrow {
+      transition: translate var(--motion-duration-base) var(--motion-ease-exit);
+    }
+    :root[data-fx] .site-footer__contact a:is(:hover, :focus-visible) .site-footer__label {
+      text-decoration-thickness: 1px;
+    }
+    :root[data-fx] .site-footer__contact a:is(:hover, :focus-visible) .site-footer__label::after {
+      transform: scaleX(1);
+      transition-timing-function: var(--motion-ease-standard);
+    }
+    :root[data-fx] .site-footer__contact a:is(:hover, :focus-visible) .site-footer__arrow {
+      translate: var(--motion-shift-sm) calc(var(--motion-shift-sm) * -0.75);
+      transition-timing-function: var(--motion-ease-standard);
+      transition-delay: 40ms;
+    }
+  }
+  .site-footer__note {
+    font-size: var(--type-size-body-2);
+  }
+  /* The fixed motion toggle must never cover the LinkedIn link: room for its height + 16px */
+  @media (max-width: 50rem) {
+    .site-footer {
+      padding-block-end: calc(var(--space-section) + var(--size-target) + var(--space-16));
+    }
+  }
+</style>

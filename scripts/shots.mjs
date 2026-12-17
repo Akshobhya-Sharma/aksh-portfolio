@@ -41,7 +41,7 @@ try {
       for (const width of widths) {
         await page.setViewport({ width, height: 900 });
         const response = await page.goto(url + route, { waitUntil: "networkidle0" });
-        if (!response?.ok()) {
+        if (!response?.ok() && response?.status() !== 304) {
           console.warn(`skip ${route}: HTTP ${response?.status()}`);
           break;
         }

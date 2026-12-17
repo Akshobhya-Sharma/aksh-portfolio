@@ -103,6 +103,28 @@ for (const theme of ["light", "dark"]) {
       report(value >= min, value, min, `${what}: ${fg} on ${bg}`);
     }
   }
+  // "focus" gradient (Hero.astro): every stop, and the blend halfway between neighbours, as text
+  // on the page. Order: mint, teal, plum, rust, mint.
+  const hue = ["--accent-mint", "--accent-hue-teal", "--accent-hue-plum", "--accent-hue-rust"];
+  const ring = [...hue, hue[0]];
+  for (const stop of hue)
+    report(
+      ratio(color(stop, theme), color("--surface-page", theme)) >= 7,
+      ratio(color(stop, theme), color("--surface-page", theme)),
+      7,
+      `"focus" gradient stop: ${stop} on --surface-page`,
+    );
+  for (let i = 0; i < ring.length - 1; i++) {
+    const [a, b] = [color(ring[i], theme), color(ring[i + 1], theme)];
+    const mid = [0, 1, 2].map((k) => (a[k] + b[k]) / 2).concat(1);
+    const value = ratio(mid, color("--surface-page", theme));
+    report(
+      value >= 7,
+      value,
+      7,
+      `"focus" gradient blend: ${ring[i]} to ${ring[i + 1]} on --surface-page`,
+    );
+  }
   // Landing text over the effects, worst case: the three circles stacked at full strength, then
   // grain at its densest in the text colour (it darkens in light, lightens in dark).
   let fx = color("--surface-page", theme);
@@ -110,12 +132,23 @@ for (const theme of ["light", "dark"]) {
     fx = over(color(c, theme), fx);
   const grain = [...css.matchAll(/--fx-grain-opacity:\s*([\d.]+)/g)].map((m) => +m[1]);
   const [r, g, b] = color("--text-strong", theme);
-  // The grain mask peaks at 0.6 alpha (feColorMatrix in Effects.astro)
+  // The grain mask peaks at 0.6 alpha (feColorMatrix in .site-grain, base.css)
   fx = over([r, g, b, 0.6 * (theme === "light" ? grain[0] : grain.at(-1))], fx);
   for (const fg of ["--text-strong", "--text-primary", "--text-secondary", "--text-link"]) {
     const value = ratio(color(fg, theme), fx);
     report(value >= 7, value, 7, `landing text over effects (worst case): ${fg}`);
   }
+  // Every page: body text over the page colour plus grain alone (no circles)
+  const pageGrain = over(
+    [r, g, b, 0.6 * (theme === "light" ? grain[0] : grain.at(-1))],
+    color("--surface-page", theme),
+  );
+  report(
+    ratio(color("--text-primary", theme), pageGrain) >= 7,
+    ratio(color("--text-primary", theme), pageGrain),
+    7,
+    "body text over page and grain: --text-primary",
+  );
 }
 
 // ---- Code blocks: every token colour against its theme background ----

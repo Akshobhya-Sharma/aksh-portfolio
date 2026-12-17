@@ -1,0 +1,397 @@
+/* ==========================================================================
+   WIKI TEMPLATE: the frame (rails, article column), rail states, article rhythm and
+   prev/next. Tokens only. Unlayered, so it beats Starlight's `starlight.*` layers.
+   From 50rem the rails are sticky inside the frame (see "Frame" below), not fixed: they end where
+   the main container ends, and the site footer sits under it.
+   ========================================================================== */
+
+:root {
+  --sl-sidebar-width: 15.5rem;
+  --sl-content-gap-y: var(--space-block); /* block to block: 24 */
+  --sl-content-pad-x: var(--space-page-pad);
+  --wiki-toc-width: 12.5rem;
+}
+
+/* ---- Frame: three columns, one rule set ----
+   The page is a grid (rail column, main column); the main column is a row of the article column
+   and the TOC column. The three columns (.sidebar, .main-pane, .right-sidebar-container) are
+   siblings in the frame and all stretch to its full height, so they end at the same y: the
+   frame's bottom, which is the site footer's top hairline. On short pages the frame is at least
+   the window tall (Starlight's .page min-height), so the rails still reach the footer.
+   Each column carries the same translucent glass (--glass-bg / --glass-blur, with the fallbacks in
+   base.css); the rail columns also carry a divider on their inner edge. The rails' contents
+   (.sidebar-pane, .right-sidebar) are the same sticky box: under the header, as tall as their
+   content up to the window, scrolling on their own when taller. The mobile menu (below 50rem)
+   is opaque and the TOC is not a rail below 72rem. */
+/* The main column is a row that fills the frame, so its columns stretch to the frame's bottom */
+:root[data-has-sidebar] .main-frame {
+  display: flex;
+  flex-direction: column;
+  flex: 1; /* below 50rem the page is a column: fill it when the content is short */
+}
+:root[data-has-sidebar] .main-frame > :has(> .main-pane) {
+  display: flex;
+  flex: 1;
+}
+:root[data-has-sidebar] :is(.sidebar, .main-pane, .right-sidebar-container) {
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+}
+/* The mobile menu is opaque */
+.sidebar-pane {
+  background: var(--surface-page);
+}
+:root[data-has-sidebar] .main-pane {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+@media (min-width: 50rem) {
+  :root[data-has-sidebar] .page {
+    display: grid;
+    grid-template-columns: var(--sl-sidebar-width) minmax(0, 1fr);
+    align-items: stretch;
+  }
+  :root[data-has-sidebar] .sidebar {
+    grid-column: 1;
+    grid-row: 1;
+    border-inline-end: 1px solid var(--border-subtle);
+  }
+  :root[data-has-sidebar] .main-frame {
+    grid-column: 2;
+    grid-row: 1;
+    padding-inline-start: 0; /* the sidebar has its own grid column */
+  }
+}
+@media (min-width: 72rem) {
+  :root[data-has-sidebar] .right-sidebar-container {
+    inline-size: var(--wiki-toc-width);
+    border-inline-start: 1px solid var(--border-subtle);
+  }
+  [data-has-sidebar][data-has-toc] .main-pane {
+    --sl-content-margin-inline: auto;
+    width: auto; /* the TOC column takes its own width beside it */
+  }
+}
+/* The rails' contents: one sticky box for both */
+@media (min-width: 50rem) {
+  :root[data-has-sidebar] :is(.sidebar-pane, .right-sidebar) {
+    position: sticky;
+    inset-block: var(--sl-nav-height) auto;
+    inset-inline: auto;
+    inline-size: 100%;
+    block-size: auto;
+    max-block-size: calc(100vh - var(--sl-nav-height));
+    border: 0;
+    background: transparent;
+  }
+}
+@media (min-width: 72rem) {
+  .right-sidebar {
+    padding-top: var(--space-24);
+  }
+  /* The fixed motion toggle sits over the bottom of this rail: leave room to scroll clear of it */
+  .right-sidebar {
+    scroll-padding-block-end: calc(var(--size-target) + var(--space-32));
+  }
+  .right-sidebar-panel {
+    padding-block-end: calc(var(--size-target) + var(--space-32));
+  }
+  /* Starlight sizes the TOC from the sidebar width; ours has its own */
+  .right-sidebar .sl-container {
+    width: auto;
+    max-width: none;
+  }
+}
+
+/* ---- Left rail ---- */
+.sidebar-content {
+  padding-inline: var(--space-16);
+}
+.sidebar-content :is(a, summary) {
+  display: flex;
+  align-items: center;
+  min-block-size: var(--size-target);
+  padding-block: var(--space-8);
+  font-size: var(--type-size-body-2);
+  line-height: 1.4;
+}
+.sidebar-content a {
+  border-inline-start: 3px solid transparent;
+  border-radius: 0;
+  color: var(--text-primary);
+}
+.sidebar-content a:hover {
+  background: var(--surface-tint);
+  color: var(--text-strong);
+}
+.sidebar-content a,
+.right-sidebar-panel a {
+  position: relative;
+  transition:
+    color var(--motion-duration-fast) var(--motion-ease-state),
+    background-color var(--motion-duration-fast) var(--motion-ease-state);
+}
+/* Hover bar: grows from the middle (see the motion block at the end); invisible by default */
+.sidebar-content a::before,
+.right-sidebar-panel a::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: -3px;
+  inline-size: 3px;
+  background: var(--accent-mint);
+  opacity: 0;
+  transform: scaleY(0);
+}
+/* Current page: mint bar, tint and weight, so colour is never the only cue */
+.sidebar-content a[aria-current="page"],
+.sidebar-content a[aria-current="page"]:hover {
+  border-inline-start-color: var(--accent-mint);
+  background: var(--surface-tint-accent);
+  color: var(--text-strong);
+  font-weight: var(--type-weight-medium);
+}
+/* Group labels and top-level pages (Home, About me) */
+.sidebar-content .large {
+  font-size: var(--type-size-body-2);
+  font-weight: var(--type-weight-medium);
+  color: var(--text-strong);
+}
+/* Icons (overrides/SidebarList.astro): 20px, 12px from the label, vertically centred. The same
+   3px start inset as the links keeps group labels and links on one left edge. Pages inside a
+   group indent to the label start, under the icon. */
+.sidebar-content :is(a.large, .group-label) {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+}
+.sidebar-content a.large > :not(svg),
+.sidebar-content .group-label > :not(svg) {
+  margin-inline-end: 0;
+}
+.sidebar-content summary {
+  padding-inline-start: calc(var(--sl-sidebar-item-padding-inline, 0.5rem) + 3px);
+}
+.sidebar-content ul ul li {
+  margin-inline-start: calc(var(--space-8) + 0.625rem);
+  padding-inline-start: 0.8125rem;
+}
+.sidebar-content .top-level > li + li {
+  margin-block-start: var(--space-4);
+}
+
+/* ---- Right rail (On this page) ---- */
+.right-sidebar-panel {
+  padding-inline: var(--space-16);
+}
+.right-sidebar-panel h2 {
+  margin-block-end: var(--space-8);
+  color: var(--text-strong);
+  font-size: var(--type-size-body-2);
+  font-weight: var(--type-weight-medium);
+}
+.right-sidebar-panel a {
+  display: flex;
+  align-items: center;
+  min-block-size: var(--size-target);
+  border-inline-start: 3px solid transparent;
+  border-radius: 0;
+  color: var(--text-primary);
+  font-size: var(--type-size-body-2);
+  line-height: 1.3;
+}
+.right-sidebar-panel a:hover {
+  color: var(--text-strong);
+  background: var(--surface-tint);
+}
+.right-sidebar-panel a[aria-current="true"] {
+  border-inline-start-color: var(--accent-mint);
+  color: var(--text-link);
+  font-weight: var(--type-weight-medium);
+}
+
+/* ---- Article rhythm ----
+   Rule to H2 16, H2 to first block 16, block to block 24 (--sl-content-gap-y above). The rule is
+   the markdown `---` before an H2; it also carries the 64/48 gap above it. */
+.sl-markdown-content hr {
+  margin-block: var(--space-rule-gap) 0;
+  border: 0;
+  border-block-start: 1px solid var(--border-subtle);
+}
+.sl-markdown-content hr + :is(h2, h3) {
+  margin-block-start: var(--space-16);
+}
+.sl-markdown-content :is(h2, h3, h4) + * {
+  margin-block-start: var(--space-16);
+}
+.sl-markdown-content img {
+  border-radius: var(--radius-md);
+}
+
+/* ---- Prev / next: compact cards (min 200px, otherwise sized to their content), previous at the start, next at the end;
+   stacked and full width only on narrow screens ---- */
+.pagination-links {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-grid-gap);
+}
+.pagination-links a {
+  inline-size: 100%;
+  flex-grow: 0;
+}
+@media (min-width: 40rem) {
+  .pagination-links {
+    flex-direction: row;
+    justify-content: space-between;
+  }
+  .pagination-links a {
+    inline-size: auto;
+    min-inline-size: 12.5rem; /* 200px: even cards whatever the title length */
+    max-inline-size: calc(50% - var(--space-grid-gap) / 2);
+    flex-basis: auto;
+  }
+  .pagination-links [rel="next"] {
+    margin-inline-start: auto;
+  }
+}
+.pagination-links a {
+  min-block-size: 4.5rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface-page);
+  box-shadow: var(--shadow-md);
+  color: var(--text-primary);
+}
+.pagination-links a {
+  transition:
+    background-color var(--motion-duration-fast) var(--motion-ease-state),
+    border-color var(--motion-duration-fast) var(--motion-ease-state);
+}
+.pagination-links a:hover {
+  border-color: var(--text-strong);
+  background: var(--surface-tint);
+}
+.pagination-links .link-title {
+  transition: color var(--motion-duration-fast) var(--motion-ease-state);
+}
+.pagination-links .link-title {
+  font-size: var(--type-size-h5);
+  color: var(--text-strong);
+}
+.pagination-links a:is(:hover, :focus-visible) .link-title {
+  color: var(--accent-mint);
+}
+
+/* ---- Mobile table of contents (below 72rem): 44px summary and entries, 16px text ---- */
+/* From 72rem the TOC is a rail and the mobile bar is gone: no space reserved for it */
+@media (max-width: 71.99rem) {
+  :root {
+    --sl-mobile-toc-height: 3.5rem;
+  }
+}
+mobile-starlight-toc summary {
+  font-size: var(--type-size-body-2);
+}
+mobile-starlight-toc summary .toggle {
+  min-block-size: var(--size-target);
+}
+mobile-starlight-toc a {
+  min-block-size: var(--size-target);
+  align-items: center;
+  font-size: var(--type-size-body-2);
+}
+
+/* Starlight's footer always renders its (often empty) meta row and pagination wrapper, each with
+   margins. Hide them when empty so no dead space sits above the site footer. */
+.pagination-links:empty,
+.meta:empty {
+  display: none;
+}
+footer.sl-flex:not(:has(.meta:not(:empty), .pagination-links:not(:empty))) {
+  display: none;
+}
+/* ---- Movement: user-initiated, so it needs data-fx (none without JS) and never runs under
+   reduced motion; the "Background motion" toggle does not switch it off. Hover only on hover
+   devices, focus-visible gets the same, touch gets the press. Transform and opacity only. ---- */
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-fx] :is(.sidebar-content, .right-sidebar-panel) a::before {
+    transition:
+      transform var(--motion-duration-fast) var(--motion-ease-exit),
+      opacity var(--motion-duration-fast) var(--motion-ease-exit);
+  }
+  :root[data-fx] .sidebar-content a {
+    transition:
+      color var(--motion-duration-fast) var(--motion-ease-state),
+      background-color var(--motion-duration-fast) var(--motion-ease-state),
+      translate var(--motion-duration-fast) var(--motion-ease-exit);
+  }
+  :root[data-fx] .sidebar-content a:not([aria-current="page"]):focus-visible {
+    translate: var(--space-2) 0;
+    transition-timing-function: var(--motion-ease-standard);
+  }
+  :root[data-fx]
+    :is(.sidebar-content, .right-sidebar-panel)
+    a:not([aria-current]):focus-visible::before {
+    opacity: 0.6;
+    transform: scaleY(0.5);
+    transition-timing-function: var(--motion-ease-standard);
+  }
+  /* TOC: the active bar grows when the active heading changes (Starlight sets aria-current) */
+  :root[data-fx] .right-sidebar-panel a[aria-current="true"] {
+    border-inline-start-color: transparent;
+  }
+  :root[data-fx] .right-sidebar-panel a[aria-current="true"]::before {
+    opacity: 1;
+    transform: scaleY(1);
+    transition-timing-function: var(--motion-ease-state);
+  }
+  :root[data-fx] .pagination-links a {
+    transition:
+      background-color var(--motion-duration-fast) var(--motion-ease-state),
+      border-color var(--motion-duration-fast) var(--motion-ease-state),
+      translate var(--motion-duration-base) var(--motion-ease-exit),
+      scale var(--motion-duration-press) var(--motion-ease-exit);
+  }
+  :root[data-fx] .pagination-links a svg {
+    transition: translate var(--motion-duration-base) var(--motion-ease-exit);
+  }
+  :root[data-fx] .pagination-links a:focus-visible {
+    translate: 0 var(--motion-lift);
+    transition-timing-function: var(--motion-ease-standard);
+  }
+  :root[data-fx] .pagination-links a:focus-visible svg {
+    translate: var(--motion-shift-md) 0;
+    transition-timing-function: var(--motion-ease-standard);
+    transition-delay: 40ms;
+  }
+  :root[data-fx] .pagination-links [rel="prev"]:focus-visible svg {
+    translate: calc(var(--motion-shift-md) * -1) 0;
+  }
+  :root[data-fx] .pagination-links a:active {
+    scale: 0.99;
+    transition-timing-function: var(--motion-ease-standard);
+  }
+  @media (hover: hover) {
+    :root[data-fx] .sidebar-content a:not([aria-current="page"]):hover {
+      translate: var(--space-2) 0;
+      transition-timing-function: var(--motion-ease-standard);
+    }
+    :root[data-fx] :is(.sidebar-content, .right-sidebar-panel) a:not([aria-current]):hover::before {
+      opacity: 0.6;
+      transform: scaleY(0.5);
+      transition-timing-function: var(--motion-ease-standard);
+    }
+    :root[data-fx] .pagination-links a:hover {
+      translate: 0 var(--motion-lift);
+      transition-timing-function: var(--motion-ease-standard);
+    }
+    :root[data-fx] .pagination-links a:hover svg {
+      translate: var(--motion-shift-md) 0;
+      transition-timing-function: var(--motion-ease-standard);
+      transition-delay: 40ms;
+    }
+    :root[data-fx] .pagination-links [rel="prev"]:hover svg {
+      translate: calc(var(--motion-shift-md) * -1) 0;
+    }
+  }
+}

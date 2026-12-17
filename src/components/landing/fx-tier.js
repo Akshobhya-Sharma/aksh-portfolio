@@ -1,5 +1,5 @@
 /* global document, matchMedia, requestAnimationFrame, addEventListener, location */
-// Landing effects tier. Inlined in <head> (src/pages/index.astro) so the tier is set before the
+// Motion tier. Inlined in <head> of every page (astro.config.mjs) so the tier is set before the
 // first paint. Sets <html data-fx="static | light | full">:
 //   static  no motion: reduced motion, or the reader turned motion off (remembered), or no JS
 //   light   default: soft circles drift with CSS transforms only
@@ -27,6 +27,8 @@
     return;
   }
   root.dataset.fx = "light";
+  // Only the landing page can use the "full" tier (pointer drift): skip the frame probe elsewhere
+  if (location.pathname !== "/") return;
 
   const nav = navigator;
   if (nav.connection && nav.connection.saveData) return;

@@ -27,6 +27,9 @@ Aksh's portfolio: a landing page and a wiki of case studies, notes and experimen
 | `npm run build` / `npm run preview` | Static build to `dist/` / serve it                                                                                    |
 | `npm run check`                     | Format check, lint, types, build, contrast, token docs, registry. Run before every commit                             |
 | `npm run format`                    | Prettier, in place                                                                                                    |
+| `npm run lint`                      | ESLint (Astro and a11y rules)                                                                                         |
+| `npm run typecheck`                 | `astro check`: TypeScript and Astro diagnostics                                                                       |
+| `npm run check:registry`            | Component registry matches the components, and the kitchen-sink page is up to date                                    |
 | `npm run a11y`                      | axe (WCAG 2.2 AA) on every built page, light and dark, at 1280 and 320px, plus a sideways-scroll check. Needs a build |
 | `npm run a11y:dev`                  | The same on the dev server, adding drafts and the kitchen sink                                                        |
 | `npm run budget`                    | Transfer size and JS per page type against the budgets. Needs a build                                                 |
@@ -34,6 +37,8 @@ Aksh's portfolio: a landing page and a wiki of case studies, notes and experimen
 | `npm run tokens`                    | Regenerates `docs-site/DESIGN-TOKENS.md` and `tokens.json` from the CSS                                               |
 | `npm run images`                    | Image audit: resolution and weight of every content image, in `docs-site/IMAGE-AUDIT.md`                              |
 | `npm run kitchen-sink`              | Regenerates the kitchen-sink page from the component registry                                                         |
+| `npm run circles`                   | Advisory: background circles over text at 6 viewports (`-- --build` for the built site, `--strict` to fail)           |
+| `npm run rails`                     | Wiki frame: sidebar, content and contents columns must all end at the footer. Run after any layout change             |
 | `npm run shots`                     | Screenshots of key pages in both themes into `screenshots/` (gitignored)                                              |
 
 ## Project structure
@@ -46,10 +51,10 @@ src/
     about/ notes/ experiments/
     kitchen-sink/          Draft page using every component (dev and /styleguide/ only)
   components/
-    overrides/             Starlight component overrides (see the README there)
+    overrides/             Starlight overrides: header, sidebar, page frame, title, hero (see the README there)
     mdx/                   Components available in every MDX file
-    landing/               Landing page: featured work, effects layer and tier script
-    ui/                    CaseImage (image pipeline), Lightbox, Icon
+    landing/               Landing page: Effects (background layer), FeaturedWork, fx-tier.js (motion tier)
+    ui/                    CaseImage (image pipeline), Lightbox, Icon, SiteFooter, MotionToggle
   pages/index.astro        Landing page
   pages/styleguide.astro   Tokens, effects tiers and components, side by side in both themes
   styles/tokens/           primitives.css (raw values), semantic.css (light and dark)
@@ -103,7 +108,7 @@ Change `src/styles/tokens/primitives.css` (raw values) or `semantic.css` (`light
 
 - WCAG 2.2 AA minimum; text contrast aims for 7:1 in both themes.
 - Every page reads and navigates without JS. JS is an enhancement; nothing moves without it or under reduced motion.
-- Budgets, gzip, lazy images excluded: landing page JS ≤ 35 KB and total ≤ 120 KB; wiki page JS ≤ 40 KB and total ≤ 150 KB.
+- Budgets, gzip, lazy images excluded: landing page JS ≤ 35 KB and total ≤ 130 KB; wiki page JS ≤ 40 KB and total ≤ 150 KB.
 - No analytics, trackers or third-party requests.
 
 ## Deploy

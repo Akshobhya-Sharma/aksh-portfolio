@@ -1,0 +1,165 @@
+---
+// Starlight's SidebarSublist (same markup, classes and layout), plus one decorative Phosphor icon
+// on each top-level entry: Home, the Work/Notes/Experiments group labels, About me. Starlight
+// gives no hook for per-entry markup, hence this copy. The icon is keyed on the section slug (the
+// first path segment of the entry's own or first link), never on the visible label. Pages inside
+// a group stay text-only. Row styling for the sidebar lives in src/styles/wiki.css.
+import { Badge, Icon as StarlightIcon } from "@astrojs/starlight/components";
+import SidebarRestorePoint from "@astrojs/starlight/components/SidebarRestorePoint.astro";
+import type { StarlightRouteData } from "@astrojs/starlight/route-data";
+import Icon, { type IconName } from "../ui/Icon.astro";
+
+type Entry = StarlightRouteData["sidebar"][number];
+
+interface Props {
+  sublist: Entry[];
+  nested?: boolean;
+}
+const { sublist, nested } = Astro.props;
+
+const icons: Record<string, IconName> = {
+  portfolio: "house",
+  work: "briefcase",
+  notes: "notebook",
+  experiments: "flask",
+  about: "user",
+};
+const firstHref = (entry: Entry): string | undefined =>
+  entry.type === "link" ? entry.href : entry.entries.map(firstHref).find(Boolean);
+const iconFor = (entry: Entry) => {
+  const slug = firstHref(entry)?.split("/").filter(Boolean)[0];
+  return slug ? icons[slug] : undefined;
+};
+const hasCurrent = (entry: Entry): boolean =>
+  entry.type === "link" ? entry.isCurrent : entry.entries.some(hasCurrent);
+---
+
+<ul class:list={{ "top-level": !nested }}>
+  {sublist.map((entry) => {
+    const icon = nested ? undefined : iconFor(entry);
+    return (
+      <li>
+        {entry.type === "link" ? (
+          <a
+            href={entry.href}
+            aria-current={entry.isCurrent ? "page" : undefined}
+            class:list={[{ large: !nested }, entry.attrs.class]}
+            {...entry.attrs}
+          >
+            {icon && <Icon name={icon} size="1.25rem" />}
+            <span>{entry.label}</span>
+            {entry.badge && (
+              <Badge
+                variant={entry.badge.variant}
+                class={entry.badge.class}
+                text={entry.badge.text}
+              />
+            )}
+          </a>
+        ) : (
+          <details open={hasCurrent(entry) || !entry.collapsed}>
+            <summary>
+              <span class="group-label">
+                {icon && <Icon name={icon} size="1.25rem" />}
+                <span class="large">{entry.label}</span>
+                {entry.badge && (
+                  <Badge
+                    variant={entry.badge.variant}
+                    class={entry.badge.class}
+                    text={entry.badge.text}
+                  />
+                )}
+              </span>
+              <StarlightIcon name="right-caret" class="caret" size="1.25rem" />
+            </summary>
+            <SidebarRestorePoint />
+            <Astro.self sublist={entry.entries} nested />
+          </details>
+        )}
+      </li>
+    );
+  })}
+</ul>
+
+<style>
+  @layer starlight.core {
+    ul {
+      --sl-sidebar-item-padding-inline: 0.5rem;
+      list-style: none;
+      padding: 0;
+    }
+    li {
+      overflow-wrap: anywhere;
+    }
+    ul ul li {
+      margin-inline-start: var(--sl-sidebar-item-padding-inline);
+      border-inline-start: 1px solid var(--sl-color-hairline-light);
+      padding-inline-start: var(--sl-sidebar-item-padding-inline);
+    }
+    .large {
+      font-size: var(--sl-text-lg);
+      font-weight: 600;
+      color: var(--sl-color-white);
+    }
+    .top-level > li + li {
+      margin-top: 0.75rem;
+    }
+    summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.2em var(--sl-sidebar-item-padding-inline);
+      line-height: 1.4;
+      cursor: pointer;
+      user-select: none;
+    }
+    summary::marker,
+    summary::-webkit-details-marker {
+      display: none;
+    }
+    .caret {
+      transition: transform var(--motion-duration-base) var(--motion-ease-state);
+      flex-shrink: 0;
+    }
+    :global([dir="rtl"]) .caret {
+      transform: rotateZ(180deg);
+    }
+    [open] > summary .caret {
+      transform: rotateZ(90deg);
+    }
+    a {
+      display: block;
+      border-radius: 0.25rem;
+      text-decoration: none;
+      color: var(--sl-color-gray-2);
+      padding: 0.3em var(--sl-sidebar-item-padding-inline);
+      line-height: 1.4;
+    }
+    a:hover,
+    a:focus {
+      color: var(--sl-color-white);
+    }
+    [aria-current="page"],
+    [aria-current="page"]:hover,
+    [aria-current="page"]:focus {
+      font-weight: 600;
+      color: var(--sl-color-text-invert);
+      background-color: var(--sl-color-text-accent);
+    }
+    a > *:not(:last-child),
+    .group-label > *:not(:last-child) {
+      margin-inline-end: 0.25em;
+    }
+    @media (min-width: 50rem) {
+      .top-level > li + li {
+        margin-top: 0.5rem;
+      }
+      .large {
+        font-size: var(--sl-text-base);
+      }
+      a {
+        font-size: var(--sl-text-sm);
+      }
+    }
+  }
+</style>

@@ -11,8 +11,9 @@ import { findChrome, startServer } from "./lib/browser.mjs";
 const KB = 1024;
 const pages = [
   // [label, path, budget: { js, total } in KB gzip]
-  ["landing, light tier", "/?fx=light", { js: 35, total: 120 }],
-  ["landing, full tier", "/?fx=full", { js: 35, total: 120 }],
+  // Landing total raised 120 -> 130 on 2026-12-17 (owner): hosted fonts and cover images, JS unchanged.
+  ["landing, light tier", "/?fx=light", { js: 35, total: 130 }],
+  ["landing, full tier", "/?fx=full", { js: 35, total: 130 }],
   ["wiki page (/about/)", "/about/", { js: 40, total: 150 }],
 ];
 

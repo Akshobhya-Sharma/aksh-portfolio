@@ -1,20 +1,27 @@
 ---
-// Starlight's header parts in our own layout: logo | search | nav + theme toggle.
+// Starlight's header parts in our own layout: logo | search (wiki only) | nav + social + theme.
 // Below 50rem the nav and toggle live in the sidebar menu, except on pages with no sidebar
 // (the landing page), which keep the toggle in the header so it is always reachable.
 // Without JS the sidebar menu cannot open, so the primary links stay in the header at every
-// width, and the theme menu (which needs JS) is hidden: the theme follows the OS instead.
+// width (the header wraps to two rows, see base.css), and the theme menu (which needs JS) is
+// hidden: the theme follows the OS instead.
 import Search from "@astrojs/starlight/components/Search.astro";
 import ThemeSelect from "@astrojs/starlight/components/ThemeSelect.astro";
 import SiteTitle from "./SiteTitle.astro";
+import Icon from "../ui/Icon.astro";
 import { isLive } from "../../lib/sections.mjs";
 
-const { hasSidebar } = Astro.locals.starlightRoute;
+const { hasSidebar, entry } = Astro.locals.starlightRoute;
+const showSearch = entry.data.template !== "splash"; // the landing page has no search
 // A list section (work) links here once it has a published page (src/lib/sections.mjs)
 const nav = [
   { label: "work", href: "/work/", section: "work" },
-  { label: "about", href: "/about/" },
+  { label: "about me", href: "/about/" },
 ].filter((item) => !item.section || isLive(item.section, import.meta.env.DEV));
+const social = [
+  { label: "LinkedIn", href: "https://www.linkedin.com/in/akshobhya-s/", icon: "linkedin-logo" },
+  { label: "GitHub", href: "https://github.com/Akshobhya-Sharma", icon: "github-logo" },
+] as const;
 const path = Astro.url.pathname;
 ---
 
@@ -22,9 +29,11 @@ const path = Astro.url.pathname;
   <div class="site-header__title">
     <SiteTitle />
   </div>
-  <div class="site-header__search print:hidden">
-    <Search />
-  </div>
+  {showSearch && (
+    <div class="site-header__search print:hidden">
+      <Search />
+    </div>
+  )}
   <div class="site-header__end print:hidden">
     <nav class="site-header__primary sl-hidden md:sl-flex" aria-label="Primary">
       {/* eslint-disable-next-line astro/jsx-a11y/no-redundant-roles */}
@@ -38,6 +47,17 @@ const path = Astro.url.pathname;
         ))}
       </ul>
     </nav>
+    {/* eslint-disable-next-line astro/jsx-a11y/no-redundant-roles */}
+    <ul class="site-header__social" role="list">
+      {social.map((item) => (
+        <li>
+          <a href={item.href} target="_blank" rel="noopener">
+            <Icon name={item.icon} weight="fill" />
+            <span class="sr-only">{item.label} (opens in new tab)</span>
+          </a>
+        </li>
+      ))}
+    </ul>
     <div class:list={["site-header__theme", { "sl-hidden md:sl-flex": hasSidebar }]}>
       <ThemeSelect />
     </div>
@@ -47,8 +67,10 @@ const path = Astro.url.pathname;
 <style>
   .site-header {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: var(--sl-nav-gap);
+    align-content: center;
+    column-gap: var(--space-16);
     height: 100%;
   }
   .site-header__search {
@@ -58,24 +80,88 @@ const path = Astro.url.pathname;
   }
   .site-header__end {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: var(--space-24);
+    column-gap: var(--space-24);
+    margin-inline-start: auto;
   }
-  .site-header__nav {
+  .site-header__nav,
+  .site-header__social {
     display: flex;
     gap: var(--space-24);
     margin: 0;
     padding: 0;
     list-style: none;
   }
-  .site-header__nav a {
+  .site-header__social {
+    gap: var(--space-4);
+  }
+  .site-header__nav a,
+  .site-header__social a {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     min-height: var(--size-target);
+  }
+  .site-header__nav a {
     color: var(--text-link);
     font-size: var(--type-size-subtitle);
     letter-spacing: var(--type-tracking-subtitle);
-    text-decoration: none;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.25em;
+  }
+  .site-header__social a {
+    min-width: var(--size-target);
+    color: var(--text-primary);
+  }
+  .site-header__social a {
+    transition: color var(--motion-duration-fast) var(--motion-ease-state);
+  }
+  .site-header__social a:hover {
+    color: var(--accent-mint);
+  }
+  /* Feedback without movement: hover and the current page thicken the underline */
+  .site-header__nav a:hover,
+  .site-header__nav a[aria-current="page"] {
+    text-decoration-thickness: 2px;
+  }
+  .site-header__nav a[aria-current="page"] {
+    font-weight: var(--type-weight-medium);
+  }
+  /* Movement: user-initiated, needs data-fx, never under reduced motion */
+  @media (prefers-reduced-motion: no-preference) {
+    :root[data-fx] .site-header__social a {
+      transition:
+        color var(--motion-duration-fast) var(--motion-ease-state),
+        translate var(--motion-duration-fast) var(--motion-ease-exit),
+        scale var(--motion-duration-press) var(--motion-ease-exit);
+    }
+    :root[data-fx] .site-header__social a:focus-visible {
+      translate: 0 var(--motion-lift);
+      transition-timing-function: var(--motion-ease-standard);
+    }
+    @media (hover: hover) {
+      :root[data-fx] .site-header__social a:hover {
+        translate: 0 var(--motion-lift);
+        transition-timing-function: var(--motion-ease-standard);
+      }
+    }
+    :root[data-fx] .site-header__social a:active {
+      scale: 0.94;
+      transition-timing-function: var(--motion-ease-standard);
+    }
+    /* Theme icon: the icon that appears after a change fades and scales in (data-theme-swap is
+       set by the script below for 300ms) */
+    :root[data-fx][data-theme-swap] .site-header__theme :global([class*="sl-theme-icon"]) {
+      animation: theme-icon var(--motion-duration-fast) var(--motion-ease-standard) both;
+    }
+  }
+  @keyframes theme-icon {
+    from {
+      opacity: 0;
+      scale: 0.9;
+    }
   }
   @media (scripting: none) {
     .site-header__primary {
@@ -85,9 +171,42 @@ const path = Astro.url.pathname;
       display: none;
     }
   }
-  .site-header__nav a:hover,
-  .site-header__nav a[aria-current="page"] {
-    text-decoration: underline;
-    text-underline-offset: 0.25em;
-  }
 </style>
+
+<script>
+  // Theme change: a 250ms crossfade of the page (document.startViewTransition, root opacity only,
+  // see base.css) when the browser supports it and the reader has not asked for less motion.
+  // Starlight's own change handler is held back and re-dispatched inside the transition, so the
+  // theme always applies, even if the transition throws; the select keeps focus. Without JS the
+  // theme menu is hidden and the OS setting applies.
+  const swap = document.documentElement;
+  let replaying = false;
+  document.addEventListener(
+    "change",
+    (event) => {
+      const select = event.target;
+      if (
+        !(select instanceof HTMLSelectElement) ||
+        !select.closest("starlight-theme-select") ||
+        replaying
+      )
+        return;
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      swap.dataset.themeSwap = "";
+      setTimeout(() => delete swap.dataset.themeSwap, 300);
+      if (!document.startViewTransition) return;
+      event.stopImmediatePropagation();
+      const apply = () => {
+        replaying = true;
+        select.dispatchEvent(new Event("change", { bubbles: true }));
+        replaying = false;
+      };
+      try {
+        document.startViewTransition(apply).finished.catch(() => {});
+      } catch {
+        apply();
+      }
+    },
+    true,
+  );
+</script>

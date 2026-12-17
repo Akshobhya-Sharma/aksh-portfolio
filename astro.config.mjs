@@ -56,6 +56,17 @@ export default defineConfig({
       favicon: "/favicon.svg",
       head: [
         ...preloadFonts,
+        // Motion tier (before first paint): <html data-fx="static | light | full">, see fx-tier.js.
+        // Comments are stripped: the script is inlined in every page.
+        {
+          tag: "script",
+          content: readFileSync(
+            new URL("./src/components/landing/fx-tier.js", import.meta.url),
+            "utf8",
+          )
+            .replace(/\/\*[\s\S]*?\*\/|\s*\/\/.*$/gm, "")
+            .trim(),
+        },
         meta({ property: "og:image", content: ogImage }),
         meta({ property: "og:image:width", content: "1200" }),
         meta({ property: "og:image:height", content: "630" }),
@@ -67,6 +78,7 @@ export default defineConfig({
         "./src/styles/tokens/semantic.css",
         "./src/styles/starlight.css",
         "./src/styles/base.css",
+        "./src/styles/wiki.css",
       ],
       components: {
         SiteTitle: "./src/components/overrides/SiteTitle.astro",
@@ -74,16 +86,17 @@ export default defineConfig({
         PageFrame: "./src/components/overrides/PageFrame.astro",
         Sidebar: "./src/components/overrides/Sidebar.astro",
         PageTitle: "./src/components/overrides/PageTitle.astro",
-        Footer: "./src/components/overrides/Footer.astro",
+        Hero: "./src/components/overrides/Hero.astro",
       },
       // Each section is a folder in src/content/docs; its index.mdx is the "All ..." entry.
       // Work, Notes and Experiments appear once they hold a published page.
       sidebar: [
         { label: "Home", slug: "portfolio" },
         ...listGroup("Work", "work"),
-        { label: "About", slug: "about" },
         ...listGroup("Notes", "notes"),
         ...listGroup("Experiments", "experiments"),
+        /* last, below all the work; label: sidebar.label in its frontmatter */
+        { slug: "about" },
       ],
       expressiveCode: {
         themes: [codeTheme("code-theme-dark.json"), codeTheme("code-theme-light.json")],
