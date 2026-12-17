@@ -1,8 +1,9 @@
 ---
 // Lists every page in a section folder (newest first), so a new page appears without editing
 // anything else. Usage in a section's index.mdx: <EntryList section="work" />
-import { LinkCard } from "@astrojs/starlight/components";
 import { getSection, hrefOf } from "../../lib/collections";
+import type { IconName } from "../ui/Icon.astro";
+import Card from "./Card.astro";
 
 interface Props {
   section: string; // folder name under src/content/docs
@@ -10,6 +11,15 @@ interface Props {
 }
 const { section, empty = "Nothing published here yet." } = Astro.props;
 const entries = await getSection(section);
+// Same icons as the sidebar (SidebarList.astro), so a section looks the same in both places
+const ICONS: Record<string, IconName> = {
+  work: "briefcase",
+  notes: "notebook",
+  experiments: "flask",
+};
+const phosphor = ICONS[section] ?? "file-text";
+const escape = (text: string) =>
+  text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 ---
 
 {entries.length > 0 ? (
@@ -17,11 +27,12 @@ const entries = await getSection(section);
   <ul class="entry-list" role="list">
     {entries.map((entry) => (
       <li>
-        <LinkCard
-          title={entry.data.title}
-          href={hrefOf(entry)}
-          description={entry.data.summary ?? entry.data.description}
-        />
+        <Card
+          phosphor={phosphor}
+          title={`<a href="${escape(hrefOf(entry))}">${escape(entry.data.title)}</a>`}
+        >
+          {entry.data.summary ?? entry.data.description}
+        </Card>
       </li>
     ))}
   </ul>
@@ -36,5 +47,61 @@ const entries = await getSection(section);
     margin: 0;
     padding: 0;
     list-style: none;
+  }
+  .entry-list li {
+    margin: 0; /* Starlight's content rhythm */
+  }
+  /* One link per card: the title's link stretches over the whole card (as in FeaturedWork) */
+  .entry-list :global(.card) {
+    position: relative;
+    height: 100%;
+  }
+  .entry-list :global(.card__title a) {
+    color: var(--text-strong);
+    text-decoration: none;
+    transition: color var(--motion-duration-fast) var(--motion-ease-state);
+  }
+  .entry-list :global(.card__title a::after) {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+  .entry-list :global(.card:hover .card__title a),
+  .entry-list :global(.card:focus-within .card__title a) {
+    color: var(--accent-mint);
+  }
+  .entry-list :global(.card:hover) {
+    border-color: var(--border-strong);
+  }
+  /* Focus ring on the card itself, like FeaturedWork */
+  .entry-list :global(.card:has(a:focus-visible)) {
+    outline: var(--focus-width) solid var(--border-focus);
+    outline-offset: var(--focus-offset);
+  }
+  .entry-list :global(.card a:focus-visible) {
+    outline: none;
+  }
+  /* Hover lift on hover devices, press on touch; never under reduced motion */
+  @media (prefers-reduced-motion: no-preference) {
+    :root[data-fx] .entry-list :global(.card) {
+      transition:
+        border-color var(--motion-duration-fast) var(--motion-ease-exit),
+        translate var(--motion-duration-base) var(--motion-ease-exit),
+        scale var(--motion-duration-press) var(--motion-ease-exit);
+    }
+    :root[data-fx] .entry-list :global(.card:has(a:focus-visible)) {
+      translate: 0 var(--motion-lift);
+      transition-timing-function: var(--motion-ease-standard);
+    }
+    @media (hover: hover) {
+      :root[data-fx] .entry-list :global(.card:hover) {
+        translate: 0 var(--motion-lift);
+        transition-timing-function: var(--motion-ease-standard);
+      }
+    }
+    :root[data-fx] .entry-list :global(.card:active) {
+      scale: 0.99;
+      transition-timing-function: var(--motion-ease-standard);
+    }
   }
 </style>

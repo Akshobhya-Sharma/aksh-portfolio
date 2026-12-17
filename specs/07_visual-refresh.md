@@ -53,6 +53,9 @@ Bring the landing page and the Starlight internal page template in line with Aks
 22. **About "Skill set" is four icon cards** (mdx `Card` with `phosphor` prop); prose and h3 headings unchanged. `/portfolio/` gets a "Home" link card. BeforeAfter drags smoothly with pointer capture.
 23. **Wide screens: one centred 1440px box** (`--page-max`). Header and footer bars and their hairlines run full width; their contents, the wiki frame and the landing content sit in the box, inset by page-pad. The motion toggle aligns to the box right edge; circles stay at the window edge. Prev/next cards are at least 200px wide from 40rem up. Detail in `design/redesign/11-wide-layout.md`.
 24. **One circle layer on every page.** Wiki pages use the landing circles (same sizes, top-to-bottom float, tiering, toggle); WikiGlow is removed. On wiki pages the sidebar, content column and TOC all sit on glass; the footer sits below the frame and the rails end with it. Replaces 18.
+25. **Circles are fixed to the viewport** and speed-capped (about 10 px/s phone, 14 tablet, 20 desktop on average; `--fx-pace`), smaller on phones; no backdrop-filter below 50rem. Detail in `design/redesign/12-motion-refine.md` and `13-viewport-circles.md`.
+26. **Hero "focus" drifts through text-safe circle hues** (7:1 in both themes, 48s/72s); solid mint whenever automatic motion is off. Small screens get gentler entrance and reveal motion.
+27. **Wiki rails are one shared rule set**; sidebar, content and TOC columns all end at the footer, enforced by `npm run rails`. Section index pages list entries as icon cards matching the sidebar icons.
 
 ## Known defects to fix (detail in `03-ux-spec.md`)
 
