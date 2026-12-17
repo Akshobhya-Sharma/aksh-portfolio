@@ -111,6 +111,10 @@ const { entries, heading = "Featured work" } = Astro.props;
   .card:hover {
     border-color: var(--border-strong);
   }
+  /* Starlight's content rhythm puts margins between siblings (24 above, 20 below): none inside a card */
+  .card > * {
+    margin: 0;
+  }
   .card__image {
     display: block;
     inline-size: 100%;
@@ -151,12 +155,17 @@ const { entries, heading = "Featured work" } = Astro.props;
     display: flex;
     align-items: center;
     gap: var(--space-8);
-    min-block-size: 3.5rem;
-    padding-inline: var(--space-card-pad);
+    /* Same inline inset as the body; block padding is a fixed step, not a min-height, so the row
+       is as tall as its content needs and is pinned to the bottom of an equal-height card */
+    padding: var(--space-16) var(--space-card-pad);
     border-block-start: 1px solid var(--border-subtle);
     color: var(--text-strong);
     font-size: var(--type-size-body-2);
     font-weight: var(--type-weight-medium);
+  }
+  /* The arrow glyph has ~3px of built-in space inside its box: pull it so it lines up with the text above */
+  .card__more :global(svg) {
+    margin-inline-start: -0.1875rem;
   }
   /* Focus ring on the card itself (outside its box, so the card's overflow does not clip it) */
   .card:has(a:focus-visible) {
