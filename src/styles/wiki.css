@@ -12,53 +12,88 @@
   --wiki-toc-width: 12.5rem;
 }
 
-/* ---- Frame: article centred between the rails, rails under the header ---- */
-/* The left rail is fixed to the window: start it at the box edge (0 below 1440px). The TOC rail is
-   fixed too but keeps its place in the frame, so it follows the box on its own. */
+/* ---- Frame: article between the rails, rails under the header ---- */
+/* From 50rem the page is a grid, rail column then main column, so the rails live INSIDE the frame
+   and end where it ends; the site footer comes after the frame and never overlaps them. Each
+   rail's column (.sidebar, .right-sidebar-container) is the full height of the frame and carries
+   the translucent glass (--surface-glass: the background circles behind it are muted) and its
+   divider; the rail's content (.sidebar-pane, .right-sidebar) is sticky inside it, under the header,
+   as tall as its content up to the window, and scrolls on its own when taller. */
 .sidebar-pane {
-  inset-inline-start: var(--page-edge);
-}
-/* Rails: opaque while the sidebar is a menu (below 50rem) and the TOC is not a rail (below 72rem).
-   As rails they are translucent with a blur (--surface-glass), so the background circles behind
-   them are muted further. The site footer (ui/SiteFooter.astro) uses the same treatment. */
-.sidebar-pane,
-.right-sidebar {
-  background: var(--surface-page);
+  background: var(--surface-page); /* the mobile menu is opaque */
 }
 @media (min-width: 50rem) {
+  :root[data-has-sidebar] .page {
+    display: grid;
+    grid-template-columns: var(--sl-sidebar-width) minmax(0, 1fr);
+    align-items: stretch;
+  }
+  :root[data-has-sidebar] .sidebar {
+    grid-column: 1;
+    grid-row: 1;
+    border-inline-end: 1px solid var(--border-subtle);
+  }
+  :root[data-has-sidebar] .main-frame {
+    grid-column: 2;
+    grid-row: 1;
+    padding-inline-start: 0; /* the sidebar has its own grid column */
+  }
   .sidebar-pane {
+    position: sticky;
+    inset-block: var(--sl-nav-height) auto;
+    inset-inline-start: auto;
+    inline-size: auto;
+    block-size: auto;
+    max-block-size: calc(100vh - var(--sl-nav-height));
+    border: 0;
+    background: transparent;
+  }
+  :root[data-has-sidebar] .sidebar {
     background: var(--surface-glass);
     backdrop-filter: blur(var(--fx-glass-blur));
   }
+  /* Solid fallbacks: no backdrop-filter support, reduced transparency, forced colours */
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    :root[data-has-sidebar] .sidebar {
+      background: var(--surface-page);
+    }
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    :root[data-has-sidebar] .sidebar {
+      background: var(--surface-page);
+      backdrop-filter: none;
+    }
+  }
+  @media (forced-colors: active) {
+    :root[data-has-sidebar] .sidebar {
+      background: Canvas;
+      backdrop-filter: none;
+    }
+  }
 }
 @media (min-width: 72rem) {
-  .right-sidebar {
+  .right-sidebar-container {
     background: var(--surface-glass);
     backdrop-filter: blur(var(--fx-glass-blur));
   }
-}
-/* Solid fallbacks: no backdrop-filter support, reduced transparency, forced colours */
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .sidebar-pane,
-  .right-sidebar {
-    background: var(--surface-page);
+  /* Solid fallbacks: no backdrop-filter support, reduced transparency, forced colours */
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .right-sidebar-container {
+      background: var(--surface-page);
+    }
   }
-}
-@media (prefers-reduced-transparency: reduce) {
-  .sidebar-pane,
-  .right-sidebar {
-    background: var(--surface-page);
-    backdrop-filter: none;
+  @media (prefers-reduced-transparency: reduce) {
+    .right-sidebar-container {
+      background: var(--surface-page);
+      backdrop-filter: none;
+    }
   }
-}
-@media (forced-colors: active) {
-  .sidebar-pane,
-  .right-sidebar {
-    background: Canvas;
-    backdrop-filter: none;
+  @media (forced-colors: active) {
+    .right-sidebar-container {
+      background: Canvas;
+      backdrop-filter: none;
+    }
   }
-}
-@media (min-width: 72rem) {
   .right-sidebar-container {
     width: var(--wiki-toc-width);
   }
@@ -66,10 +101,18 @@
     --sl-content-margin-inline: auto;
     width: calc(100% - var(--wiki-toc-width));
   }
-  /* Translucent (above) so the circle cluster behind it (ui/WikiGlow.astro) shows, muted */
+  /* The TOC column carries glass and the divider (below); its content sticks under the header */
+  .right-sidebar-container {
+    border-inline-start: 1px solid var(--border-subtle);
+  }
   .right-sidebar {
-    width: var(--wiki-toc-width);
-    padding-top: var(--sl-nav-height);
+    position: sticky;
+    inset-block-start: var(--sl-nav-height);
+    width: 100%;
+    height: auto;
+    max-height: calc(100vh - var(--sl-nav-height));
+    padding-top: var(--space-24);
+    border: 0;
   }
   /* The fixed motion toggle sits over the bottom of this rail: leave room to scroll clear of it */
   .right-sidebar {
@@ -265,8 +308,11 @@
 }
 
 /* ---- Mobile table of contents (below 72rem): 44px summary and entries, 16px text ---- */
-:root {
-  --sl-mobile-toc-height: 3.5rem;
+/* From 72rem the TOC is a rail and the mobile bar is gone: no space reserved for it */
+@media (max-width: 71.99rem) {
+  :root {
+    --sl-mobile-toc-height: 3.5rem;
+  }
 }
 mobile-starlight-toc summary {
   font-size: var(--type-size-body-2);
