@@ -1,22 +1,215 @@
 ---
-// Starlight's footer (previous/next links) plus the site line.
+// Starlight's footer (previous/next links) plus the shared site footer, on the landing page and
+// the wiki alike: an opaque plate (line, LinkedIn link, no-tracking note) above a text-free glow
+// strip that the background circles fill. On the landing page the page-wide circle layer
+// (landing/Effects.astro) does that; on the wiki a static cluster is confined to this element.
 import Default from "@astrojs/starlight/components/Footer.astro";
+
+const { entry } = Astro.locals.starlightRoute;
+const wikiCircles = entry.data.template !== "splash";
 ---
 
 <Default>
   <slot />
 </Default>
-<p class="site-footer">
-  I do not track anything on this website. It is simply a way for me to document my work so others
-  can see what I do and learn from what I learn.
-</p>
+<footer class="site-footer">
+  {wikiCircles && (
+    <div class="site-footer__orbs" aria-hidden="true">
+      <i class="orb orb--1" />
+      <i class="orb orb--2" />
+      <i class="orb orb--3" />
+    </div>
+  )}
+  <div class="site-footer__plate">
+    <p>
+      I am currently employed, however, I am <strong>open for small projects</strong>.
+    </p>
+    <p class="site-footer__contact">
+      <a href="https://www.linkedin.com/in/akshobhya-s/" target="_blank" rel="noopener">
+        <span class="site-footer__label">LinkedIn</span>
+        <span class="site-footer__arrow" aria-hidden="true">
+          {" "}
+          ↗
+        </span>
+        <span class="sr-only"> (opens in new tab)</span>
+      </a>
+    </p>
+    <p class="site-footer__note">
+      I do not track anything on this website. It is simply a way for me to document my work so
+      others can see what I do and learn from what I learn.
+    </p>
+  </div>
+  <div class="site-footer__glow" aria-hidden="true"></div>
+</footer>
 
 <style>
+  /* Padding (not margin) so the wiki circle cluster also fills the space above the plate */
   .site-footer {
-    margin-block-start: var(--space-48);
-    padding-block-start: var(--space-16);
-    border-block-start: 1px solid var(--border-subtle);
+    position: relative;
+    padding-block-start: var(--space-section);
+  }
+  /* Wiki circles: static, clipped to the footer, behind the plate; 0.75 x the landing peak */
+  .site-footer__orbs {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: clip;
+    pointer-events: none;
+    container-type: inline-size;
+    /* Soft edges all round: the cluster fades out before the clip box ends */
+    mask-image:
+      linear-gradient(to right, transparent, #000 12%, #000 88%, transparent),
+      linear-gradient(to bottom, transparent, #000 15%, #000 85%, transparent);
+    mask-composite: intersect;
+  }
+  .orb {
+    --scale: calc(var(--fx-wiki-peak-scale) * 100%);
+    --fx-color: color-mix(in srgb, var(--fx-circle-1) var(--scale), transparent);
+    position: absolute;
+    width: var(--d);
+    aspect-ratio: 1;
+    inset-inline-start: calc(var(--cx) - var(--d) / 2);
+    inset-block-end: calc(var(--cy) - var(--d) / 2);
+    border-radius: 50%;
+    background: radial-gradient(
+      closest-side,
+      var(--fx-color) 0%,
+      color-mix(in srgb, var(--fx-color) 55%, transparent) 40%,
+      color-mix(in srgb, var(--fx-color) 18%, transparent) 72%,
+      transparent 100%
+    );
+  }
+  /* Centres sit far enough inside that no circle is cut hard by the clip box */
+  .orb--1 {
+    --d: 44cqw;
+    --cx: 72cqw;
+    --cy: 32cqw;
+  }
+  .orb--2 {
+    --d: 38cqw;
+    --cx: 60cqw;
+    --cy: 19cqw;
+    --fx-color: color-mix(in srgb, var(--fx-circle-2) var(--scale), transparent);
+  }
+  .orb--3 {
+    --d: 30cqw;
+    --cx: 84cqw;
+    --cy: 15cqw;
+    --fx-color: color-mix(in srgb, var(--fx-circle-3) var(--scale), transparent);
+  }
+  @media (max-width: 47.99rem) {
+    .orb--1 {
+      --d: 80cqw;
+      --cx: 66cqw;
+      --cy: 60cqw;
+    }
+    .orb--2 {
+      --d: 70cqw;
+      --cx: 44cqw;
+      --cy: 36cqw;
+    }
+    .orb--3 {
+      --d: 56cqw;
+      --cx: 74cqw;
+      --cy: 28cqw;
+    }
+  }
+  /* From 72rem the fixed cluster behind the TOC column (ui/WikiGlow.astro) replaces this one */
+  @media (min-width: 72rem) {
+    .site-footer__orbs {
+      display: none;
+    }
+  }
+  @media print, (forced-colors: active) {
+    .site-footer__orbs {
+      display: none;
+    }
+  }
+  .site-footer__plate {
+    display: grid;
+    gap: var(--space-block);
+    max-inline-size: calc(36em + 2 * var(--space-card-pad));
+    padding: var(--space-card-pad);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    background: var(--surface-page);
+    color: var(--text-primary);
+    font-size: var(--type-size-body-1);
+  }
+  .site-footer__plate p {
+    margin: 0;
+  }
+  .site-footer__contact {
+    font-family: var(--type-family-serif);
+    font-size: var(--type-size-contact);
+    font-weight: var(--type-weight-light);
+    line-height: var(--type-leading-heading);
+    overflow-wrap: anywhere;
+  }
+  .site-footer__contact a {
+    display: inline-block;
+    min-block-size: var(--size-target);
+    color: var(--text-strong);
+    text-decoration: none;
+    transition: color var(--motion-duration-fast) var(--motion-ease-exit);
+  }
+  .site-footer__label {
+    position: relative;
+    display: inline-block;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+  .site-footer__arrow {
+    display: inline-block;
+    white-space: pre;
+  }
+  .site-footer__contact a:hover {
+    color: var(--accent-mint);
+  }
+  .site-footer__contact a:hover .site-footer__label {
+    text-decoration-thickness: 2px;
+  }
+  /* Movement: a mint underline grows from the left over the static one; the arrow follows 40ms
+     later. Only once JS has set data-fx, and never under reduced motion. */
+  .site-footer__label::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: 0.09em;
+    block-size: 2px;
+    background: var(--accent-mint);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--motion-duration-base) var(--motion-ease-exit);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :root[data-fx] .site-footer__arrow {
+      transition: translate var(--motion-duration-base) var(--motion-ease-exit);
+    }
+    :root[data-fx] .site-footer__contact a:is(:hover, :focus-visible) .site-footer__label {
+      text-decoration-thickness: 1px;
+    }
+    :root[data-fx] .site-footer__contact a:is(:hover, :focus-visible) .site-footer__label::after {
+      transform: scaleX(1);
+      transition-timing-function: var(--motion-ease-standard);
+    }
+    :root[data-fx] .site-footer__contact a:is(:hover, :focus-visible) .site-footer__arrow {
+      translate: var(--motion-shift-sm) calc(var(--motion-shift-sm) * -0.75);
+      transition-timing-function: var(--motion-ease-standard);
+      transition-delay: 40ms;
+    }
+  }
+  .site-footer__note {
     font-size: var(--type-size-body-2);
-    color: var(--text-secondary);
+  }
+  .site-footer__glow {
+    block-size: var(--space-64);
+  }
+  /* The fixed motion toggle must never cover the LinkedIn link: room for its height + 16px */
+  @media (max-width: 50rem) {
+    .site-footer {
+      padding-block-end: calc(var(--size-target) + var(--space-16));
+    }
   }
 </style>

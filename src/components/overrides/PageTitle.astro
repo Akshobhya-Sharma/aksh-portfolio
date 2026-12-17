@@ -57,23 +57,25 @@ const variants = cover
   .page-title {
     margin-block-start: var(--space-16);
   }
-  /* Accent is decoration only: a bar above the title */
+  /* The accent bar is decoration only: one mint rule above the title, 16 to the title */
   .page-title[style] {
-    padding-block-start: var(--space-24);
-    border-block-start: var(--space-8) solid var(--page-accent);
+    padding-block-start: var(--space-16);
+    border-block-start: var(--space-4) solid var(--accent-mint);
   }
   h1 {
+    margin-block: 0;
     font-size: var(--type-size-h1);
   }
   .page-title__summary {
-    margin-block: var(--space-16) 0;
+    margin-block: var(--space-24) 0;
     max-width: 65ch;
     font-size: var(--type-size-body-1);
     color: var(--text-secondary);
   }
   .page-title__cover {
-    margin-block-start: var(--space-32);
+    margin-block-start: var(--space-24);
     width: 100%;
     height: auto;
+    border-radius: var(--radius-md);
   }
 </style>

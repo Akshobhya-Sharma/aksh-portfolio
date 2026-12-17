@@ -1,40 +1,53 @@
 ---
-// 2 or 3 case studies with `featured: true` in their frontmatter, newest first.
-// Renders nothing when none are published (drafts count in dev only).
+// Featured case studies (at most 3, from getFeatured): a card grid under an H2. Renders nothing
+// when none are published (drafts count in dev only). Each card is one link: the title link is
+// stretched over the card, so the accessible name is the title; the "Read case study" row is
+// visual only (aria-hidden, outside the link).
 import { Image } from "astro:assets";
-import { getFeatured, hrefOf } from "../../lib/collections";
+import Icon from "../ui/Icon.astro";
+import { hrefOf, type Entry } from "../../lib/collections";
 
 interface Props {
+  entries: Entry[];
   heading?: string;
 }
-const { heading = "Featured work" } = Astro.props;
-const featured = await getFeatured();
+const { entries, heading = "Featured work" } = Astro.props;
 ---
 
-{featured.length > 0 && (
+{entries.length > 0 && (
   <section class="featured" aria-labelledby="featured-heading">
-    <h2 id="featured-heading">{heading}</h2>
+    <h2 id="featured-heading" tabindex="-1">
+      {heading}
+    </h2>
     {/* eslint-disable-next-line astro/jsx-a11y/no-redundant-roles */}
     <ul class="featured__list" role="list">
-      {featured.map((entry) => (
-        <li
-          class="featured__item"
-          style={entry.data.accent && `--card-accent: var(--accent-${entry.data.accent})`}
-        >
+      {entries.slice(0, 3).map((entry) => (
+        <li class="card">
           {entry.data.cover && (
             <Image
+              class="card__image"
               src={entry.data.cover.src}
               alt=""
+              width={960}
+              height={768}
               widths={[480, 720, 960]}
-              sizes="(min-width: 50rem) 22rem, 100vw"
+              sizes="(min-width: 64rem) 25rem, (min-width: 40rem) 45vw, 100vw"
+              fit="cover"
+              position="top"
               quality={80}
               loading="lazy"
             />
           )}
-          <h3>
-            <a href={hrefOf(entry)}>{entry.data.title}</a>
-          </h3>
-          {entry.data.summary && <p>{entry.data.summary}</p>}
+          <div class="card__body">
+            <h3 class="card__title">
+              <a href={hrefOf(entry)}>{entry.data.title}</a>
+            </h3>
+            {entry.data.summary && <p class="card__summary">{entry.data.summary}</p>}
+          </div>
+          <div class="card__more" aria-hidden="true">
+            <Icon name="arrow-right" size="1.25rem" />
+            <span>Read case study</span>
+          </div>
         </li>
       ))}
     </ul>
@@ -42,44 +55,233 @@ const featured = await getFeatured();
 )}
 
 <style>
+  /* Hero, then a rule, then the cards */
+  .featured {
+    margin-block-start: var(--space-section);
+    padding-block-start: var(--space-rule-gap);
+    border-block-start: 1px solid var(--border-subtle);
+  }
+  /* Target of the hero's "Featured work" button: clear of the header, visibly focused */
+  .featured h2 {
+    margin: 0;
+    scroll-margin-block-start: calc(var(--sl-nav-height) + var(--space-16));
+  }
+  .featured h2:focus {
+    outline: var(--focus-width) solid var(--border-focus);
+    outline-offset: var(--focus-offset);
+  }
   .featured__list {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr));
-    gap: var(--space-24);
-    margin: var(--space-24) 0 0;
+    grid-template-columns: 1fr;
+    gap: var(--space-grid-gap);
+    margin: var(--space-block) 0 0;
     padding: 0;
     list-style: none;
   }
-  /* Whole card is clickable via the stretched title link; one tab stop per card */
-  .featured__item {
+  @media (min-width: 40rem) {
+    .featured__list {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .card:last-child:nth-child(odd) {
+      grid-column: 1 / -1;
+    }
+  }
+  @media (min-width: 64rem) {
+    .featured__list {
+      grid-template-columns: repeat(3, 1fr);
+    }
+    .card:last-child:nth-child(odd) {
+      grid-column: auto;
+    }
+  }
+  /* Equal height: grid rows stretch, the body grows, the footer row stays at the bottom */
+  .card {
     position: relative;
     display: flex;
     flex-direction: column;
-    gap: var(--space-12);
-    padding: var(--space-16);
-    border: 1px solid var(--border-subtle);
-    border-block-start: var(--space-4) solid var(--card-accent, var(--border-strong));
-  }
-  .featured__item :global(img) {
-    width: 100%;
-    height: auto;
-  }
-  .featured__item h3 {
     margin: 0;
+    overflow: clip;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    background: var(--surface-raised);
   }
-  .featured__item a::after {
+  .card {
+    transition: border-color var(--motion-duration-fast) var(--motion-ease-exit);
+  }
+  .card:hover {
+    border-color: var(--border-strong);
+  }
+  .card__image {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+    aspect-ratio: 5 / 4;
+    object-fit: cover;
+    object-position: top;
+    background: var(--surface-tint);
+  }
+  .card__body {
+    flex: 1;
+    padding: var(--space-card-pad);
+  }
+  .card__title {
+    margin: 0;
+    font-size: var(--type-size-h4);
+  }
+  .card__title a {
+    color: var(--text-strong);
+    text-decoration: none;
+    transition: color var(--motion-duration-fast) var(--motion-ease-state);
+  }
+  /* The stretched link: the whole card is the target, with one tab stop */
+  .card__title a::after {
     content: "";
     position: absolute;
     inset: 0;
   }
-  .featured__item p {
-    margin: 0;
+  .card:hover .card__title a,
+  .card:focus-within .card__title a {
+    color: var(--accent-mint);
   }
-  .featured__item:has(a:focus-visible) {
+  .card__summary {
+    margin: var(--space-8) 0 0;
+    color: var(--text-primary);
+  }
+  .card__more {
+    display: flex;
+    align-items: center;
+    gap: var(--space-8);
+    min-block-size: 3.5rem;
+    padding-inline: var(--space-card-pad);
+    border-block-start: 1px solid var(--border-subtle);
+    color: var(--text-strong);
+    font-size: var(--type-size-body-2);
+    font-weight: var(--type-weight-medium);
+  }
+  /* Focus ring on the card itself (outside its box, so the card's overflow does not clip it) */
+  .card:has(a:focus-visible) {
     outline: var(--focus-width) solid var(--border-focus);
     outline-offset: var(--focus-offset);
   }
-  .featured__item a:focus-visible {
+  .card a:focus-visible {
     outline: none;
   }
+
+  /* Movement (user-initiated: needs data-fx, so none without JS; never under reduced motion; the
+     "Background motion" toggle does not turn it off). Hover only on hover devices; touch gets the
+     press. Focus gets the same as hover. The image zooms inside the card's overflow clip. */
+  @media (prefers-reduced-motion: no-preference) {
+    :root[data-fx] .card {
+      transition:
+        border-color var(--motion-duration-fast) var(--motion-ease-exit),
+        translate var(--motion-duration-base) var(--motion-ease-exit),
+        scale var(--motion-duration-press) var(--motion-ease-exit);
+    }
+    :root[data-fx] .card__image {
+      transition: scale var(--motion-duration-slow) var(--motion-ease-exit);
+    }
+    :root[data-fx] .card__more :global(svg) {
+      transition: translate var(--motion-duration-base) var(--motion-ease-exit);
+    }
+    :root[data-fx] .card:has(a:focus-visible) {
+      translate: 0 var(--motion-lift);
+      transition-timing-function: var(--motion-ease-standard);
+    }
+    :root[data-fx] .card:has(a:focus-visible) .card__image {
+      scale: var(--motion-zoom);
+      transition-timing-function: var(--motion-ease-standard);
+    }
+    :root[data-fx] .card:has(a:focus-visible) .card__more :global(svg) {
+      translate: var(--motion-shift-sm) 0;
+      transition-timing-function: var(--motion-ease-standard);
+      transition-delay: 40ms;
+    }
+    @media (hover: hover) {
+      :root[data-fx] .card:hover {
+        translate: 0 var(--motion-lift);
+        transition-timing-function: var(--motion-ease-standard);
+      }
+      :root[data-fx] .card:hover .card__image {
+        scale: var(--motion-zoom);
+        transition-timing-function: var(--motion-ease-standard);
+      }
+      :root[data-fx] .card:hover .card__more :global(svg) {
+        translate: var(--motion-shift-sm) 0;
+        transition-timing-function: var(--motion-ease-standard);
+        transition-delay: 40ms;
+      }
+    }
+    :root[data-fx] .card:active {
+      scale: 0.99;
+      transition-timing-function: var(--motion-ease-standard);
+    }
+
+    /* Scroll-in, once (automatic: light or full tier only). The script adds .will-reveal to cards
+       below the fold, then .is-in as they enter, then removes both. */
+    :root:is([data-fx="light"], [data-fx="full"]) .card.will-reveal {
+      opacity: 0;
+      translate: 0 var(--motion-rise);
+    }
+    :root:is([data-fx="light"], [data-fx="full"]) .card.will-reveal.is-in {
+      opacity: 1;
+      translate: none;
+      transition:
+        opacity var(--motion-duration-enter) var(--motion-ease-standard),
+        translate var(--motion-duration-enter) var(--motion-ease-standard);
+      transition-delay: calc(var(--i, 0) * var(--motion-stagger));
+    }
+  }
+  @media print {
+    .card.will-reveal {
+      opacity: 1 !important; /* beats the reveal rule's higher specificity */
+      translate: none !important;
+    }
+  }
 </style>
+
+<script>
+  // Scroll-in reveal for cards below the fold. Hidden only once this has run, only in the light
+  // or full motion tier and without reduced motion, so no JS, failed JS, static tier and print
+  // all show every card. A card also reveals on focus, on an anchor jump, or after 2s if the
+  // observer never reports (failsafe).
+  const root = document.documentElement;
+  const cards = [...document.querySelectorAll<HTMLElement>(".card")];
+  const tier = root.dataset.fx;
+  const motionOk =
+    (tier === "light" || tier === "full") &&
+    !matchMedia("(prefers-reduced-motion: reduce)").matches &&
+    "IntersectionObserver" in window;
+  const hidden = motionOk ? cards.filter((c) => c.getBoundingClientRect().top > innerHeight) : [];
+
+  if (hidden.length > 0) {
+    let reported = false;
+    const done = new WeakSet<Element>();
+    const reveal = (card: HTMLElement, index = 0) => {
+      if (done.has(card)) return;
+      done.add(card);
+      io.unobserve(card);
+      card.style.setProperty("--i", String(Math.min(index, 2)));
+      card.classList.add("is-in");
+      setTimeout(() => card.classList.remove("will-reveal", "is-in"), 700);
+    };
+    const io = new IntersectionObserver((entries) => {
+      reported = true;
+      entries.filter((e) => e.isIntersecting).forEach((e, i) => reveal(e.target as HTMLElement, i));
+    });
+    for (const card of hidden) {
+      card.classList.add("will-reveal");
+      io.observe(card);
+      card.addEventListener("focusin", () => reveal(card));
+    }
+    const jump = () => {
+      const target = location.hash && document.getElementById(location.hash.slice(1));
+      const card = target && (target.closest(".card") as HTMLElement | null);
+      if (card) reveal(card);
+    };
+    jump();
+    addEventListener("hashchange", jump);
+    setTimeout(() => {
+      if (!reported) hidden.forEach((c) => reveal(c));
+    }, 2000);
+  }
+</script>

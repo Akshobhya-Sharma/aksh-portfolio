@@ -73,3 +73,65 @@ body {
     scroll-behavior: auto !important;
   }
 }
+
+/* Theme crossfade (Header.astro script): the old and new page fade over 250ms, opacity only. The
+   overlay never takes pointer events. */
+::view-transition {
+  pointer-events: none;
+}
+::view-transition-group(root) {
+  animation-duration: var(--motion-duration-base);
+  animation-timing-function: var(--motion-ease-state);
+}
+
+/* Header: 64px at every width, page padding from the spacing tokens (Starlight's defaults are
+   56px and 16/24px). Without JS the sidebar menu is unavailable, so below 50rem the header keeps
+   the primary links and wraps to two rows: the extra height is added to --sl-nav-height so the
+   page content below it moves down with it. */
+:root {
+  --sl-nav-height: 4rem;
+  --sl-nav-pad-x: var(--space-page-pad);
+}
+@media (scripting: none) and (max-width: 49.99rem) {
+  :root {
+    --sl-nav-height: 7rem;
+  }
+}
+/* Header bottom border: the shell divider is one token, decorative */
+:root .header.header {
+  border-block-end: 1px solid var(--border-subtle);
+}
+
+/* Anchors and focus never land under the sticky header (2.4.11): header 64 + 8 minimum */
+html {
+  scroll-padding-block-start: calc(var(--sl-nav-height) + var(--space-16));
+  /* ...and never under the fixed motion toggle (44px + its 16px offset + 16px air) */
+  scroll-padding-block-end: calc(var(--size-target) + var(--space-32));
+}
+@media (max-height: 32rem) {
+  html {
+    scroll-padding-block-end: 0; /* the toggle is in the page flow here, see ui/MotionToggle.astro */
+  }
+}
+/* The landing circle layer (landing/Effects.astro) is absolute against the whole page */
+body {
+  position: relative;
+}
+
+/* Static grain, both templates (PageFrame.astro): a noise texture as a mask over the strongest
+   text colour, so it suits both themes. Opacity is a token; contrast-check.mjs covers it. */
+.site-grain {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--text-strong);
+  opacity: var(--fx-grain-opacity);
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.6 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  mask-size: 160px;
+}
+@media print, (forced-colors: active) {
+  .site-grain {
+    display: none;
+  }
+}

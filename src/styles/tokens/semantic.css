@@ -25,41 +25,49 @@
 
 :root {
   /* ---- Surfaces ---- */
-  --surface-page: light-dark(var(--color-neutral-50), var(--color-neutral-950));
+  --surface-page: light-dark(var(--color-neutral-50), var(--color-charcoal-900));
   --surface-raised: light-dark(
     var(--color-neutral-25),
-    var(--color-neutral-900)
+    var(--color-charcoal-850)
   ); /* cards, bands */
   --surface-tint: light-dark(
     var(--color-neutral-100),
-    var(--color-neutral-800)
+    var(--color-charcoal-800)
   ); /* quote, section */
-  --surface-nav: light-dark(var(--color-neutral-50), var(--color-neutral-950)); /* header */
-  --surface-sidebar: light-dark(var(--color-neutral-50), var(--color-neutral-950));
-  --surface-code-inline: light-dark(var(--color-neutral-100), var(--color-neutral-800));
+  --surface-nav: light-dark(var(--color-neutral-50), var(--color-charcoal-900)); /* header */
+  --surface-sidebar: light-dark(var(--color-neutral-50), var(--color-charcoal-900));
+  --surface-code-inline: light-dark(var(--color-neutral-100), var(--color-charcoal-800));
+  --surface-tint-accent: light-dark(
+    var(--color-emerald-50),
+    var(--color-emerald-950)
+  ); /* active sidebar item */
   --surface-inverse: light-dark(var(--color-neutral-900), var(--color-neutral-100)); /* skip link */
   --surface-overlay: light-dark(rgb(30 28 27 / 0.66), rgb(0 0 0 / 0.75)); /* behind dialogs */
 
   /* ---- Text ---- */
   --text-strong: light-dark(var(--color-neutral-950), var(--color-neutral-0)); /* headings */
   --text-primary: light-dark(var(--color-neutral-900), var(--color-neutral-100)); /* body */
-  --text-secondary: light-dark(var(--color-neutral-600), var(--color-neutral-200)); /* captions */
-  --text-link: light-dark(var(--color-slate-800), var(--color-slate-300));
-  --text-on-inverse: light-dark(var(--color-neutral-25), var(--color-neutral-950));
+  --text-secondary: light-dark(var(--color-neutral-600), var(--color-neutral-175)); /* captions */
+  --text-link: light-dark(var(--color-emerald-800), var(--color-emerald-200));
+  --text-on-inverse: light-dark(var(--color-neutral-25), var(--color-charcoal-900));
   --text-on-accent: light-dark(
     var(--color-neutral-50),
-    var(--color-neutral-950)
+    var(--color-charcoal-900)
   ); /* on --accent-brand */
 
   /* ---- Borders ---- */
-  --border-subtle: light-dark(var(--color-neutral-200), var(--color-neutral-600)); /* decorative */
+  --border-subtle: light-dark(var(--color-neutral-200), var(--color-charcoal-600)); /* decorative */
   --border-strong: light-dark(var(--color-neutral-400), var(--color-neutral-400)); /* UI, 3:1 */
-  --border-focus: light-dark(var(--color-slate-800), var(--color-slate-300));
+  --border-focus: light-dark(var(--color-emerald-800), var(--color-emerald-300));
 
   /* ---- Accents ----
      brand: buttons and Starlight's accent. Project accents: decoration and large text only. */
-  --accent-brand: light-dark(var(--color-slate-800), var(--color-slate-300));
-  --accent-brand-surface: light-dark(var(--color-slate-100), var(--color-slate-900));
+  --accent-brand: light-dark(var(--color-emerald-800), var(--color-emerald-300));
+  --accent-brand-surface: var(--surface-tint-accent);
+  --accent-mint: light-dark(
+    var(--color-emerald-800),
+    var(--color-emerald-300)
+  ); /* "focus", bars, rules, active TOC */
   --accent-home: light-dark(var(--color-rust-700), var(--color-rust-300));
   --accent-huana: light-dark(var(--color-emerald-700), var(--color-emerald-300));
   --accent-figwrite: light-dark(var(--color-sage-700), var(--color-sage-300));
@@ -77,13 +85,26 @@
   --tone-success-text: light-dark(var(--color-green-800), var(--color-green-200));
   --tone-success-surface: light-dark(var(--color-green-50), var(--color-green-950));
   --tone-muted-text: light-dark(var(--color-neutral-700), var(--color-neutral-150));
-  --tone-muted-surface: light-dark(var(--color-neutral-100), var(--color-neutral-800));
+  --tone-muted-surface: light-dark(var(--color-neutral-100), var(--color-charcoal-800));
 
-  /* ---- Landing effects (decorative, behind text) ---- */
-  --fx-circle-1: light-dark(rgb(166 75 26 / 0.06), rgb(240 162 122 / 0.045));
-  --fx-circle-2: light-dark(rgb(26 77 128 / 0.05), rgb(167 200 236 / 0.04));
-  --fx-circle-3: light-dark(rgb(12 107 74 / 0.05), rgb(111 208 168 / 0.04));
-  --fx-grain-opacity: 0.06;
+  /* ---- Landing effects (decorative, behind text) ----
+     Peaks: rust, plum, teal. The most scripts/contrast-check.mjs allows with all three stacked
+     under any text. Dark uses deep saturated hues (low luminance, so they tint without lifting the
+     page); light uses pale hues. Light has no grain (--fx-grain-opacity), which frees room for the pale light circles. */
+  --fx-circle-1: light-dark(rgb(255 205 175 / 0.17), rgb(170 50 10 / 0.48));
+  --fx-circle-2: light-dark(rgb(250 205 235 / 0.17), rgb(115 20 85 / 0.48));
+  --fx-circle-3: light-dark(rgb(185 235 250 / 0.17), rgb(0 70 100 / 0.48));
+  --fx-grain-opacity: 0; /* light: no grain, to leave room for the circles */
+  --fx-wiki-peak-scale: 1; /* wiki circles = landing peak x this (the stack still passes the check) */
+  --fx-parallax: 3cqw; /* pointer drift: the layer moves at most half of this */
+
+  /* ---- Spacing (mobile value; larger viewports override below) ---- */
+  --space-page-pad: var(--space-16); /* page padding, header/footer inset, wiki gutters */
+  --space-section: var(--space-48); /* between landing sections, above footer */
+  --space-rule-gap: var(--space-48); /* after hero rule, above article H2 rules */
+  --space-block: var(--space-24); /* between blocks, hero paragraph to buttons */
+  --space-card-pad: var(--space-16); /* card text, footer plate */
+  --space-grid-gap: var(--space-16); /* cards, image grids, prev/next */
 
   /* ---- Shadows ---- */
   --shadow-sm: 0 1px 2px light-dark(rgb(30 28 27 / 0.08), rgb(0 0 0 / 0.4));
@@ -91,5 +112,22 @@
   --shadow-lg: 0 16px 40px light-dark(rgb(30 28 27 / 0.14), rgb(0 0 0 / 0.6));
 }
 :root[data-theme="dark"] {
-  --fx-grain-opacity: 0.07; /* numbers cannot use light-dark() */
+  --fx-grain-opacity: 0.04; /* numbers cannot use light-dark() */
+}
+
+/* Spacing steps: tablet 768 to 1023, desktop 1024 and up */
+@media (min-width: 768px) {
+  :root {
+    --space-page-pad: var(--space-32);
+    --space-section: var(--space-64);
+    --space-rule-gap: var(--space-64);
+    --space-card-pad: var(--space-24);
+    --space-grid-gap: var(--space-24);
+  }
+}
+@media (min-width: 1024px) {
+  :root {
+    --space-page-pad: var(--space-48);
+    --space-section: var(--space-96);
+  }
 }

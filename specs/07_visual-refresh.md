@@ -1,6 +1,6 @@
 # Spec: Visual refresh (landing + internal page template)
 
-Type: build Status: draft, paused 2026-12-16 (design assessment done, decisions recorded, not yet planned or built) Branch: `visual-refresh` (from `main`)
+Type: build Status: built 2026-12-17 (phases 1-7), awaiting owner review; not committed Branch: `visual-refresh` (from `main`)
 
 ## Goal
 
@@ -14,7 +14,8 @@ Bring the landing page and the Starlight internal page template in line with Aks
   - `design/redesign/02-visual-spec.md`: graphic designer's palette, orb, type, spacing and component values.
   - `design/redesign/03-ux-spec.md`: UX designer's 15-defect audit with root causes, IA fixes, wireframes, spacing table, states.
   - `design/redesign/04-motion-spec.md`: motion designer's tokens and micro-interaction table.
-- Those four files hold the detail; this spec records what Aksh decided. Where they disagree with a decision below, this spec wins.
+  - `design/redesign/05-coherence-pass.md` (2026-12-17): creative director's resolution of conflicts between 02, 03, 04 and the decisions, with consolidated spacing and motion tables. Where 02 to 04 disagree with 05, 05 wins.
+- Those five files hold the detail; this spec records what Aksh decided. Where they disagree with a decision below, this spec wins.
 
 ## Decisions (Aksh, 2026-12-16)
 
@@ -28,14 +29,23 @@ Bring the landing page and the Starlight internal page template in line with Aks
 7. **Micro-interactions in CSS, not JS, wherever possible.** Nothing moves when JS is off: this rule stays, for a reason. Interpretation to confirm on resume: movement (translate, scale, lift, entrance, reveal) is CSS but only applies once JS has set the existing `data-fx` flag; non-moving state feedback (colour, border, focus ring) works without JS, because it is accessibility feedback, not motion. JS is used only where CSS cannot do the job (scroll-in reveal, theme crossfade), and none of it runs without JS.
 8. **Card images use a 5:4 crop.**
 
-## Open questions (ask on resume)
+## Decisions (Aksh, 2026-12-17)
 
-- Footer wording and which email address to show (the mockup's address is not in the repo).
-- Hero button labels: the mockup shows "Featured work" and "Explore portfolio"; the current build has "Explore my portfolio".
-- Confirm the reading of decision 7.
-- How the footer keeps the mockup's glow without circles behind its text (decision 1).
+9. **Footer contact is LinkedIn, not email.** No email address is shown. The large serif link points to `https://www.linkedin.com/in/akshobhya-s/`. The line above it is copied verbatim from the About page: "I am currently employed, however, I am **open for small projects**." The no-tracking note stays below.
+10. **Hero buttons use the mockup labels:** primary "Featured work" (in-page anchor to the featured section), secondary "Explore portfolio" (`/portfolio/`).
+11. **Decision 7 confirmed as written:** movement is CSS gated on `data-fx` and off under reduced motion; colour, border and focus feedback work without JS; JS only for scroll-in reveal and theme crossfade.
+12. **Footer glow uses an opaque footer plate.** Footer text sits on a solid `--surface-page` (or equivalent opaque) surface; the circles glow behind and around the plate's edges, never behind its text. The contrast check is unchanged.
+13. **Circle strength is tuned to pass the unchanged contrast check**, then reviewed in the render (about 0.20 dark, 0.14 light: dimmer than the mockup, with size and falloff carrying the glow). The check is not scoped down by default.
+14. **Featured cards keep the "Read case study" row** (visual only, `aria-hidden`; it sits outside the `<a>`, which wraps the title and is stretched over the card, so the link's name is the title — WCAG 2.5.3).
+15. **The "Background motion" toggle stops automatic motion only** (orb drift, parallax, hero entrance, reveal). Hover and press movement follows `prefers-reduced-motion` and the `data-fx` gate.
 
-## Known defects to fix (summary; detail in `03-ux-spec.md`)
+## Decisions (Aksh, 2026-12-17, phase 5 review)
+
+16. **Contrast check stays as is; light theme drops the grain** to free room for the light circles. Dark keeps grain.
+17. **Landing circles live on the right and travel top to bottom.** Their drift is a slow vertical float down the right side of the page, not around the text. Running text keeps a readable measure (about 40em, e.g. 640px at 16px) so text and circles rarely meet. `npm run circles` is advisory: it reports overlaps but does not fail the build or sit in `check`.
+18. **Wiki circles sit bottom-right, behind the "On this page" column**, and do not travel: at most a slow rotation of the cluster (automatic motion, so gated like the landing and paused by the "Background motion" toggle, which wiki pages now get too). Below the TOC breakpoint the cluster stays in the footer zone, static.
+
+## Known defects to fix (detail in `03-ux-spec.md`)
 
 - Sidebar duplicates: `autogenerate` on `work/` makes a group per case-study folder. Fix: flatten in `src/route-data.ts`.
 - "On this page" lists "Overview" twice: Starlight's own `_top` entry plus the case study's `## Overview`. Fix: drop `_top` when the first heading is "Overview". Headings are not changed.
@@ -45,11 +55,38 @@ Bring the landing page and the Starlight internal page template in line with Aks
 - Dead space above the footer, header without frame or social icons, loud active sidebar item, thick title bar.
 - Column borders appearing to stop mid-page: verify in a live scroll before fixing (may be a full-page screenshot artefact).
 
-## Next steps on resume
+## Resolved values (summary of `05-coherence-pass.md`)
 
-1. Answer the open questions.
-2. Creative director coherence pass across `02`, `03`, `04` with the decisions above.
-3. Turn this into an approved build spec, then `/build` phase by phase on `visual-refresh`.
+- **Palette:** dark ramp `#262628` / raised `#2f2f32` / tint `#38383c` / border `#5b5b60`; light unchanged. Links, focus and brand move to emerald; light accent text uses emerald 800. Static grain on both templates (0.04 dark, 0.05 light).
+- **Spacing** (scale values only; <768 / 768-1023 / ≥1024): page pad 16/32/48, section 48/64/96, rule gap 48/64/64, block 24, card pad 16/24/24, grid gap 16/24/24. Retire `--layout-gap` and `--layout-section-pad-block`.
+- **Sizes:** header 64, hero CTA 48, card footer row 56, prev/next min 72. Wiki frame: sidebar 15.5rem, TOC 12.5rem, article max 45rem.
+- **Circles:** the landing layer covers the full page, anchored bottom-right in `cqw`; the wiki cluster is confined to the footer and static. Drift max 3cqw, scale 0.96 to 1.04. A circle's visible radius at drift extreme never touches text that is not on an opaque surface (cards, header, rails, prev/next, footer plate, toggle).
+- **Footer:** one component for landing and wiki; opaque plate, left-aligned, max about 36em; 64px text-free glow strip below. Token `--type-size-contact` (not `-email`).
+- **Motion gating:** user-initiated movement only under `prefers-reduced-motion: no-preference` and `:root[data-fx]`; automatic motion needs `data-fx` light or full. The wiki head sets `data-fx="static"`. Without JS: colour, border, decoration thickness, focus ring, active states. Transitions only on transform, opacity, colour, border-colour.
+- **Out of scope:** lightbox motion; content or heading changes; Experiments in the sidebar until it has a published page.
+
+## Acceptance criteria
+
+1. Landing and wiki match the mockups' layout, palette and hierarchy at 1280 and 320px, with no placeholder copy.
+2. `npm run check` passes with `scripts/contrast-check.mjs` not weakened; it gains a body-over-grain line.
+3. `npm run a11y` passes WCAG 2.2 AA in both themes at 1280 and 320px; text that met 7:1 still does.
+4. With JS off: all navigation works, nothing moves, the motion toggle is hidden, the header wraps cleanly at 320px.
+5. Under `prefers-reduced-motion: reduce`: nothing moves; the theme switch is instant.
+6. The sidebar is flat, one entry per page, with short labels; "Overview" appears once in "On this page".
+7. Featured work shows at most 3 equal-height cards, each one link with a single accessible name, images 5:4.
+8. A geometry check at 320, 768, 1024, 1280 and 1920px finds no circle's visible radius over text that is not on an opaque surface.
+9. `npm run budget` stays within the landing and wiki budgets.
+10. Keyboard order is logical and focus visible throughout; "Featured work" moves focus to the featured heading.
+
+## Phases (the site works after each)
+
+1. **Tokens and palette.** Charcoal and emerald ramps, semantic remap, spacing table, type scale, motion tokens. Run `contrast`, `tokens`, `check`.
+2. **Shared shell.** Bordered header ("about me", LinkedIn and GitHub icons, nav states; search on wiki only). Footer component with plate. Wiki `data-fx="static"`. Grain on both templates, plus the contrast tool line.
+3. **Wiki template.** Sidebar flatten, `_top` drop, `sidebar.label` for Huana and About me. Frame CSS, article rhythm, table fix, prev/next, rail states.
+4. **Landing content.** Hero (decision 3 paragraph in one place, italic mint "focus", two buttons), rule, featured cards (cap 3, 5:4, single link, "Read case study").
+5. **Circles.** Full-page landing layer, wiki footer cluster, strength tuned to pass, geometry assertion. Owner reviews the render (decision 13).
+6. **Motion.** User-initiated CSS, then hero entrance, reveal and theme crossfade JS. Budget before and after.
+7. **QA and polish.** `check`, `a11y`, `budget`, `shots`, JS off, reduced motion, 400% zoom, keyboard; mockup side by side; update `CLAUDE.md` if structure changed.
 
 ## Unrelated, found during the assessment
 

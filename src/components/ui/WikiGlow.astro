@@ -1,0 +1,90 @@
+---
+// Wiki pages from the TOC breakpoint (72rem) up: three soft circles fixed at the bottom-right of
+// the viewport, behind the "On this page" column (its rail is transparent there, see wiki.css).
+// They do not travel. In the light and full motion tiers the group turns slowly about a point
+// near the corner (transform only); in every other case it is still. Below 72rem the static
+// cluster in the footer (overrides/Footer.astro) is used instead.
+// Peaks are the --fx-circle-* tokens: the stack of all three passes scripts/contrast-check.mjs
+// under any text, so TOC links on top of it stay 7:1.
+---
+
+<div class="wiki-glow" aria-hidden="true">
+  <div class="wiki-glow__group">
+    <i class="wiki-glow__circle wiki-glow__circle--1"></i>
+    <i class="wiki-glow__circle wiki-glow__circle--2"></i>
+    <i class="wiki-glow__circle wiki-glow__circle--3"></i>
+  </div>
+</div>
+
+<style is:global>
+  /* A zero-size box at the pivot, 8rem in from the bottom-right corner; circles are offset from it */
+  .wiki-glow {
+    display: none;
+    position: fixed;
+    inset-block-end: 8rem;
+    inset-inline-end: 8rem;
+    inline-size: 0;
+    block-size: 0;
+    z-index: -1;
+    pointer-events: none;
+  }
+  @media (min-width: 72rem) {
+    .wiki-glow {
+      display: block;
+    }
+  }
+  .wiki-glow__group {
+    position: absolute;
+    inset: 0;
+  }
+  .wiki-glow__circle {
+    --fx-color: var(--fx-circle-1);
+    position: absolute;
+    inline-size: var(--d);
+    block-size: var(--d);
+    inset-inline-start: calc(var(--x) - var(--d) / 2);
+    inset-block-start: calc(var(--y) - var(--d) / 2);
+    border-radius: 50%;
+    background: radial-gradient(
+      closest-side,
+      color-mix(in srgb, var(--fx-color) calc(var(--fx-wiki-peak-scale) * 100%), transparent) 0%,
+      color-mix(in srgb, var(--fx-color) calc(var(--fx-wiki-peak-scale) * 55%), transparent) 40%,
+      color-mix(in srgb, var(--fx-color) calc(var(--fx-wiki-peak-scale) * 18%), transparent) 72%,
+      transparent 100%
+    );
+  }
+  .wiki-glow__circle--1 {
+    --d: 15rem;
+    --x: 0.5rem;
+    --y: -2.5rem;
+  }
+  .wiki-glow__circle--2 {
+    --d: 12rem;
+    --x: -2.5rem;
+    --y: 2.5rem;
+    --fx-color: var(--fx-circle-2);
+  }
+  .wiki-glow__circle--3 {
+    --d: 11rem;
+    --x: 3rem;
+    --y: 3rem;
+    --fx-color: var(--fx-circle-3);
+  }
+  /* Automatic motion: light and full tiers only, never under reduced motion */
+  @media (prefers-reduced-motion: no-preference) {
+    :root[data-fx="light"] .wiki-glow__group,
+    :root[data-fx="full"] .wiki-glow__group {
+      animation: wiki-rotate calc(var(--motion-duration-ambient) * 3) linear infinite;
+    }
+  }
+  @keyframes wiki-rotate {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  @media print, (forced-colors: active) {
+    .wiki-glow {
+      display: none;
+    }
+  }
+</style>

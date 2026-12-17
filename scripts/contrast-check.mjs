@@ -110,12 +110,23 @@ for (const theme of ["light", "dark"]) {
     fx = over(color(c, theme), fx);
   const grain = [...css.matchAll(/--fx-grain-opacity:\s*([\d.]+)/g)].map((m) => +m[1]);
   const [r, g, b] = color("--text-strong", theme);
-  // The grain mask peaks at 0.6 alpha (feColorMatrix in Effects.astro)
+  // The grain mask peaks at 0.6 alpha (feColorMatrix in .site-grain, base.css)
   fx = over([r, g, b, 0.6 * (theme === "light" ? grain[0] : grain.at(-1))], fx);
   for (const fg of ["--text-strong", "--text-primary", "--text-secondary", "--text-link"]) {
     const value = ratio(color(fg, theme), fx);
     report(value >= 7, value, 7, `landing text over effects (worst case): ${fg}`);
   }
+  // Every page: body text over the page colour plus grain alone (no circles)
+  const pageGrain = over(
+    [r, g, b, 0.6 * (theme === "light" ? grain[0] : grain.at(-1))],
+    color("--surface-page", theme),
+  );
+  report(
+    ratio(color("--text-primary", theme), pageGrain) >= 7,
+    ratio(color("--text-primary", theme), pageGrain),
+    7,
+    "body text over page and grain: --text-primary",
+  );
 }
 
 // ---- Code blocks: every token colour against its theme background ----

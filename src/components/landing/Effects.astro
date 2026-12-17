@@ -1,17 +1,23 @@
 ---
 // Landing background effects plus the motion toggle. The tier is chosen before paint by
 // fx-tier.js (inlined in the page head) and read here from <html data-fx>:
-//   static  circles and grain, no motion (reduced motion, toggle off, or no JS)
-//   light   three circles drift (CSS transform animation only, no filter: blur)
-//   full    light, plus the circles drift slowly toward the pointer (transform only). No extra
+//   static  circles, no motion (reduced motion, toggle off, or no JS)
+//   light   the three circles float slowly top to bottom along the right side of the page (CSS
+//           transform animation only, no filter: blur)
+//   full    light, plus the layer drifts a little toward the pointer (transform only). No extra
 //           circles: more overlap would push secondary text and links under 7:1.
-// Motion pauses when the layer is off screen or the tab is hidden. The toggle is the WCAG 2.2.2
-// pause mechanism; its choice is remembered in localStorage ("fx": "on" | "off").
+// The layer covers the whole page (absolute inside <body>, which is positioned in base.css), so
+// the circles sit bottom-right whatever the page height. Sizes and positions are in cqw (a share
+// of the page width), capped in cqh so a short page (no featured work yet) keeps them clear of
+// the hero. Peak alphas (--fx-circle-*) are the most scripts/contrast-check.mjs allows
+// with all three stacked; scripts/circles-geometry.mjs checks that no circle reaches text that is
+// not on an opaque surface (advisory). The grain is shared by every page (overrides/PageFrame.astro).
+// Motion pauses when the layer is off screen or the tab is hidden; the "Background motion" toggle
+// (ui/MotionToggle.astro) is the WCAG 2.2.2 pause mechanism.
 // Purely decorative: aria-hidden, no pointer events, behind content (z-index -1).
-// Contrast: scripts/contrast-check.mjs checks text over all three circles plus grain, stacked.
 //
-// `demo` (the styleguide): a fixed tier inside a positioned box, without the toggle. Sizes are in
-// container units (cqmax), so a demo box looks like a scaled-down landing page.
+// `demo` (the styleguide): a fixed tier inside a positioned box, without the toggle; the circles
+// scale with the box width like a shrunken landing page.
 interface Props {
   demo?: "static" | "light" | "full";
 }
@@ -24,54 +30,13 @@ const { demo } = Astro.props;
     <div class="fx__circle fx__circle--2"></div>
     <div class="fx__circle fx__circle--3"></div>
   </div>
-  <div class="fx__grain"></div>
 </div>
-
-{!demo && (
-  <div class="fx-controls">
-    <button type="button" class="fx-toggle" aria-pressed="true" hidden>
-      <span class="fx-toggle__track" aria-hidden="true">
-        <span class="fx-toggle__thumb"></span>
-      </span>
-      Background motion
-    </button>
-  </div>
-)}
 
 <script>
   const root = document.documentElement;
   const layers = [...document.querySelectorAll<HTMLElement>(".fx")];
-  const button = document.querySelector<HTMLButtonElement>(".fx-toggle");
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const tierOf = (layer: HTMLElement) => layer.dataset.demo ?? root.dataset.fx;
-
-  // Toggle (landing only)
-  if (button) {
-    // The best tier this device earned (fx-tier.js may upgrade to "full" a second after load)
-    let best = root.dataset.fx === "full" ? "full" : "light";
-    const moving = () => root.dataset.fx === "light" || root.dataset.fx === "full";
-    const sync = () => {
-      button.setAttribute("aria-pressed", String(moving()));
-      button.hidden = reduced.matches; // nothing moves anyway
-    };
-    new MutationObserver(() => {
-      if (root.dataset.fx === "full") best = "full";
-      sync();
-    }).observe(root, { attributes: true, attributeFilter: ["data-fx"] });
-    button.addEventListener("click", () => {
-      const on = !moving();
-      root.dataset.fx = on ? best : "static";
-      try {
-        localStorage.setItem("fx", on ? "on" : "off");
-      } catch {
-        /* storage blocked: the choice lasts until reload */
-      }
-    });
-    reduced.addEventListener("change", () => {
-      root.dataset.fx = reduced.matches ? "static" : best;
-    });
-    sync();
-  }
 
   // Pause off screen and in hidden tabs
   const onScreen = new WeakMap<Element, boolean>();
@@ -89,8 +54,8 @@ const { demo } = Astro.props;
   const current = { x: 0, y: 0 };
   let frame = 0;
   const step = () => {
-    current.x += (target.x - current.x) * 0.05;
-    current.y += (target.y - current.y) * 0.05;
+    current.x += (target.x - current.x) * 0.03;
+    current.y += (target.y - current.y) * 0.03;
     for (const layer of layers) {
       if (tierOf(layer) !== "full") continue;
       layer.style.setProperty("--fx-px", current.x.toFixed(3));
@@ -118,58 +83,95 @@ const { demo } = Astro.props;
   /* Global: the tier lives on <html>, outside this component's scope */
   .fx {
     position: absolute;
-    inset: 0 0 auto;
+    inset: 0;
     z-index: -1;
-    height: 100lvh;
     overflow: clip;
     pointer-events: none;
     container-type: size;
-    /* Fade out at the bottom so the layer has no visible edge */
-    mask-image: linear-gradient(to bottom, #000 60%, transparent);
   }
   .fx[data-demo] {
-    inset: 0;
     z-index: 0;
-    height: auto;
-    mask-image: none;
   }
   .fx__layer {
     position: absolute;
     inset: 0;
-    translate: calc(var(--fx-px, 0) * 3cqmax) calc(var(--fx-py, 0) * 3cqmax);
+    translate: calc(var(--fx-px, 0) * var(--fx-parallax)) calc(var(--fx-py, 0) * var(--fx-parallax));
   }
+  /* Each circle: diameter --d, centre --cx from the left and --cy up from the page bottom */
   .fx__circle {
+    --fx-color: var(--fx-circle-1);
     position: absolute;
-    width: var(--fx-size);
+    width: var(--d);
     aspect-ratio: 1;
+    inset-inline-start: calc(var(--cx) - var(--d) / 2);
+    inset-block-end: calc(var(--cy) - var(--d) / 2);
+    /* The float moves the circle up until its centre is as far below the page top as it started
+       above the bottom: along the whole right side */
+    --fx-travel: calc(100cqh - 2 * var(--cy));
     border-radius: 50%;
-    /* A gradient that fades to transparent: soft edges without filter: blur */
-    background: radial-gradient(closest-side, var(--fx-color), transparent);
-    animation: var(--fx-drift) var(--fx-duration) var(--motion-ease-ambient) infinite alternate;
+    /* Soft edges without filter: blur. 72% of the radius is where 18% of the peak is left: the
+       "visible radius" circles-geometry.mjs checks. */
+    background: radial-gradient(
+      closest-side,
+      var(--fx-color) 0%,
+      color-mix(in srgb, var(--fx-color) 55%, transparent) 40%,
+      color-mix(in srgb, var(--fx-color) 18%, transparent) 72%,
+      transparent 100%
+    );
+    animation: fx-float var(--fx-duration) var(--motion-ease-ambient) infinite alternate;
   }
   .fx__circle--1 {
-    --fx-size: 60cqmax;
+    --d: min(60cqw, 52cqh);
+    --cx: 88cqw;
+    --cy: min(38cqw, 28cqh);
     --fx-color: var(--fx-circle-1);
-    --fx-drift: fx-drift-1;
-    --fx-duration: var(--motion-duration-ambient);
-    inset-block-start: -25cqmax;
-    inset-inline-start: -15cqmax;
+    --fx-duration: calc(var(--motion-duration-ambient) * 2);
   }
   .fx__circle--2 {
-    --fx-size: 50cqmax;
+    --d: min(52cqw, 45cqh);
+    --cx: 82cqw;
+    --cy: min(10cqw, 9cqh);
     --fx-color: var(--fx-circle-2);
-    --fx-drift: fx-drift-2;
-    --fx-duration: calc(var(--motion-duration-ambient) * 1.3);
-    inset-block-start: -5cqmax;
-    inset-inline-end: -20cqmax;
+    /* Stops short of the top so its soft edge stays below the headline */
+    --fx-travel: calc(100cqh - 2 * var(--cy) - 0.35 * var(--d));
+    --fx-duration: calc(var(--motion-duration-ambient) * 2.6);
   }
   .fx__circle--3 {
-    --fx-size: 45cqmax;
+    --d: min(40cqw, 35cqh);
+    --cx: 94cqw;
+    --cy: min(5cqw, 5cqh);
     --fx-color: var(--fx-circle-3);
-    --fx-drift: fx-drift-3;
-    --fx-duration: calc(var(--motion-duration-ambient) * 0.8);
-    inset-block-start: 25cqmax;
-    inset-inline-start: 25cqw;
+    --fx-duration: calc(var(--motion-duration-ambient) * 1.6);
+  }
+  /* Tablet: same centres, smaller circles */
+  @media (max-width: 63.99rem) {
+    .fx__circle--1 {
+      --d: min(48cqw, 52cqh);
+    }
+    .fx__circle--2 {
+      --d: min(41.6cqw, 45cqh);
+    }
+    .fx__circle--3 {
+      --d: min(32cqw, 35cqh);
+    }
+  }
+  /* Mobile: the page is tall and narrow, so bigger circles hugging the bottom edge */
+  @media (max-width: 47.99rem) {
+    .fx__circle--1 {
+      --d: 110cqw;
+      --cx: 75cqw;
+      --cy: 30cqw;
+    }
+    .fx__circle--2 {
+      --d: 100cqw;
+      --cx: 45cqw;
+      --cy: 0cqw;
+    }
+    .fx__circle--3 {
+      --d: 90cqw;
+      --cx: 100cqw;
+      --cy: 8cqw;
+    }
   }
   /* Motion only in the light and full tiers. Never without JS (no data-fx), where it could
      not be paused, and never under reduced motion (fx-tier.js sets static; base.css too). */
@@ -185,72 +187,15 @@ const { demo } = Astro.props;
       animation: none !important;
     }
   }
-  @keyframes fx-drift-1 {
+  /* Float: straight up the right side and back, transform only */
+  @keyframes fx-float {
     to {
-      transform: translate3d(12cqmax, 8cqmax, 0) scale(1.1);
+      transform: translate3d(0, calc(var(--fx-travel) * -1), 0);
     }
   }
-  @keyframes fx-drift-2 {
-    to {
-      transform: translate3d(-10cqmax, 10cqmax, 0) scale(0.9);
-    }
-  }
-  @keyframes fx-drift-3 {
-    to {
-      transform: translate3d(8cqmax, -9cqmax, 0) scale(1.15);
-    }
-  }
-  /* Static grain: a noise texture as a mask over the strongest text colour, so it suits both themes */
-  .fx__grain {
-    position: absolute;
-    inset: 0;
-    background: var(--text-strong);
-    opacity: var(--fx-grain-opacity);
-    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.6 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
-    mask-size: 160px;
-  }
-  @media (forced-colors: active) {
+  @media print, (forced-colors: active) {
     .fx {
       display: none;
     }
-  }
-
-  .fx-controls {
-    display: flex;
-    justify-content: flex-end;
-  }
-  .fx-toggle:not([hidden]) {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-8);
-    min-height: var(--size-target);
-    padding: var(--space-4) var(--space-12);
-    border: 1px solid var(--border-strong);
-    border-radius: var(--radius-full);
-    background: var(--surface-page);
-    color: var(--text-primary);
-    font: inherit;
-    font-size: var(--type-size-body-2);
-    cursor: pointer;
-  }
-  .fx-toggle__track {
-    display: inline-flex;
-    align-items: center;
-    width: 2.25rem;
-    height: 1.25rem;
-    padding: 2px;
-    border: 1px solid var(--border-strong);
-    border-radius: var(--radius-full);
-  }
-  .fx-toggle__thumb {
-    width: 0.875rem;
-    height: 0.875rem;
-    border-radius: 50%;
-    background: var(--text-secondary);
-    transition: translate var(--motion-duration-fast) var(--motion-ease-standard);
-  }
-  .fx-toggle[aria-pressed="true"] .fx-toggle__thumb {
-    translate: 1rem 0;
-    background: var(--text-strong);
   }
 </style>

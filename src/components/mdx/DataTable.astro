@@ -1,7 +1,9 @@
 ---
 // Author writes a caption-less table (markdown or HTML) as the child and passes `caption`.
-// The caption is injected as the table's first child so the HTML stays valid. The scroll region
-// is named with the same text (aria-label, not an id), so two tables with one caption never clash.
+// The caption is injected as the table's first child so the HTML stays valid.
+// Up to 3 columns the table fits the column and its cells wrap. From 4 columns it gets a minimum
+// width and scrolls sideways inside a focusable region named with the caption (aria-label, not an
+// id, so two tables with one caption never clash).
 interface Props {
   caption: string;
 }
@@ -16,21 +18,27 @@ const table = html
   .replace(/<th(\s[^>]*)?>/g, (m, attrs = "") =>
     /\sscope=/.test(attrs) ? m : `<th scope="col"${attrs}>`,
   );
+const columns = (html.match(/<tr[\s>][\s\S]*?<\/tr>/)?.[0].match(/<t[hd][\s>]/g) ?? []).length;
+const scrolls = columns >= 4;
+// A scroll region must be named and reachable by keyboard; a table that fits needs neither
+const region = scrolls
+  ? { role: "region" as const, "aria-label": caption, tabIndex: 0, style: `--columns: ${columns}` }
+  : {};
 ---
 
-{/* eslint-disable-next-line astro/jsx-a11y/no-noninteractive-tabindex */}
-<div class="table-scroll" role="region" aria-label={caption} tabindex="0">
+<div class:list={["table-scroll", { "table-scroll--wide": scrolls }]} {...region}>
   <Fragment set:html={table} />
 </div>
 
 <style>
   .table-scroll {
     max-width: 100%;
-    overflow-x: auto;
-    overflow-wrap: normal;
   }
+  /* Starlight makes every content table its own scroll box; here the wrapper is the one */
   .table-scroll :global(table) {
-    min-width: max-content;
+    display: table;
+    width: 100%;
+    overflow: visible;
   }
   .table-scroll :global(caption) {
     padding: var(--space-8) 0;
@@ -40,6 +48,31 @@ const table = html
   }
   .table-scroll :global(th),
   .table-scroll :global(td) {
-    overflow-wrap: normal;
+    min-width: 0;
+    overflow-wrap: break-word;
+  }
+  .table-scroll :global(:is(th, td):last-child) {
+    overflow-wrap: anywhere;
+  }
+  /* 4+ columns: the region scrolls. Edge shadows (not colour) show there is more to the side. */
+  .table-scroll--wide {
+    overflow-x: auto;
+    border-block: 1px solid var(--border-subtle);
+    background:
+      linear-gradient(to right, var(--surface-page) 30%, transparent) left / 2rem 100% no-repeat
+        local,
+      linear-gradient(to left, var(--surface-page) 30%, transparent) right / 2rem 100% no-repeat
+        local,
+      linear-gradient(
+          to right,
+          color-mix(in srgb, var(--text-strong) 22%, transparent),
+          transparent
+        )
+        left / 0.75rem 100% no-repeat scroll,
+      linear-gradient(to left, color-mix(in srgb, var(--text-strong) 22%, transparent), transparent)
+        right / 0.75rem 100% no-repeat scroll;
+  }
+  .table-scroll--wide :global(table) {
+    min-width: calc(var(--columns) * 8rem);
   }
 </style>

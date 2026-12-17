@@ -1,19 +1,27 @@
 ---
-// Landing page: a placeholder for Aksh's own design. Uses Starlight's page shell (header,
-// search, theme toggle, SEO tags) with the splash template, so the sidebar is hidden.
-// Hero text and the call to action are set here; featured work comes from frontmatter.
-// Effects: fx-tier.js runs inline in <head> (before paint) to pick the tier; Effects.astro draws
-// the layer and the motion toggle.
+// Landing page. Uses Starlight's page shell (header, theme toggle, SEO tags) with the splash
+// template, so the sidebar is hidden. The hero text and buttons are set here and drawn by
+// overrides/Hero.astro; featured work comes from frontmatter (landing/FeaturedWork.astro).
+// Effects: fx-tier.js runs inline in every page head (astro.config.mjs) to pick the motion tier;
+// Effects.astro draws the circle layer.
 import StarlightPage from "@astrojs/starlight/components/StarlightPage.astro";
 import Effects from "../components/landing/Effects.astro";
 import FeaturedWork from "../components/landing/FeaturedWork.astro";
-import fxTier from "../components/landing/fx-tier.js?raw";
+import { getFeatured } from "../lib/collections";
 
-const landing = {
-  title: "Working with technology so people can focus on the important things.",
-  tagline: "UX design, accessibility and front-end development.",
-  cta: { text: "Explore my portfolio", link: "/portfolio/" },
-};
+// Interim wording (Aksh's own), to be reviewed by the content and SEO pass: edit it here.
+const heroIntro =
+  "I find technology based solutions for real world problems. I use tech stacks that can empower the people I work with. I work with non-profit organisations, local businesses and individuals who want quality work without feeling like George Jetson, while still retaining full ownership.";
+const heroTitle = "Working with technology so people can focus on the important things.";
+
+const featured = await getFeatured();
+// "Featured work" jumps to the cards, which exist once a case study is published
+const actions = [
+  ...(featured.length > 0
+    ? [{ text: "Featured work", link: "#featured-heading", variant: "primary" as const }]
+    : []),
+  { text: "Explore portfolio", link: "/portfolio/", variant: "secondary" as const },
+];
 ---
 
 <StarlightPage
@@ -22,15 +30,13 @@ const landing = {
     description:
       "Aksh is a tech generalist working in UX design, accessibility and front-end development.",
     template: "splash",
-    // Comments stripped: the script is inlined in every landing page load
-    head: [{ tag: "script", content: fxTier.replace(/\/\*[\s\S]*?\*\/|\s*\/\/.*$/gm, "").trim() }],
     hero: {
-      title: landing.title,
-      tagline: landing.tagline,
-      actions: [{ ...landing.cta, variant: "primary", icon: "right-arrow" }],
+      title: heroTitle,
+      tagline: heroIntro,
+      actions,
     },
   }}
 >
   <Effects />
-  <FeaturedWork />
+  <FeaturedWork entries={featured} />
 </StarlightPage>
