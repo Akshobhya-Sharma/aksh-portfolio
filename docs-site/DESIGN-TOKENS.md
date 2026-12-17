@@ -93,7 +93,6 @@ Components use only these.
 | `--fx-circle-2` | `fx/circle-2` | `rgb(250 205 235 / 0.17)` | `rgb(115 20 85 / 0.4)` |  |
 | `--fx-circle-3` | `fx/circle-3` | `rgb(185 235 250 / 0.17)` | `rgb(0 70 100 / 0.4)` |  |
 | `--fx-grain-opacity` | `fx/grain-opacity` | `0` | `0.05` | light: no grain, to leave room for the circles |
-| `--fx-wiki-peak-scale` | `fx/wiki-peak-scale` | `1` | `1` | wiki circles = landing peak x this (the stack still passes the check) |
 | `--surface-glass` | `surface/glass` | `color-mix(in srgb, --surface-page 38%, transparent)` | `color-mix(in srgb, --surface-page 38%, transparent)` | rails and footer over the circles, with the blur below |
 | `--surface-glass-solid` | `surface/glass-solid` | `color-mix(in srgb, --surface-page 88%, transparent)` | `color-mix(in srgb, --surface-page 88%, transparent)` | below 50rem: no blur, mostly opaque |
 | `--fx-glass-blur` | `fx/glass-blur` | `16px` | `16px` |  |
@@ -135,12 +134,9 @@ Raw values. Only semantic tokens and the Starlight map refer to these.
 | `--color-neutral-150` | `color/neutral/150` | `#e7e4e0` |  |
 | `--color-neutral-175` | `color/neutral/175` | `#d4d0cc` | secondary text, dark (AAA on charcoal-800) |
 | `--color-neutral-200` | `color/neutral/200` | `#c9c4c0` | decorative borders, light; secondary text, dark (AAA) |
-| `--color-neutral-300` | `color/neutral/300` | `#a9a29b` |  |
 | `--color-neutral-400` | `color/neutral/400` | `#8c8278` | UI borders (3:1) both themes; never text on light |
-| `--color-neutral-500` | `color/neutral/500` | `#6b625a` |  |
 | `--color-neutral-600` | `color/neutral/600` | `#45403b` | secondary text, light (AAA); decorative borders, dark |
 | `--color-neutral-700` | `color/neutral/700` | `#2c2926` |  |
-| `--color-neutral-800` | `color/neutral/800` | `#242220` | tint surface, dark |
 | `--color-neutral-900` | `color/neutral/900` | `#1e1c1b` | body text, light; raised surface, dark |
 | `--color-neutral-950` | `color/neutral/950` | `#161514` | page, dark |
 
@@ -210,9 +206,7 @@ Raw values. Only semantic tokens and the Starlight map refer to these.
 | `--type-size-subtitle` | `type/size/subtitle` | `1rem` | 16px, labels and nav |
 | `--type-size-button` | `type/size/button` | `1rem` | 16px |
 | `--type-size-contact` | `type/size/contact` | `clamp(1.75rem, 1.333rem + 2.083vw, 3rem)` | 28 -> 48px, footer contact link |
-| `--type-size-small` | `type/size/small` | `0.875rem` | 14px: UI chrome only (badges, kbd), never body text |
 | `--type-weight-light` | `type/weight/light` | `300` |  |
-| `--type-weight-regular` | `type/weight/regular` | `400` |  |
 | `--type-weight-medium` | `type/weight/medium` | `500` |  |
 | `--type-leading-heading` | `type/leading/heading` | `1.15` |  |
 | `--type-leading-body` | `type/leading/body` | `1.5` | WCAG 1.4.12 floor |
@@ -230,7 +224,6 @@ Raw values. Only semantic tokens and the Starlight map refer to these.
 | `--space-20` | `space/20` | `20px` |  |
 | `--space-24` | `space/24` | `24px` |  |
 | `--space-32` | `space/32` | `32px` |  |
-| `--space-40` | `space/40` | `40px` |  |
 | `--space-48` | `space/48` | `48px` |  |
 | `--space-64` | `space/64` | `64px` |  |
 | `--space-96` | `space/96` | `96px` |  |
@@ -239,10 +232,8 @@ Raw values. Only semantic tokens and the Starlight map refer to these.
 
 | CSS | Figma (Primitives) | Value | Purpose |
 | --- | --- | --- | --- |
-| `--radius-none` | `radius/none` | `0` |  |
 | `--radius-sm` | `radius/sm` | `4px` |  |
 | `--radius-md` | `radius/md` | `8px` |  |
-| `--radius-lg` | `radius/lg` | `16px` |  |
 | `--radius-full` | `radius/full` | `9999px` |  |
 
 ### Motion

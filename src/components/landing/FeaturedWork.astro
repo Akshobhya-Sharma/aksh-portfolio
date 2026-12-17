@@ -165,13 +165,16 @@ const { entries, heading = "Featured work" } = Astro.props;
   .card__more :global(svg) {
     margin-inline-start: -0.1875rem;
   }
-  /* Focus ring on the card itself (outside its box, so the card's overflow does not clip it) */
-  .card:has(a:focus-visible) {
-    outline: var(--focus-width) solid var(--border-focus);
-    outline-offset: var(--focus-offset);
-  }
-  .card a:focus-visible {
-    outline: none;
+  /* Focus ring on the card itself (outside its box, so the card's overflow does not clip it).
+     Without :has() the link keeps its own default ring. */
+  @supports selector(:has(*)) {
+    .card:has(a:focus-visible) {
+      outline: var(--focus-width) solid var(--border-focus);
+      outline-offset: var(--focus-offset);
+    }
+    .card a:focus-visible {
+      outline: none;
+    }
   }
 
   /* Movement (user-initiated: needs data-fx, so none without JS; never under reduced motion; the

@@ -73,13 +73,15 @@ const escape = (text: string) =>
   .entry-list :global(.card:hover) {
     border-color: var(--border-strong);
   }
-  /* Focus ring on the card itself, like FeaturedWork */
-  .entry-list :global(.card:has(a:focus-visible)) {
-    outline: var(--focus-width) solid var(--border-focus);
-    outline-offset: var(--focus-offset);
-  }
-  .entry-list :global(.card a:focus-visible) {
-    outline: none;
+  /* Focus ring on the card itself, like FeaturedWork. Without :has() the link keeps its own ring. */
+  @supports selector(:has(*)) {
+    .entry-list :global(.card:has(a:focus-visible)) {
+      outline: var(--focus-width) solid var(--border-focus);
+      outline-offset: var(--focus-offset);
+    }
+    .entry-list :global(.card a:focus-visible) {
+      outline: none;
+    }
   }
   /* Hover lift on hover devices, press on touch; never under reduced motion */
   @media (prefers-reduced-motion: no-preference) {

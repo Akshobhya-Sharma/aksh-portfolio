@@ -41,34 +41,14 @@ const isWiki = entry.data.template !== "splash";
     /* Text starts where the header logo does: box edge + page padding */
     padding: var(--space-section) calc(var(--page-edge) + var(--space-page-pad));
   }
-  /* Wiki: translucent with a blur, so circles behind it are muted. Solid fallbacks below. */
+  /* Wiki: translucent with a blur, so circles behind it are muted (glass tokens, base.css) */
   .site-footer[data-wiki] {
-    background: var(--surface-glass-solid); /* no blur below 50rem: see wiki.css */
-  }
-  @media (min-width: 50rem) {
-    .site-footer[data-wiki] {
-      background: var(--surface-glass);
-      backdrop-filter: blur(var(--fx-glass-blur));
-    }
-  }
-  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-    .site-footer[data-wiki] {
-      background: var(--surface-page);
-    }
-  }
-  @media (prefers-reduced-transparency: reduce) {
-    .site-footer[data-wiki] {
-      background: var(--surface-page);
-      backdrop-filter: none;
-    }
+    background: var(--glass-bg);
+    backdrop-filter: var(--glass-blur);
   }
   @media (forced-colors: active) {
     .site-footer {
       border-block-start-color: CanvasText;
-    }
-    .site-footer[data-wiki] {
-      background: Canvas;
-      backdrop-filter: none;
     }
   }
   .site-footer__inner {

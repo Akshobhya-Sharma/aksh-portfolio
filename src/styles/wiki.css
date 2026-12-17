@@ -18,42 +18,11 @@
    siblings in the frame and all stretch to its full height, so they end at the same y: the
    frame's bottom, which is the site footer's top hairline. On short pages the frame is at least
    the window tall (Starlight's .page min-height), so the rails still reach the footer.
-   Each column carries the same translucent glass (--rail-bg / --rail-blur, with the fallbacks in
-   one place); the rail columns also carry a divider on their inner edge. The rails' contents
+   Each column carries the same translucent glass (--glass-bg / --glass-blur, with the fallbacks in
+   base.css); the rail columns also carry a divider on their inner edge. The rails' contents
    (.sidebar-pane, .right-sidebar) are the same sticky box: under the header, as tall as their
    content up to the window, scrolling on their own when taller. The mobile menu (below 50rem)
    is opaque and the TOC is not a rail below 72rem. */
-:root[data-has-sidebar] {
-  /* Below 50rem no blur (it re-samples the moving circles every frame on a phone): a mostly opaque
-     surface mutes them instead */
-  --rail-bg: var(--surface-glass-solid);
-  --rail-blur: none;
-}
-@media (min-width: 50rem) {
-  :root[data-has-sidebar] {
-    --rail-bg: var(--surface-glass);
-    --rail-blur: blur(var(--fx-glass-blur));
-  }
-}
-/* Fallbacks: no backdrop-filter support, reduced transparency, forced colours */
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  :root[data-has-sidebar] {
-    --rail-bg: var(--surface-page);
-    --rail-blur: none;
-  }
-}
-@media (prefers-reduced-transparency: reduce) {
-  :root[data-has-sidebar] {
-    --rail-bg: var(--surface-page);
-    --rail-blur: none;
-  }
-}
-@media (forced-colors: active) {
-  :root[data-has-sidebar] {
-    --rail-bg: Canvas;
-    --rail-blur: none;
-  }
-}
 /* The main column is a row that fills the frame, so its columns stretch to the frame's bottom */
 :root[data-has-sidebar] .main-frame {
   display: flex;
@@ -65,8 +34,8 @@
   flex: 1;
 }
 :root[data-has-sidebar] :is(.sidebar, .main-pane, .right-sidebar-container) {
-  background: var(--rail-bg);
-  backdrop-filter: var(--rail-blur);
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
 }
 /* The mobile menu is opaque */
 .sidebar-pane {

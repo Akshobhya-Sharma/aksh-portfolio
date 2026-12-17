@@ -100,7 +100,6 @@
   --fx-circle-2: light-dark(rgb(250 205 235 / 0.17), rgb(115 20 85 / 0.4));
   --fx-circle-3: light-dark(rgb(185 235 250 / 0.17), rgb(0 70 100 / 0.4));
   --fx-grain-opacity: 0; /* light: no grain, to leave room for the circles */
-  --fx-wiki-peak-scale: 1; /* wiki circles = landing peak x this (the stack still passes the check) */
   --surface-glass: color-mix(
     in srgb,
     var(--surface-page) 38%,
