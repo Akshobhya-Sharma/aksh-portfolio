@@ -1,9 +1,9 @@
 ---
 // Wiki pages from the TOC breakpoint (72rem) up: three soft circles fixed at the bottom-right of
 // the viewport, behind the "On this page" column (its rail is transparent there, see wiki.css).
-// They do not travel. In the light and full motion tiers the group turns slowly about a point
-// near the corner (transform only); in every other case it is still. Below 72rem the static
-// cluster in the footer (overrides/Footer.astro) is used instead.
+// They do not travel. In the light and full motion tiers the group turns about a point
+// near the corner (one turn in 48s: slow enough to stay calm, fast enough to notice) (transform only); in every other case it is still. Below 72rem the static
+// cluster in the footer (ui/SiteFooter.astro) is used instead.
 // Peaks are the --fx-circle-* tokens: the stack of all three passes scripts/contrast-check.mjs
 // under any text, so TOC links on top of it stay 7:1.
 ---
@@ -17,12 +17,12 @@
 </div>
 
 <style is:global>
-  /* A zero-size box at the pivot, 8rem in from the bottom-right corner; circles are offset from it */
+  /* A zero-size box at the pivot, 4rem in from the bottom-right corner; circles are offset from it */
   .wiki-glow {
     display: none;
     position: fixed;
-    inset-block-end: 8rem;
-    inset-inline-end: 8rem;
+    inset-block-end: 4rem;
+    inset-inline-end: 4rem;
     inline-size: 0;
     block-size: 0;
     z-index: -1;
@@ -54,27 +54,27 @@
     );
   }
   .wiki-glow__circle--1 {
-    --d: 15rem;
-    --x: 0.5rem;
-    --y: -2.5rem;
+    --d: 20rem;
+    --x: 1rem;
+    --y: -5rem;
   }
   .wiki-glow__circle--2 {
-    --d: 12rem;
-    --x: -2.5rem;
-    --y: 2.5rem;
+    --d: 16rem;
+    --x: -5rem;
+    --y: 4rem;
     --fx-color: var(--fx-circle-2);
   }
   .wiki-glow__circle--3 {
-    --d: 11rem;
-    --x: 3rem;
-    --y: 3rem;
+    --d: 15rem;
+    --x: 6rem;
+    --y: 5rem;
     --fx-color: var(--fx-circle-3);
   }
   /* Automatic motion: light and full tiers only, never under reduced motion */
   @media (prefers-reduced-motion: no-preference) {
     :root[data-fx="light"] .wiki-glow__group,
     :root[data-fx="full"] .wiki-glow__group {
-      animation: wiki-rotate calc(var(--motion-duration-ambient) * 3) linear infinite;
+      animation: wiki-rotate calc(var(--motion-duration-ambient) * 2) linear infinite;
     }
   }
   @keyframes wiki-rotate {

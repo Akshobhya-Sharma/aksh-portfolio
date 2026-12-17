@@ -86,11 +86,13 @@ Components use only these.
 
 | CSS | Figma (Semantic) | Light | Dark | Purpose |
 | --- | --- | --- | --- | --- |
-| `--fx-circle-1` | `fx/circle-1` | `rgb(255 205 175 / 0.17)` | `rgb(170 50 10 / 0.48)` |  |
-| `--fx-circle-2` | `fx/circle-2` | `rgb(250 205 235 / 0.17)` | `rgb(115 20 85 / 0.48)` |  |
-| `--fx-circle-3` | `fx/circle-3` | `rgb(185 235 250 / 0.17)` | `rgb(0 70 100 / 0.48)` |  |
-| `--fx-grain-opacity` | `fx/grain-opacity` | `0` | `0.04` | light: no grain, to leave room for the circles |
+| `--fx-circle-1` | `fx/circle-1` | `rgb(255 205 175 / 0.17)` | `rgb(170 50 10 / 0.4)` |  |
+| `--fx-circle-2` | `fx/circle-2` | `rgb(250 205 235 / 0.17)` | `rgb(115 20 85 / 0.4)` |  |
+| `--fx-circle-3` | `fx/circle-3` | `rgb(185 235 250 / 0.17)` | `rgb(0 70 100 / 0.4)` |  |
+| `--fx-grain-opacity` | `fx/grain-opacity` | `0` | `0.05` | light: no grain, to leave room for the circles |
 | `--fx-wiki-peak-scale` | `fx/wiki-peak-scale` | `1` | `1` | wiki circles = landing peak x this (the stack still passes the check) |
+| `--surface-glass` | `surface/glass` | `color-mix(in srgb, --surface-page 38%, transparent)` | `color-mix(in srgb, --surface-page 38%, transparent)` | rails and footer over the circles, with the blur below |
+| `--fx-glass-blur` | `fx/glass-blur` | `16px` | `16px` |  |
 | `--fx-parallax` | `fx/parallax` | `3cqw` | `3cqw` | pointer drift: the layer moves at most half of this |
 
 ### Spacing (mobile value; larger viewports override below)
@@ -241,7 +243,7 @@ Raw values. Only semantic tokens and the Starlight map refer to these.
 | `--motion-duration-slow` | `motion/duration/slow` | `600ms` | dialogs, larger movement |
 | `--motion-duration-press` | `motion/duration/press` | `90ms` | direct manipulation, under 100ms |
 | `--motion-duration-enter` | `motion/duration/enter` | `300ms` | hero and reveal |
-| `--motion-duration-ambient` | `motion/duration/ambient` | `40s` | landing effects loop |
+| `--motion-duration-ambient` | `motion/duration/ambient` | `24s` | landing effects loop |
 | `--motion-ease-standard` | `motion/ease/standard` | `cubic-bezier(0.2, 0, 0, 1)` | enter and hover |
 | `--motion-ease-exit` | `motion/ease/exit` | `cubic-bezier(0.4, 0, 1, 1)` | return from hover, close |
 | `--motion-ease-state` | `motion/ease/state` | `cubic-bezier(0.4, 0, 0.2, 1)` | colour and state changes, theme |

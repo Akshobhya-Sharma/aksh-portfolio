@@ -134,7 +134,7 @@
   --motion-duration-slow: 600ms; /* dialogs, larger movement */
   --motion-duration-press: 90ms; /* direct manipulation, under 100ms */
   --motion-duration-enter: 300ms; /* hero and reveal */
-  --motion-duration-ambient: 40s; /* landing effects loop */
+  --motion-duration-ambient: 24s; /* landing effects loop */
   --motion-ease-standard: cubic-bezier(0.2, 0, 0, 1); /* enter and hover */
   --motion-ease-exit: cubic-bezier(0.4, 0, 1, 1); /* return from hover, close */
   --motion-ease-state: cubic-bezier(0.4, 0, 0.2, 1); /* colour and state changes, theme */

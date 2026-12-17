@@ -1,18 +1,17 @@
 ---
-// Starlight's footer (previous/next links) plus the shared site footer, on the landing page and
-// the wiki alike: an opaque plate (line, LinkedIn link, no-tracking note) above a text-free glow
-// strip that the background circles fill. On the landing page the page-wide circle layer
-// (landing/Effects.astro) does that; on the wiki a static cluster is confined to this element.
-import Default from "@astrojs/starlight/components/Footer.astro";
-
+// The site footer, on the landing page and the wiki alike (rendered by overrides/PageFrame.astro,
+// after the page, so it spans the full width under the rails). A band of its own: a full-width
+// hairline above, then the "open for small projects" line, the LinkedIn link and the no-tracking
+// note, with the background circles glowing through. On the wiki the band is translucent with a
+// blur (see the glass block in wiki.css for the rails); on the landing page it is transparent.
+// On the landing page the page-wide circle layer (landing/Effects.astro) fills it; on the wiki
+// from 72rem the fixed cluster (ui/WikiGlow.astro) does, below that a static cluster is confined
+// to this element.
 const { entry } = Astro.locals.starlightRoute;
 const wikiCircles = entry.data.template !== "splash";
 ---
 
-<Default>
-  <slot />
-</Default>
-<footer class="site-footer">
+<footer class="site-footer" data-wiki={wikiCircles ? "" : undefined}>
   {wikiCircles && (
     <div class="site-footer__orbs" aria-hidden="true">
       <i class="orb orb--1" />
@@ -20,7 +19,7 @@ const wikiCircles = entry.data.template !== "splash";
       <i class="orb orb--3" />
     </div>
   )}
-  <div class="site-footer__plate">
+  <div class="site-footer__inner">
     <p>
       I am currently employed, however, I am <strong>open for small projects</strong>.
     </p>
@@ -39,14 +38,46 @@ const wikiCircles = entry.data.template !== "splash";
       others can see what I do and learn from what I learn.
     </p>
   </div>
-  <div class="site-footer__glow" aria-hidden="true"></div>
 </footer>
 
 <style>
-  /* Padding (not margin) so the wiki circle cluster also fills the space above the plate */
+  /* Own band: full-width hairline above. Over the fixed rails and the motion toggle's neighbours
+     (z-index above the sidebar menu), so the rails stop at the hairline. */
   .site-footer {
     position: relative;
-    padding-block-start: var(--space-section);
+    z-index: 6;
+    border-block-start: 1px solid var(--border-subtle);
+    padding: var(--space-section) var(--space-page-pad);
+  }
+  @media (min-width: 48rem) {
+    .site-footer {
+      padding-inline: var(--space-section);
+    }
+  }
+  /* Wiki: translucent with a blur, so circles behind it are muted. Solid fallbacks below. */
+  .site-footer[data-wiki] {
+    background: var(--surface-glass);
+    backdrop-filter: blur(var(--fx-glass-blur));
+  }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .site-footer[data-wiki] {
+      background: var(--surface-page);
+    }
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    .site-footer[data-wiki] {
+      background: var(--surface-page);
+      backdrop-filter: none;
+    }
+  }
+  @media (forced-colors: active) {
+    .site-footer {
+      border-block-start-color: CanvasText;
+    }
+    .site-footer[data-wiki] {
+      background: Canvas;
+      backdrop-filter: none;
+    }
   }
   /* Wiki circles: static, clipped to the footer, behind the plate; 0.75 x the landing peak */
   .site-footer__orbs {
@@ -125,18 +156,14 @@ const wikiCircles = entry.data.template !== "splash";
       display: none;
     }
   }
-  .site-footer__plate {
+  .site-footer__inner {
     display: grid;
     gap: var(--space-block);
-    max-inline-size: calc(36em + 2 * var(--space-card-pad));
-    padding: var(--space-card-pad);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-md);
-    background: var(--surface-page);
+    max-inline-size: 36em;
     color: var(--text-primary);
     font-size: var(--type-size-body-1);
   }
-  .site-footer__plate p {
+  .site-footer__inner p {
     margin: 0;
   }
   .site-footer__contact {
@@ -203,13 +230,10 @@ const wikiCircles = entry.data.template !== "splash";
   .site-footer__note {
     font-size: var(--type-size-body-2);
   }
-  .site-footer__glow {
-    block-size: var(--space-64);
-  }
   /* The fixed motion toggle must never cover the LinkedIn link: room for its height + 16px */
   @media (max-width: 50rem) {
     .site-footer {
-      padding-block-end: calc(var(--size-target) + var(--space-16));
+      padding-block-end: calc(var(--space-section) + var(--size-target) + var(--space-16));
     }
   }
 </style>

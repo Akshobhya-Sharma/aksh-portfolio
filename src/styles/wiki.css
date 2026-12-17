@@ -12,10 +12,46 @@
   --wiki-toc-width: 12.5rem;
 }
 
-/* ---- Frame: article centred between the rails, rails opaque and under the header ---- */
+/* ---- Frame: article centred between the rails, rails under the header ---- */
+/* Rails: opaque while the sidebar is a menu (below 50rem) and the TOC is not a rail (below 72rem).
+   As rails they are translucent with a blur (--surface-glass), so the background circles behind
+   them are muted further. The site footer (ui/SiteFooter.astro) uses the same treatment. */
 .sidebar-pane,
 .right-sidebar {
   background: var(--surface-page);
+}
+@media (min-width: 50rem) {
+  .sidebar-pane {
+    background: var(--surface-glass);
+    backdrop-filter: blur(var(--fx-glass-blur));
+  }
+}
+@media (min-width: 72rem) {
+  .right-sidebar {
+    background: var(--surface-glass);
+    backdrop-filter: blur(var(--fx-glass-blur));
+  }
+}
+/* Solid fallbacks: no backdrop-filter support, reduced transparency, forced colours */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .sidebar-pane,
+  .right-sidebar {
+    background: var(--surface-page);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .sidebar-pane,
+  .right-sidebar {
+    background: var(--surface-page);
+    backdrop-filter: none;
+  }
+}
+@media (forced-colors: active) {
+  .sidebar-pane,
+  .right-sidebar {
+    background: Canvas;
+    backdrop-filter: none;
+  }
 }
 @media (min-width: 72rem) {
   .right-sidebar-container {
@@ -25,9 +61,8 @@
     --sl-content-margin-inline: auto;
     width: calc(100% - var(--wiki-toc-width));
   }
-  /* Transparent so the circle cluster behind it (ui/WikiGlow.astro) shows; nothing scrolls under it */
+  /* Translucent (above) so the circle cluster behind it (ui/WikiGlow.astro) shows, muted */
   .right-sidebar {
-    background: transparent;
     width: var(--wiki-toc-width);
     padding-top: var(--sl-nav-height);
   }
@@ -151,17 +186,29 @@
   border-radius: var(--radius-md);
 }
 
-/* ---- Prev / next: equal opaque cards, stacked on narrow screens ---- */
+/* ---- Prev / next: compact cards sized to their content, previous at the start, next at the end;
+   stacked and full width only on narrow screens ---- */
 .pagination-links {
-  grid-template-columns: 1fr;
+  display: flex;
+  flex-direction: column;
   gap: var(--space-grid-gap);
+}
+.pagination-links a {
+  inline-size: 100%;
+  flex-grow: 0;
 }
 @media (min-width: 40rem) {
   .pagination-links {
-    grid-template-columns: 1fr 1fr;
+    flex-direction: row;
+    justify-content: space-between;
+  }
+  .pagination-links a {
+    inline-size: auto;
+    max-inline-size: calc(50% - var(--space-grid-gap) / 2);
+    flex-basis: auto;
   }
   .pagination-links [rel="next"] {
-    grid-column: 2;
+    margin-inline-start: auto;
   }
 }
 .pagination-links a {
@@ -169,7 +216,7 @@
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-md);
   background: var(--surface-page);
-  box-shadow: none;
+  box-shadow: var(--shadow-md);
   color: var(--text-primary);
 }
 .pagination-links a {

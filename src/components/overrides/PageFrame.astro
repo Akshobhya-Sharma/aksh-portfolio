@@ -1,11 +1,12 @@
 ---
-// Starlight's page frame, plus what every page shares: the static grain, the "Background motion"
-// toggle (after the frame, so it is last in the tab order), and on wiki pages the fixed circle
+// Starlight's page frame, plus what every page shares: the static grain, the site footer
+// (full width, after the frame), the "Background motion" toggle (after the frame, so it is last in the tab order), and on wiki pages the fixed circle
 // cluster (ui/WikiGlow.astro). Also two styling hooks on a display: contents wrapper:
 // - data-width: frontmatter `width: wide` widens the content column (see base.css)
 // - data-section: the first path segment (work, notes, ...) for per-section styling
 import Default from "@astrojs/starlight/components/PageFrame.astro";
 import MotionToggle from "../ui/MotionToggle.astro";
+import SiteFooter from "../ui/SiteFooter.astro";
 import WikiGlow from "../ui/WikiGlow.astro";
 
 const { entry, id } = Astro.locals.starlightRoute;
@@ -22,6 +23,7 @@ const section = id.split("/")[0] || "landing";
     <slot />
   </Default>
 </div>
+<SiteFooter />
 {/* Last in the DOM so it is last in the tab order; it is position: fixed */}
 <MotionToggle />
 

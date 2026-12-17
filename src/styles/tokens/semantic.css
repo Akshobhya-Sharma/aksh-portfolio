@@ -91,11 +91,17 @@
      Peaks: rust, plum, teal. The most scripts/contrast-check.mjs allows with all three stacked
      under any text. Dark uses deep saturated hues (low luminance, so they tint without lifting the
      page); light uses pale hues. Light has no grain (--fx-grain-opacity), which frees room for the pale light circles. */
-  --fx-circle-1: light-dark(rgb(255 205 175 / 0.17), rgb(170 50 10 / 0.48));
-  --fx-circle-2: light-dark(rgb(250 205 235 / 0.17), rgb(115 20 85 / 0.48));
-  --fx-circle-3: light-dark(rgb(185 235 250 / 0.17), rgb(0 70 100 / 0.48));
+  --fx-circle-1: light-dark(rgb(255 205 175 / 0.17), rgb(170 50 10 / 0.4));
+  --fx-circle-2: light-dark(rgb(250 205 235 / 0.17), rgb(115 20 85 / 0.4));
+  --fx-circle-3: light-dark(rgb(185 235 250 / 0.17), rgb(0 70 100 / 0.4));
   --fx-grain-opacity: 0; /* light: no grain, to leave room for the circles */
   --fx-wiki-peak-scale: 1; /* wiki circles = landing peak x this (the stack still passes the check) */
+  --surface-glass: color-mix(
+    in srgb,
+    var(--surface-page) 38%,
+    transparent
+  ); /* rails and footer over the circles, with the blur below */
+  --fx-glass-blur: 16px;
   --fx-parallax: 3cqw; /* pointer drift: the layer moves at most half of this */
 
   /* ---- Spacing (mobile value; larger viewports override below) ---- */
@@ -112,7 +118,7 @@
   --shadow-lg: 0 16px 40px light-dark(rgb(30 28 27 / 0.14), rgb(0 0 0 / 0.6));
 }
 :root[data-theme="dark"] {
-  --fx-grain-opacity: 0.04; /* numbers cannot use light-dark() */
+  --fx-grain-opacity: 0.05; /* numbers cannot use light-dark() */
 }
 
 /* Spacing steps: tablet 768 to 1023, desktop 1024 and up */

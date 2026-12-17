@@ -86,7 +86,6 @@ export default defineConfig({
         PageFrame: "./src/components/overrides/PageFrame.astro",
         Sidebar: "./src/components/overrides/Sidebar.astro",
         PageTitle: "./src/components/overrides/PageTitle.astro",
-        Footer: "./src/components/overrides/Footer.astro",
         Hero: "./src/components/overrides/Hero.astro",
       },
       // Each section is a folder in src/content/docs; its index.mdx is the "All ..." entry.
