@@ -12,15 +12,69 @@
   --wiki-toc-width: 12.5rem;
 }
 
-/* ---- Frame: article between the rails, rails under the header ---- */
-/* From 50rem the page is a grid, rail column then main column, so the rails live INSIDE the frame
-   and end where it ends; the site footer comes after the frame and never overlaps them. Each
-   rail's column (.sidebar, .right-sidebar-container) is the full height of the frame and carries
-   its divider (the sidebar column also the translucent glass, --surface-glass: the background
-   circles behind it are muted; the TOC column sits inside the glass content column); the rail's content (.sidebar-pane, .right-sidebar) is sticky inside it, under the header,
-   as tall as its content up to the window, and scrolls on its own when taller. */
+/* ---- Frame: three columns, one rule set ----
+   The page is a grid (rail column, main column); the main column is a row of the article column
+   and the TOC column. The three columns (.sidebar, .main-pane, .right-sidebar-container) are
+   siblings in the frame and all stretch to its full height, so they end at the same y: the
+   frame's bottom, which is the site footer's top hairline. On short pages the frame is at least
+   the window tall (Starlight's .page min-height), so the rails still reach the footer.
+   Each column carries the same translucent glass (--rail-bg / --rail-blur, with the fallbacks in
+   one place); the rail columns also carry a divider on their inner edge. The rails' contents
+   (.sidebar-pane, .right-sidebar) are the same sticky box: under the header, as tall as their
+   content up to the window, scrolling on their own when taller. The mobile menu (below 50rem)
+   is opaque and the TOC is not a rail below 72rem. */
+:root[data-has-sidebar] {
+  /* Below 50rem no blur (it re-samples the moving circles every frame on a phone): a mostly opaque
+     surface mutes them instead */
+  --rail-bg: var(--surface-glass-solid);
+  --rail-blur: none;
+}
+@media (min-width: 50rem) {
+  :root[data-has-sidebar] {
+    --rail-bg: var(--surface-glass);
+    --rail-blur: blur(var(--fx-glass-blur));
+  }
+}
+/* Fallbacks: no backdrop-filter support, reduced transparency, forced colours */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root[data-has-sidebar] {
+    --rail-bg: var(--surface-page);
+    --rail-blur: none;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  :root[data-has-sidebar] {
+    --rail-bg: var(--surface-page);
+    --rail-blur: none;
+  }
+}
+@media (forced-colors: active) {
+  :root[data-has-sidebar] {
+    --rail-bg: Canvas;
+    --rail-blur: none;
+  }
+}
+/* The main column is a row that fills the frame, so its columns stretch to the frame's bottom */
+:root[data-has-sidebar] .main-frame {
+  display: flex;
+  flex-direction: column;
+  flex: 1; /* below 50rem the page is a column: fill it when the content is short */
+}
+:root[data-has-sidebar] .main-frame > :has(> .main-pane) {
+  display: flex;
+  flex: 1;
+}
+:root[data-has-sidebar] :is(.sidebar, .main-pane, .right-sidebar-container) {
+  background: var(--rail-bg);
+  backdrop-filter: var(--rail-blur);
+}
+/* The mobile menu is opaque */
 .sidebar-pane {
-  background: var(--surface-page); /* the mobile menu is opaque */
+  background: var(--surface-page);
+}
+:root[data-has-sidebar] .main-pane {
+  flex: 1 1 auto;
+  min-inline-size: 0;
 }
 @media (min-width: 50rem) {
   :root[data-has-sidebar] .page {
@@ -38,59 +92,33 @@
     grid-row: 1;
     padding-inline-start: 0; /* the sidebar has its own grid column */
   }
-  .sidebar-pane {
+}
+@media (min-width: 72rem) {
+  :root[data-has-sidebar] .right-sidebar-container {
+    inline-size: var(--wiki-toc-width);
+    border-inline-start: 1px solid var(--border-subtle);
+  }
+  [data-has-sidebar][data-has-toc] .main-pane {
+    --sl-content-margin-inline: auto;
+    width: auto; /* the TOC column takes its own width beside it */
+  }
+}
+/* The rails' contents: one sticky box for both */
+@media (min-width: 50rem) {
+  :root[data-has-sidebar] :is(.sidebar-pane, .right-sidebar) {
     position: sticky;
     inset-block: var(--sl-nav-height) auto;
-    inset-inline-start: auto;
-    inline-size: auto;
+    inset-inline: auto;
+    inline-size: 100%;
     block-size: auto;
     max-block-size: calc(100vh - var(--sl-nav-height));
     border: 0;
     background: transparent;
   }
-  :root[data-has-sidebar] .sidebar {
-    background: var(--surface-glass);
-    backdrop-filter: blur(var(--fx-glass-blur));
-  }
-  /* Solid fallbacks: no backdrop-filter support, reduced transparency, forced colours */
-  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-    :root[data-has-sidebar] .sidebar {
-      background: var(--surface-page);
-    }
-  }
-  @media (prefers-reduced-transparency: reduce) {
-    :root[data-has-sidebar] .sidebar {
-      background: var(--surface-page);
-      backdrop-filter: none;
-    }
-  }
-  @media (forced-colors: active) {
-    :root[data-has-sidebar] .sidebar {
-      background: Canvas;
-      backdrop-filter: none;
-    }
-  }
 }
 @media (min-width: 72rem) {
-  .right-sidebar-container {
-    width: var(--wiki-toc-width);
-  }
-  [data-has-sidebar][data-has-toc] .main-pane {
-    --sl-content-margin-inline: auto;
-    width: calc(100% - var(--wiki-toc-width));
-  }
-  /* The TOC column carries glass and the divider (below); its content sticks under the header */
-  .right-sidebar-container {
-    border-inline-start: 1px solid var(--border-subtle);
-  }
   .right-sidebar {
-    position: sticky;
-    inset-block-start: var(--sl-nav-height);
-    width: 100%;
-    height: auto;
-    max-height: calc(100vh - var(--sl-nav-height));
     padding-top: var(--space-24);
-    border: 0;
   }
   /* The fixed motion toggle sits over the bottom of this rail: leave room to scroll clear of it */
   .right-sidebar {
@@ -103,39 +131,6 @@
   .right-sidebar .sl-container {
     width: auto;
     max-width: none;
-  }
-}
-
-/* ---- Content column: the same glass, so text on every page sits on a muted surface whatever the
-   circles do behind it. The whole main column of a wiki page (article, and the TOC from 72rem,
-   whose own column adds only its divider) ---- */
-:root[data-has-sidebar] .main-frame {
-  flex: 1; /* fill the page when the content is short */
-  /* Below 50rem no blur (it re-samples the moving circles every frame on a phone): a mostly opaque
-     surface mutes them instead */
-  background: var(--surface-glass-solid);
-}
-@media (min-width: 50rem) {
-  :root[data-has-sidebar] .main-frame {
-    background: var(--surface-glass);
-    backdrop-filter: blur(var(--fx-glass-blur));
-  }
-}
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  :root[data-has-sidebar] .main-frame {
-    background: var(--surface-page);
-  }
-}
-@media (prefers-reduced-transparency: reduce) {
-  :root[data-has-sidebar] .main-frame {
-    background: var(--surface-page);
-    backdrop-filter: none;
-  }
-}
-@media (forced-colors: active) {
-  :root[data-has-sidebar] .main-frame {
-    background: Canvas;
-    backdrop-filter: none;
   }
 }
 

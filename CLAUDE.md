@@ -14,7 +14,7 @@ Astro 7 + Starlight 0.43 static site: a landing page plus a wiki (Home, Work, Ab
 - `npm run dev` · `npm run build` · `npm run check` (format, lint, types, build, contrast, tokens, registry; run before every commit)
 - `npm run a11y` (built site, axe WCAG 2.2 AA, both themes, 1280 and 320px) · `npm run a11y:dev` (adds drafts; `-- --url=http://localhost:4321` reuses a running dev server)
 - `npm run budget` (needs a build) · `npm run images` (writes `docs-site/IMAGE-AUDIT.md`) · `npm run shots` · `npm run contrast`
-- `npm run circles` (advisory, not in `check`: circle-over-text geometry at 5 widths, `-- --build` for the built site, `--strict` to fail) · `npm run tokens` after changing tokens · `npm run kitchen-sink` after changing `src/data/components.ts`
+- `npm run circles` (advisory, not in `check`: circle-over-text over scroll positions at 6 viewports, `-- --build` for the built site, `--strict` to fail) · `npm run rails` (wiki: sidebar, content and TOC columns must all end at the footer; run after any layout change) · `npm run tokens` after changing tokens · `npm run kitchen-sink` after changing `src/data/components.ts`
 
 ## Structure
 
