@@ -1,6 +1,6 @@
 # Spec: Visual refresh (landing + internal page template)
 
-Type: build Status: built 2026-12-17 (phases 1-7), reviewed 2026-12-17, review fixes in `b920f37`; ready to merge Branch: `visual-refresh` (from `main`)
+Type: build Status: built 2026-12-17 (phases 1-7), reviewed and released-checked 2026-12-17 (fixes `b920f37`, budget decision 28); ready to merge Branch: `visual-refresh` (from `main`)
 
 ## Goal
 

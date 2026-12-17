@@ -1,6 +1,6 @@
 # Spec: Docs sync after the visual refresh
 
-Type: docs Status: approved 2026-12-17 Branch: `visual-refresh`
+Type: docs Status: done 2026-12-17 Branch: `visual-refresh`
 
 ## Goal
 
