@@ -7,11 +7,11 @@ Astro 7 + Starlight 0.43 static site: a landing page plus a wiki (Home, Work, Ab
 - Specs: `specs/` (`_project.md` is the site brief). Flat and numbered by the user: never rename, move or reorganise a spec; a new one is `specs/NN_<name>.md` with the next number.
 - Design: `design/` (gitignored). Open only when asked. Token reference: `docs-site/DESIGN-TOKENS.md` (generated).
 - Project log: `docs/Aksh_Portfolio_Project_Log.md` (human-facing, gitignored; never load).
-- Read-only: `archive/` (original case studies; `npm run check:archive`), `docs/`, `case_studies/`.
+- Read-only: `docs/`.
 
 ## Commands
 
-- `npm run dev` · `npm run build` · `npm run check` (format, lint, types, build, contrast, tokens, registry, archive; run before every commit)
+- `npm run dev` · `npm run build` · `npm run check` (format, lint, types, build, contrast, tokens, registry; run before every commit)
 - `npm run a11y` (built site, axe WCAG 2.2 AA, both themes, 1280 and 320px) · `npm run a11y:dev` (adds drafts; `-- --url=http://localhost:4321` reuses a running dev server)
 - `npm run budget` (needs a build) · `npm run images` (writes `docs-site/IMAGE-AUDIT.md`) · `npm run shots` · `npm run contrast`
 - `npm run tokens` after changing tokens · `npm run kitchen-sink` after changing `src/data/components.ts`
@@ -29,7 +29,7 @@ Astro 7 + Starlight 0.43 static site: a landing page plus a wiki (Home, Work, Ab
 - Content is readable and navigable without JS. JS is for enhancements only; nothing moves without JS or under `prefers-reduced-motion`.
 - Budgets (gzip, `npm run budget`): landing JS ≤ 35 KB, total ≤ 120 KB; wiki page JS ≤ 40 KB, total ≤ 150 KB. Lazy images excluded.
 - No Tailwind, UI frameworks, CMS, analytics or trackers. No invented metrics or claims.
-- Never edit `archive/`. Do not rewrite case-study prose, headings or alt text.
+- Do not rewrite case-study prose, headings or alt text.
 - Image rules: frontmatter comments in `templates/case-study.mdx`. Dark variant: `name.dark.png` beside `name.png`.
 
 ## Recipes

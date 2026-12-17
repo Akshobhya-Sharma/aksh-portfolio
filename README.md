@@ -25,7 +25,7 @@ Aksh's portfolio: a landing page and a wiki of case studies, notes and experimen
 | ----------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
 | `npm run dev`                       | Dev server. Drafts are visible here only                                                                              |
 | `npm run build` / `npm run preview` | Static build to `dist/` / serve it                                                                                    |
-| `npm run check`                     | Format check, lint, types, build, contrast, token docs, registry, archive. Run before every commit                    |
+| `npm run check`                     | Format check, lint, types, build, contrast, token docs, registry. Run before every commit                             |
 | `npm run format`                    | Prettier, in place                                                                                                    |
 | `npm run a11y`                      | axe (WCAG 2.2 AA) on every built page, light and dark, at 1280 and 320px, plus a sideways-scroll check. Needs a build |
 | `npm run a11y:dev`                  | The same on the dev server, adding drafts and the kitchen sink                                                        |
@@ -35,7 +35,6 @@ Aksh's portfolio: a landing page and a wiki of case studies, notes and experimen
 | `npm run images`                    | Image audit: resolution and weight of every content image, in `docs-site/IMAGE-AUDIT.md`                              |
 | `npm run kitchen-sink`              | Regenerates the kitchen-sink page from the component registry                                                         |
 | `npm run shots`                     | Screenshots of key pages in both themes into `screenshots/` (gitignored)                                              |
-| `npm run check:archive`             | Confirms `archive/` still matches the originals on `main`                                                             |
 
 ## Project structure
 
@@ -61,7 +60,6 @@ src/
 templates/case-study.mdx   Starter for a new case study, with image rules
 docs-site/                 Generated token reference and image audit
 scripts/                   Checks and tools behind the npm scripts
-archive/                   Read-only originals of the case studies
 specs/                     Build specs (the contract for each change)
 public/                    Fonts, favicon, Open Graph image, robots.txt, CNAME
 ```
