@@ -2,23 +2,14 @@
 // The site footer, on the landing page and the wiki alike (rendered by overrides/PageFrame.astro,
 // after the page, so it spans the full width under the rails). A band of its own: a full-width
 // hairline above, then the "open for small projects" line, the LinkedIn link and the no-tracking
-// note, with the background circles glowing through. On the wiki the band is translucent with a
-// blur (see the glass block in wiki.css for the rails); on the landing page it is transparent.
-// On the landing page the page-wide circle layer (landing/Effects.astro) fills it; on the wiki
-// from 72rem the fixed cluster (ui/WikiGlow.astro) does, below that a static cluster is confined
-// to this element.
+// note, with the background circles glowing through (landing/Effects.astro, a page-wide layer
+// behind everything). On the wiki the band is translucent with a blur (the glass tokens, as the
+// rails and the content column in wiki.css); on the landing page it is transparent.
 const { entry } = Astro.locals.starlightRoute;
-const wikiCircles = entry.data.template !== "splash";
+const isWiki = entry.data.template !== "splash";
 ---
 
-<footer class="site-footer" data-wiki={wikiCircles ? "" : undefined}>
-  {wikiCircles && (
-    <div class="site-footer__orbs" aria-hidden="true">
-      <i class="orb orb--1" />
-      <i class="orb orb--2" />
-      <i class="orb orb--3" />
-    </div>
-  )}
+<footer class="site-footer" data-wiki={isWiki ? "" : undefined}>
   <div class="site-footer__inner">
     <p>
       I am currently employed, however, I am <strong>open for small projects</strong>.
@@ -73,83 +64,6 @@ const wikiCircles = entry.data.template !== "splash";
     .site-footer[data-wiki] {
       background: Canvas;
       backdrop-filter: none;
-    }
-  }
-  /* Wiki circles: static, clipped to the footer, behind the plate; 0.75 x the landing peak */
-  .site-footer__orbs {
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    overflow: clip;
-    pointer-events: none;
-    container-type: inline-size;
-    /* Soft edges all round: the cluster fades out before the clip box ends */
-    mask-image:
-      linear-gradient(to right, transparent, #000 12%, #000 88%, transparent),
-      linear-gradient(to bottom, transparent, #000 15%, #000 85%, transparent);
-    mask-composite: intersect;
-  }
-  .orb {
-    --scale: calc(var(--fx-wiki-peak-scale) * 100%);
-    --fx-color: color-mix(in srgb, var(--fx-circle-1) var(--scale), transparent);
-    position: absolute;
-    width: var(--d);
-    aspect-ratio: 1;
-    inset-inline-start: calc(var(--cx) - var(--d) / 2);
-    inset-block-end: calc(var(--cy) - var(--d) / 2);
-    border-radius: 50%;
-    background: radial-gradient(
-      closest-side,
-      var(--fx-color) 0%,
-      color-mix(in srgb, var(--fx-color) 55%, transparent) 40%,
-      color-mix(in srgb, var(--fx-color) 18%, transparent) 72%,
-      transparent 100%
-    );
-  }
-  /* Centres sit far enough inside that no circle is cut hard by the clip box */
-  .orb--1 {
-    --d: 44cqw;
-    --cx: 72cqw;
-    --cy: 32cqw;
-  }
-  .orb--2 {
-    --d: 38cqw;
-    --cx: 60cqw;
-    --cy: 19cqw;
-    --fx-color: color-mix(in srgb, var(--fx-circle-2) var(--scale), transparent);
-  }
-  .orb--3 {
-    --d: 30cqw;
-    --cx: 84cqw;
-    --cy: 15cqw;
-    --fx-color: color-mix(in srgb, var(--fx-circle-3) var(--scale), transparent);
-  }
-  @media (max-width: 47.99rem) {
-    .orb--1 {
-      --d: 80cqw;
-      --cx: 66cqw;
-      --cy: 60cqw;
-    }
-    .orb--2 {
-      --d: 70cqw;
-      --cx: 44cqw;
-      --cy: 36cqw;
-    }
-    .orb--3 {
-      --d: 56cqw;
-      --cx: 74cqw;
-      --cy: 28cqw;
-    }
-  }
-  /* From 72rem the fixed cluster behind the TOC column (ui/WikiGlow.astro) replaces this one */
-  @media (min-width: 72rem) {
-    .site-footer__orbs {
-      display: none;
-    }
-  }
-  @media print, (forced-colors: active) {
-    .site-footer__orbs {
-      display: none;
     }
   }
   .site-footer__inner {

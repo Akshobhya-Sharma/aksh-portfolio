@@ -52,6 +52,7 @@ Bring the landing page and the Starlight internal page template in line with Aks
 21. **Sidebar order:** Home, Work, Notes, Experiments, About me. Top-level entries carry Phosphor icons (house, briefcase, notebook, flask, user). Detail in `design/redesign/10-icons-and-skill-cards.md`.
 22. **About "Skill set" is four icon cards** (mdx `Card` with `phosphor` prop); prose and h3 headings unchanged. `/portfolio/` gets a "Home" link card. BeforeAfter drags smoothly with pointer capture.
 23. **Wide screens: one centred 1440px box** (`--page-max`). Header and footer bars and their hairlines run full width; their contents, the wiki frame and the landing content sit in the box, inset by page-pad. The motion toggle aligns to the box right edge; circles stay at the window edge. Prev/next cards are at least 200px wide from 40rem up. Detail in `design/redesign/11-wide-layout.md`.
+24. **One circle layer on every page.** Wiki pages use the landing circles (same sizes, top-to-bottom float, tiering, toggle); WikiGlow is removed. On wiki pages the sidebar, content column and TOC all sit on glass; the footer sits below the frame and the rails end with it. Replaces 18.
 
 ## Known defects to fix (detail in `03-ux-spec.md`)
 

@@ -1,6 +1,6 @@
 /* global document, getComputedStyle, innerHeight, scrollTo, NodeFilter */ // measure() runs in the browser
-// Advisory geometry check for the background circles: along their whole path (the landing circles
-// float up and down the right side, the wiki cluster turns about a corner point) does a circle's
+// Advisory geometry check for the background circles: along their whole path (the circles
+// float up and down the right side of every page) does a circle's
 // visible radius reach text that is not on an opaque surface? There, text sits on a circle's
 // gradient, which scripts/contrast-check.mjs (still the authority on contrast) covers with its
 // worst case, so an overlap is a design warning, not a failure.
@@ -12,8 +12,8 @@
 // Visible radius = 72% of the circle's radius (where its gradient has 18% of the peak left), plus
 // 1.5cqw for the pointer parallax of the landing layer. The path is sampled by pausing the CSS
 // animations and stepping them through one full cycle. Text on an opaque surface (cards, header,
-// prev/next, footer plate, toggle) is ignored. Wiki circles are fixed to the window, so they are
-// checked at several scroll positions.
+// prev/next, toggle) and on glass panels (rails, content column, wiki footer: translucent with a
+// blur) is ignored. The page is checked at three scroll positions.
 import puppeteer from "puppeteer-core";
 import { findChrome, startServer, useTheme } from "./lib/browser.mjs";
 
@@ -38,24 +38,20 @@ const browser = await puppeteer.launch({ executablePath: findChrome(), headless:
 function measure({ VISIBLE, PARALLAX_CQW, STEPS }) {
   const box = (r) => ({ l: r.left, t: r.top, r: r.right, b: r.bottom });
 
-  const animations = document
-    .getAnimations()
-    .filter((a) => ["fx-float", "wiki-rotate"].includes(a.animationName));
+  const animations = document.getAnimations().filter((a) => ["fx-float"].includes(a.animationName));
   animations.forEach((a) => a.pause());
   const duration = (a) => a.effect.getTiming().duration;
 
-  const circles = [
-    ...document.querySelectorAll(".fx:not([data-demo]) .fx__circle, .wiki-glow__circle, .orb"),
-  ].filter((el) => el.offsetWidth > 0);
+  const circles = [...document.querySelectorAll(".fx:not([data-demo]) .fx__circle")].filter(
+    (el) => el.offsetWidth > 0,
+  );
   const discs = circles.map((el, i) => {
-    const layer = el.closest(".fx, .wiki-glow, .site-footer__orbs");
-    const landing = layer.classList.contains("fx");
-    const fixed = layer.classList.contains("wiki-glow");
-    const cqw = landing || !fixed ? layer.getBoundingClientRect().width / 100 : 0;
+    const layer = el.closest(".fx");
+    const cqw = layer.getBoundingClientRect().width / 100;
     return {
-      name: `${landing ? "landing" : fixed ? "wiki" : "footer"} circle ${i + 1}`,
-      radius: (el.offsetWidth / 2) * VISIBLE + (landing ? PARALLAX_CQW * cqw : 0),
-      clipped: !fixed,
+      name: `circle ${i + 1}`,
+      radius: (el.offsetWidth / 2) * VISIBLE + PARALLAX_CQW * cqw,
+      clipped: true,
       layer,
       el,
       path: [],
@@ -83,6 +79,7 @@ function measure({ VISIBLE, PARALLAX_CQW, STEPS }) {
       e && e !== document.body && e !== document.documentElement;
       e = e.parentElement
     ) {
+      if (getComputedStyle(e).backdropFilter !== "none") return true; // glass panel
       const m = getComputedStyle(e).backgroundColor.match(/rgba?\(([^)]+)\)/);
       if (!m) continue;
       const parts = m[1].split(/[ ,/]+/).filter(Boolean);
@@ -117,7 +114,7 @@ for (const theme of themes) {
       // ?fx=light forces the animated tier so the paths can be sampled
       await page.goto(`${server.url}${route}?fx=light`, { waitUntil: "networkidle0" });
       const height = await page.evaluate(() => document.documentElement.scrollHeight);
-      // Window-fixed circles move over the text as the page scrolls: look at start, middle, end
+      // Look at start, middle and end of the page
       const scrolls = [0, Math.max(0, (height - 900) / 2), Math.max(0, height - 900)];
       let found = 0;
       let nearest = Infinity;

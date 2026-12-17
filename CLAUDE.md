@@ -19,7 +19,7 @@ Astro 7 + Starlight 0.43 static site: a landing page plus a wiki (Home, Work, Ab
 ## Structure
 
 - `src/content/docs/<section>/<slug>/index.mdx` with images beside it. Components are auto-imported (`src/integrations/mdx-globals.mjs`); MDX files have no imports.
-- `src/components/`: `overrides/` (Starlight overrides, see its README), `mdx/` (content components), `landing/`, `ui/` (CaseImage pipeline, Lightbox, Icon, MotionToggle, WikiGlow).
+- `src/components/`: `overrides/` (Starlight overrides, see its README), `mdx/` (content components), `landing/`, `ui/` (CaseImage pipeline, Lightbox, Icon, MotionToggle).
 - `src/styles/tokens/primitives.css` → `semantic.css` (`light-dark()`) → `src/styles/starlight.css` (maps to `--sl-*`). Components use semantic tokens only. Global shell in `src/styles/base.css`; wiki template (rails, article rhythm, prev/next) in `src/styles/wiki.css`.
 - `src/pages/index.astro` (landing), `src/pages/styleguide.astro` (workbench, noindex). Registry: `src/data/components.ts`.
 

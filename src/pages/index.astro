@@ -3,9 +3,8 @@
 // template, so the sidebar is hidden. The hero text and buttons are set here and drawn by
 // overrides/Hero.astro; featured work comes from frontmatter (landing/FeaturedWork.astro).
 // Effects: fx-tier.js runs inline in every page head (astro.config.mjs) to pick the motion tier;
-// Effects.astro draws the circle layer.
+// the circle layer (landing/Effects.astro) is drawn by overrides/PageFrame.astro on every page.
 import StarlightPage from "@astrojs/starlight/components/StarlightPage.astro";
-import Effects from "../components/landing/Effects.astro";
 import FeaturedWork from "../components/landing/FeaturedWork.astro";
 import { getFeatured } from "../lib/collections";
 
@@ -37,6 +36,5 @@ const actions = [
     },
   }}
 >
-  <Effects />
   <FeaturedWork entries={featured} />
 </StarlightPage>

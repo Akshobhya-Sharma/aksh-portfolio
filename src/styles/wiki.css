@@ -1,8 +1,8 @@
 /* ==========================================================================
    WIKI TEMPLATE: the frame (rails, article column), rail states, article rhythm and
    prev/next. Tokens only. Unlayered, so it beats Starlight's `starlight.*` layers.
-   Starlight's rails are position: fixed and 100vh tall, so their borders run the full height of
-   the window at every scroll position (they only seem to "stop" in full-page screenshots).
+   From 50rem the rails are sticky inside the frame (see "Frame" below), not fixed: they end where
+   the main container ends, and the site footer sits under it.
    ========================================================================== */
 
 :root {
@@ -16,8 +16,8 @@
 /* From 50rem the page is a grid, rail column then main column, so the rails live INSIDE the frame
    and end where it ends; the site footer comes after the frame and never overlaps them. Each
    rail's column (.sidebar, .right-sidebar-container) is the full height of the frame and carries
-   the translucent glass (--surface-glass: the background circles behind it are muted) and its
-   divider; the rail's content (.sidebar-pane, .right-sidebar) is sticky inside it, under the header,
+   its divider (the sidebar column also the translucent glass, --surface-glass: the background
+   circles behind it are muted; the TOC column sits inside the glass content column); the rail's content (.sidebar-pane, .right-sidebar) is sticky inside it, under the header,
    as tall as its content up to the window, and scrolls on its own when taller. */
 .sidebar-pane {
   background: var(--surface-page); /* the mobile menu is opaque */
@@ -73,28 +73,6 @@
 }
 @media (min-width: 72rem) {
   .right-sidebar-container {
-    background: var(--surface-glass);
-    backdrop-filter: blur(var(--fx-glass-blur));
-  }
-  /* Solid fallbacks: no backdrop-filter support, reduced transparency, forced colours */
-  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-    .right-sidebar-container {
-      background: var(--surface-page);
-    }
-  }
-  @media (prefers-reduced-transparency: reduce) {
-    .right-sidebar-container {
-      background: var(--surface-page);
-      backdrop-filter: none;
-    }
-  }
-  @media (forced-colors: active) {
-    .right-sidebar-container {
-      background: Canvas;
-      backdrop-filter: none;
-    }
-  }
-  .right-sidebar-container {
     width: var(--wiki-toc-width);
   }
   [data-has-sidebar][data-has-toc] .main-pane {
@@ -125,6 +103,32 @@
   .right-sidebar .sl-container {
     width: auto;
     max-width: none;
+  }
+}
+
+/* ---- Content column: the same glass, so text on every page sits on a muted surface whatever the
+   circles do behind it. The whole main column of a wiki page (article, and the TOC from 72rem,
+   whose own column adds only its divider) ---- */
+:root[data-has-sidebar] .main-frame {
+  flex: 1; /* fill the page when the content is short */
+  background: var(--surface-glass);
+  backdrop-filter: blur(var(--fx-glass-blur));
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root[data-has-sidebar] .main-frame {
+    background: var(--surface-page);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  :root[data-has-sidebar] .main-frame {
+    background: var(--surface-page);
+    backdrop-filter: none;
+  }
+}
+@media (forced-colors: active) {
+  :root[data-has-sidebar] .main-frame {
+    background: Canvas;
+    backdrop-filter: none;
   }
 }
 
