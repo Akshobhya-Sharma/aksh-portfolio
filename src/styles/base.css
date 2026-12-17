@@ -4,6 +4,13 @@
    Starlight does not (links already use --sl-color-text-accent, mapped to --text-link).
    ========================================================================== */
 
+/* Only Figtree 400/500 and Newsreader 300 are hosted (fonts.css). Starlight asks for 600/700
+   in places (dt, th, strong, aside titles, search); without this the browser fakes a blurry
+   bold. With it, those render in the heaviest hosted face (500) instead. */
+:root {
+  font-synthesis-weight: none;
+}
+
 body {
   font-size: var(--type-size-body-1);
 }
