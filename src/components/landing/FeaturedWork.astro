@@ -239,6 +239,12 @@ const { entries, heading = "Featured work" } = Astro.props;
         translate var(--motion-duration-enter) var(--motion-ease-standard);
       transition-delay: calc(var(--i, 0) * var(--motion-stagger));
     }
+    /* One column below 40rem: cards enter one at a time as you scroll, so no stagger */
+    @media (max-width: 39.99rem) {
+      :root:is([data-fx="light"], [data-fx="full"]) .card.will-reveal.is-in {
+        transition-delay: 0s;
+      }
+    }
   }
   @media print {
     .card.will-reveal {

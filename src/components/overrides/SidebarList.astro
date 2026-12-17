@@ -118,7 +118,7 @@ const hasCurrent = (entry: Entry): boolean =>
       display: none;
     }
     .caret {
-      transition: transform 0.2s ease-in-out;
+      transition: transform var(--motion-duration-base) var(--motion-ease-state);
       flex-shrink: 0;
     }
     :global([dir="rtl"]) .caret {

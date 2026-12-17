@@ -144,6 +144,15 @@
   }
 }
 
+/* Entrances are slower and shorter on phones and small tablets (hero, reveals) */
+@media (max-width: 47.99rem) {
+  :root {
+    --motion-duration-enter: 400ms;
+    --motion-rise: 8px;
+    --motion-stagger: 80ms;
+  }
+}
+
 /* Spacing steps: tablet 768 to 1023, desktop 1024 and up */
 @media (min-width: 768px) {
   :root {
