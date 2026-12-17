@@ -103,6 +103,28 @@ for (const theme of ["light", "dark"]) {
       report(value >= min, value, min, `${what}: ${fg} on ${bg}`);
     }
   }
+  // "focus" gradient (Hero.astro): every stop, and the blend halfway between neighbours, as text
+  // on the page. Order: mint, teal, plum, rust, mint.
+  const hue = ["--accent-mint", "--accent-hue-teal", "--accent-hue-plum", "--accent-hue-rust"];
+  const ring = [...hue, hue[0]];
+  for (const stop of hue)
+    report(
+      ratio(color(stop, theme), color("--surface-page", theme)) >= 7,
+      ratio(color(stop, theme), color("--surface-page", theme)),
+      7,
+      `"focus" gradient stop: ${stop} on --surface-page`,
+    );
+  for (let i = 0; i < ring.length - 1; i++) {
+    const [a, b] = [color(ring[i], theme), color(ring[i + 1], theme)];
+    const mid = [0, 1, 2].map((k) => (a[k] + b[k]) / 2).concat(1);
+    const value = ratio(mid, color("--surface-page", theme));
+    report(
+      value >= 7,
+      value,
+      7,
+      `"focus" gradient blend: ${ring[i]} to ${ring[i + 1]} on --surface-page`,
+    );
+  }
   // Landing text over the effects, worst case: the three circles stacked at full strength, then
   // grain at its densest in the text colour (it darkens in light, lightens in dark).
   let fx = color("--surface-page", theme);

@@ -27,7 +27,7 @@ Astro 7 + Starlight 0.43 static site: a landing page plus a wiki (Home, Work, Ab
 
 - WCAG 2.2 AA minimum; text aims for AAA (7:1) in both themes. Keyboard and screen reader first. Never neutral-100 to 400 greys for text.
 - Content is readable and navigable without JS. JS is for enhancements only; nothing moves without JS or under `prefers-reduced-motion`.
-- Motion: `landing/fx-tier.js` is inlined in every page head (`astro.config.mjs`) and sets `<html data-fx="static|light|full">`. Hover/press movement is CSS under `:root[data-fx]` + `no-preference` (+ `(hover: hover)`); automatic motion (circles, hero entrance, scroll reveal) needs `light`/`full` and the "Background motion" toggle on. Only transform, opacity, colour and border-colour transition; no `transition: all`, no `will-change`.
+- Motion: `landing/fx-tier.js` is inlined in every page head (`astro.config.mjs`) and sets `<html data-fx="static|light|full">`. Hover/press movement is CSS under `:root[data-fx]` + `no-preference` (+ `(hover: hover)`); automatic motion (circles, hero entrance, scroll reveal) needs `light`/`full` and the "Background motion" toggle on. Only transform, opacity, colour and border-colour transition (one exception: the hero "focus" hue drift animates background-position, Tier 2, solid mint when off); no `transition: all`, no `will-change`.
 - Budgets (gzip, `npm run budget`): landing JS ≤ 35 KB, total ≤ 120 KB; wiki page JS ≤ 40 KB, total ≤ 150 KB. Lazy images excluded.
 - No Tailwind, UI frameworks, CMS, analytics or trackers. No invented metrics or claims.
 - Do not rewrite case-study prose, headings or alt text.

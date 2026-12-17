@@ -68,6 +68,11 @@
     var(--color-emerald-800),
     var(--color-emerald-300)
   ); /* "focus", bars, rules, active TOC */
+  /* The circles' hues as text, for the "focus" gradient (Hero.astro). Order there: mint, teal, plum,
+     rust, mint: mint is never next to plum (they blend under 7:1 in dark). Each is 7:1 on the page. */
+  --accent-hue-teal: light-dark(var(--color-teal-700), var(--color-teal-300));
+  --accent-hue-plum: light-dark(var(--color-plum-700), var(--color-plum-300));
+  --accent-hue-rust: light-dark(var(--color-rust-800), var(--color-rust-300));
   --accent-home: light-dark(var(--color-rust-700), var(--color-rust-300));
   --accent-huana: light-dark(var(--color-emerald-700), var(--color-emerald-300));
   --accent-figwrite: light-dark(var(--color-sage-700), var(--color-sage-300));

@@ -129,6 +129,48 @@ const [before, after] = (title ?? "").split(EMPHASIS);
     .hero__actions {
       --i: 2;
     }
+    /* "focus": the circles' hues drift through the word, slow and continuous. Colour, so it is the
+       one animation outside transform/opacity. Solid mint (above) is the static fallback. */
+    :root:is([data-fx="light"], [data-fx="full"]) h1 em {
+      background: linear-gradient(
+          90deg,
+          var(--accent-mint),
+          var(--accent-hue-teal),
+          var(--accent-hue-plum),
+          var(--accent-hue-rust),
+          var(--accent-mint)
+        )
+        0 0 / 300% 100% repeat-x;
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: hero-hue var(--motion-duration-hue) linear infinite;
+      /* italic overhang would be clipped by the text box */
+      padding-inline: 0.1em;
+      margin-inline: -0.1em;
+    }
+  }
+  @keyframes hero-hue {
+    to {
+      background-position-x: 300%;
+    }
+  }
+  @media (forced-colors: active) {
+    /* !important: must beat the animated rule's specificity */
+    h1 em {
+      background: none !important;
+      -webkit-text-fill-color: currentcolor !important;
+      color: CanvasText;
+      animation: none !important;
+    }
+  }
+  @media print {
+    h1 em {
+      background: none !important;
+      -webkit-text-fill-color: currentcolor !important;
+      color: var(--text-strong);
+      animation: none !important;
+    }
   }
   @keyframes hero-in {
     from {

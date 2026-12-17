@@ -71,6 +71,12 @@
   /* Project accents (decoration and large text only) */
   --color-rust-300: #f0a27a;
   --color-rust-700: #a64b1a;
+  --color-rust-800: #8a3c11; /* the circle's hue as text on light ("focus" gradient), 7:1 */
+  /* Teal and plum: the other two circle hues as text. 300 on dark, 700 on light; 7:1 on the page */
+  --color-teal-300: #6cc8e8;
+  --color-teal-700: #0b5a78;
+  --color-plum-300: #e89ad0;
+  --color-plum-700: #8a2a6a;
   --color-sage-300: #a9bfb7;
   --color-sage-700: #495b55;
 
@@ -135,6 +141,9 @@
   --motion-duration-press: 90ms; /* direct manipulation, under 100ms */
   --motion-duration-enter: 300ms; /* hero and reveal */
   --motion-duration-ambient: 24s; /* background circle loop, times a per-circle factor and --fx-pace */
+  --motion-duration-hue: calc(
+    var(--motion-duration-ambient) * 2 * var(--fx-pace)
+  ); /* "focus" colour: one full colour cycle (48s; 72s below 64rem) */
   --fx-pace: 1; /* ambient pace: 1 from 64rem, 1.5 below (semantic.css): one dial for all background motion */
   --motion-ease-standard: cubic-bezier(0.2, 0, 0, 1); /* enter and hover */
   --motion-ease-exit: cubic-bezier(0.4, 0, 1, 1); /* return from hover, close */

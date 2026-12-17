@@ -61,6 +61,9 @@ Components use only these.
 | `--accent-brand` | `accent/brand` | `--color-emerald-800` | `--color-emerald-300` |  |
 | `--accent-brand-surface` | `accent/brand-surface` | `--surface-tint-accent` | `--surface-tint-accent` |  |
 | `--accent-mint` | `accent/mint` | `--color-emerald-800` | `--color-emerald-300` | "focus", bars, rules, active TOC |
+| `--accent-hue-teal` | `accent/hue-teal` | `--color-teal-700` | `--color-teal-300` |  |
+| `--accent-hue-plum` | `accent/hue-plum` | `--color-plum-700` | `--color-plum-300` |  |
+| `--accent-hue-rust` | `accent/hue-rust` | `--color-rust-800` | `--color-rust-300` |  |
 | `--accent-home` | `accent/home` | `--color-rust-700` | `--color-rust-300` |  |
 | `--accent-huana` | `accent/huana` | `--color-emerald-700` | `--color-emerald-300` |  |
 | `--accent-figwrite` | `accent/figwrite` | `--color-sage-700` | `--color-sage-300` |  |
@@ -182,6 +185,11 @@ Raw values. Only semantic tokens and the Starlight map refer to these.
 | `--color-emerald-950` | `color/emerald/950` | `#2a3532` | accent tint, dark |
 | `--color-rust-300` | `color/rust/300` | `#f0a27a` |  |
 | `--color-rust-700` | `color/rust/700` | `#a64b1a` |  |
+| `--color-rust-800` | `color/rust/800` | `#8a3c11` | the circle's hue as text on light ("focus" gradient), 7:1 |
+| `--color-teal-300` | `color/teal/300` | `#6cc8e8` |  |
+| `--color-teal-700` | `color/teal/700` | `#0b5a78` |  |
+| `--color-plum-300` | `color/plum/300` | `#e89ad0` |  |
+| `--color-plum-700` | `color/plum/700` | `#8a2a6a` |  |
 | `--color-sage-300` | `color/sage/300` | `#a9bfb7` |  |
 | `--color-sage-700` | `color/sage/700` | `#495b55` |  |
 
@@ -247,6 +255,7 @@ Raw values. Only semantic tokens and the Starlight map refer to these.
 | `--motion-duration-press` | `motion/duration/press` | `90ms` | direct manipulation, under 100ms |
 | `--motion-duration-enter` | `motion/duration/enter` | `300ms` | hero and reveal |
 | `--motion-duration-ambient` | `motion/duration/ambient` | `24s` | background circle loop, times a per-circle factor and --fx-pace |
+| `--motion-duration-hue` | `motion/duration/hue` | `calc(--motion-duration-ambient * 2 * --fx-pace)` | "focus" colour: one full colour cycle (48s; 72s below 64rem) |
 | `--fx-pace` | `fx/pace` | `1` | ambient pace: 1 from 64rem, 1.5 below (semantic.css): one dial for all background motion |
 | `--motion-ease-standard` | `motion/ease/standard` | `cubic-bezier(0.2, 0, 0, 1)` | enter and hover |
 | `--motion-ease-exit` | `motion/ease/exit` | `cubic-bezier(0.4, 0, 1, 1)` | return from hover, close |
