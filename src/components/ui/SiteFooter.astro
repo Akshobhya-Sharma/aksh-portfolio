@@ -43,8 +43,13 @@ const isWiki = entry.data.template !== "splash";
   }
   /* Wiki: translucent with a blur, so circles behind it are muted. Solid fallbacks below. */
   .site-footer[data-wiki] {
-    background: var(--surface-glass);
-    backdrop-filter: blur(var(--fx-glass-blur));
+    background: var(--surface-glass-solid); /* no blur below 50rem: see wiki.css */
+  }
+  @media (min-width: 50rem) {
+    .site-footer[data-wiki] {
+      background: var(--surface-glass);
+      backdrop-filter: blur(var(--fx-glass-blur));
+    }
   }
   @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
     .site-footer[data-wiki] {

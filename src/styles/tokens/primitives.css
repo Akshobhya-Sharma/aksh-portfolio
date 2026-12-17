@@ -134,11 +134,12 @@
   --motion-duration-slow: 600ms; /* dialogs, larger movement */
   --motion-duration-press: 90ms; /* direct manipulation, under 100ms */
   --motion-duration-enter: 300ms; /* hero and reveal */
-  --motion-duration-ambient: 24s; /* landing effects loop */
+  --motion-duration-ambient: 24s; /* background circle loop, times a per-circle factor and --fx-pace */
+  --fx-pace: 1; /* ambient pace: 1 from 64rem, 1.5 below (semantic.css): one dial for all background motion */
   --motion-ease-standard: cubic-bezier(0.2, 0, 0, 1); /* enter and hover */
   --motion-ease-exit: cubic-bezier(0.4, 0, 1, 1); /* return from hover, close */
   --motion-ease-state: cubic-bezier(0.4, 0, 0.2, 1); /* colour and state changes, theme */
-  --motion-ease-ambient: cubic-bezier(0.45, 0, 0.55, 1);
+  --motion-ease-ambient: cubic-bezier(0.37, 0, 0.63, 1); /* sine: peak speed 1.57x the average */
   --motion-stagger: 60ms; /* step between siblings */
   --motion-shift-sm: 4px; /* button arrow nudge */
   --motion-shift-md: 6px; /* prev/next arrow slide */

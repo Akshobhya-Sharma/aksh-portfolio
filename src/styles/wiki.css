@@ -111,8 +111,15 @@
    whose own column adds only its divider) ---- */
 :root[data-has-sidebar] .main-frame {
   flex: 1; /* fill the page when the content is short */
-  background: var(--surface-glass);
-  backdrop-filter: blur(var(--fx-glass-blur));
+  /* Below 50rem no blur (it re-samples the moving circles every frame on a phone): a mostly opaque
+     surface mutes them instead */
+  background: var(--surface-glass-solid);
+}
+@media (min-width: 50rem) {
+  :root[data-has-sidebar] .main-frame {
+    background: var(--surface-glass);
+    backdrop-filter: blur(var(--fx-glass-blur));
+  }
 }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   :root[data-has-sidebar] .main-frame {

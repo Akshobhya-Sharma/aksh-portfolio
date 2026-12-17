@@ -1,32 +1,46 @@
-/* global document, getComputedStyle, innerHeight, scrollTo, NodeFilter */ // measure() runs in the browser
-// Advisory geometry check for the background circles: along their whole path (the circles
-// float up and down the right side of every page) does a circle's
-// visible radius reach text that is not on an opaque surface? There, text sits on a circle's
-// gradient, which scripts/contrast-check.mjs (still the authority on contrast) covers with its
-// worst case, so an overlap is a design warning, not a failure.
+/* global document, getComputedStyle, innerHeight, scrollTo, NodeFilter */ // page.evaluate callbacks run in the browser
+// Advisory check for the background circles. The circle layer is fixed to the window, so a
+// circle's path is the same in window coordinates whatever the scroll position; only the text
+// moves under it. For every route, viewport and theme the script samples the path once (pausing
+// the CSS animation and stepping it through one cycle), then scrolls the page in half-window
+// steps and, at each step, checks whether the visible radius of any circle reaches body text
+// (p, li, h1 to h3) that is not on a surface that mutes it. Some overlap while scrolling is
+// expected; scripts/contrast-check.mjs stays the authority on contrast, so this flags regressions
+// in size or placement, not single overlaps. Per case it reports the share of scroll samples with
+// an overlap and the closest clear distance, and warns when that share passes 25%.
 //   npm run circles                 warnings only, exit 0 (dev server: drafts and cards included)
 //   npm run circles -- --strict     exit 1 when there are warnings
 //   npm run circles -- --build      the built site (run `npm run build` first)
 //   npm run circles -- --url=http://localhost:4321   a dev server that is already running
+//   npm run circles -- --route=/about/   one route only
 //
-// Visible radius = 72% of the circle's radius (where its gradient has 18% of the peak left), plus
-// 1.5cqw for the pointer parallax of the landing layer. The path is sampled by pausing the CSS
-// animations and stepping them through one full cycle. Text on an opaque surface (cards, header,
-// prev/next, toggle) and on glass panels (rails, content column, wiki footer: translucent with a
-// blur) is ignored. The page is checked at three scroll positions.
+// Visible radius = 72% of the circle's radius (where 18% of the peak is left), plus 1.5cqw for
+// the pointer parallax. Text on opaque or glass surfaces (cards, header, prev/next, toggle, rails,
+// content column, wiki footer: a backdrop blur, or a background that is at least 85% opaque) is
+// ignored.
 import puppeteer from "puppeteer-core";
 import { findChrome, startServer, useTheme } from "./lib/browser.mjs";
 
 const args = process.argv.slice(2);
 const option = (name) => args.find((a) => a.startsWith(`--${name}=`))?.split("=")[1];
 const strict = args.includes("--strict");
-const widths = [320, 768, 1024, 1280, 1920];
+const viewports = [
+  [390, 844],
+  [844, 390],
+  [768, 1024],
+  [1280, 800],
+  [1920, 1080],
+  [2560, 1440],
+];
 const themes = ["light", "dark"];
-const routes = ["/", "/portfolio/", "/about/"];
+const routes = option("route")
+  ? [`/${option("route").replace(/^\/+/, "")}`]
+  : ["/", "/portfolio/", "/about/"];
 
 const VISIBLE = 0.72; // share of the radius where 18% of the peak is left
 const PARALLAX_CQW = 1.5;
 const STEPS = 24; // samples along one animation cycle
+const SHARE_LIMIT = 0.25;
 
 const external = option("url");
 const server = external
@@ -34,29 +48,20 @@ const server = external
   : await startServer({ dev: !args.includes("--build"), port: 4397 });
 const browser = await puppeteer.launch({ executablePath: findChrome(), headless: true });
 
-/** Runs in the page: sampled circle centres and text boxes off opaque surfaces, in window pixels. */
-function measure({ VISIBLE, PARALLAX_CQW, STEPS }) {
-  const box = (r) => ({ l: r.left, t: r.top, r: r.right, b: r.bottom });
-
-  const animations = document.getAnimations().filter((a) => ["fx-float"].includes(a.animationName));
+/** In the page: each circle's visible radius and sampled centres, in window pixels. */
+function circlePaths({ VISIBLE, PARALLAX_CQW, STEPS }) {
+  const animations = document.getAnimations().filter((a) => a.animationName === "fx-float");
   animations.forEach((a) => a.pause());
   const duration = (a) => a.effect.getTiming().duration;
-
-  const circles = [...document.querySelectorAll(".fx:not([data-demo]) .fx__circle")].filter(
-    (el) => el.offsetWidth > 0,
-  );
-  const discs = circles.map((el, i) => {
-    const layer = el.closest(".fx");
-    const cqw = layer.getBoundingClientRect().width / 100;
-    return {
-      name: `circle ${i + 1}`,
-      radius: (el.offsetWidth / 2) * VISIBLE + PARALLAX_CQW * cqw,
-      clipped: true,
-      layer,
-      el,
-      path: [],
-    };
-  });
+  const layer = document.querySelector(".fx:not([data-demo])");
+  const cqw = layer.getBoundingClientRect().width / 100;
+  const circles = [...layer.querySelectorAll(".fx__circle")].filter((el) => el.offsetWidth > 0);
+  const discs = circles.map((el, i) => ({
+    name: `circle ${i + 1}`,
+    radius: (el.offsetWidth / 2) * VISIBLE + PARALLAX_CQW * cqw,
+    el,
+    path: [],
+  }));
   for (let k = 0; k < STEPS; k++) {
     animations.forEach((a) => {
       a.currentTime = (k / (STEPS - 1)) * duration(a);
@@ -66,24 +71,26 @@ function measure({ VISIBLE, PARALLAX_CQW, STEPS }) {
       d.path.push({ x: r.left + r.width / 2, y: r.top + r.height / 2 });
     }
   }
-  const out = discs.map((d) => ({
-    name: d.name,
-    radius: d.radius,
-    path: d.path,
-    clip: d.clipped ? box(d.layer.getBoundingClientRect()) : null,
-  }));
+  return discs.map(({ name, radius, path }) => ({ name, radius, path }));
+}
 
-  const opaque = (el) => {
+/** In the page: body text boxes (window pixels) that are not on a muting surface. */
+function bodyText() {
+  const muting = (el) => {
     for (
       let e = el;
       e && e !== document.body && e !== document.documentElement;
       e = e.parentElement
     ) {
-      if (getComputedStyle(e).backdropFilter !== "none") return true; // glass panel
-      const m = getComputedStyle(e).backgroundColor.match(/rgba?\(([^)]+)\)/);
+      const cs = getComputedStyle(e);
+      if (cs.backdropFilter !== "none") return true; // glass with blur
+      // rgb(), rgba() or color(srgb ... / alpha) (what color-mix() computes to)
+      const m = cs.backgroundColor.match(/(?:rgba?|color)\(([^)]+)\)/);
       if (!m) continue;
       const parts = m[1].split(/[ ,/]+/).filter(Boolean);
-      if (parts.length < 4 || Number(parts[3]) >= 0.99) return true; // rgb() or alpha ~1
+      const alpha =
+        m[1].includes("/") || cs.backgroundColor.startsWith("rgba") ? Number(parts.at(-1)) : 1;
+      if (alpha >= 0.85) return true; // opaque or near-opaque glass
     }
     return false;
   };
@@ -93,65 +100,75 @@ function measure({ VISIBLE, PARALLAX_CQW, STEPS }) {
     const el = n.parentElement;
     if (!n.textContent.trim() || !el.checkVisibility() || el.closest("script, style, [hidden]"))
       continue;
-    if (getComputedStyle(el).position === "fixed" || opaque(el)) continue;
+    if (!el.closest("p, li, h1, h2, h3")) continue;
+    if (getComputedStyle(el).position === "fixed" || muting(el)) continue;
     const range = document.createRange();
     range.selectNodeContents(n);
     for (const r of range.getClientRects()) {
-      if (r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < innerHeight)
-        texts.push({ ...box(r), text: n.textContent.trim().slice(0, 40) });
+      if (r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < innerHeight && r.right > 0)
+        texts.push({
+          l: r.left,
+          t: r.top,
+          r: r.right,
+          b: r.bottom,
+          text: n.textContent.trim().slice(0, 40),
+        });
     }
   }
-  return { discs: out, texts };
+  return texts;
 }
 
-const warnings = new Set();
+const warnings = [];
 for (const theme of themes) {
-  for (const width of widths) {
+  for (const [width, height] of viewports) {
     for (const route of routes) {
       const page = await browser.newPage();
       await useTheme(page, theme);
-      await page.setViewport({ width, height: 900 });
+      await page.setViewport({ width, height });
       // ?fx=light forces the animated tier so the paths can be sampled
       await page.goto(`${server.url}${route}?fx=light`, { waitUntil: "networkidle0" });
-      const height = await page.evaluate(() => document.documentElement.scrollHeight);
-      // Look at start, middle and end of the page
-      const scrolls = [0, Math.max(0, (height - 900) / 2), Math.max(0, height - 900)];
-      let found = 0;
+      const discs = await page.evaluate(circlePaths, { VISIBLE, PARALLAX_CQW, STEPS });
+      const total = await page.evaluate(() => document.documentElement.scrollHeight);
+      const scrolls = [];
+      for (let y = 0; y < total - height; y += height / 2) scrolls.push(y);
+      scrolls.push(Math.max(0, total - height));
+
+      let overlapping = 0;
       let nearest = Infinity;
+      let example = "";
       for (const y of scrolls) {
         await page.evaluate((y) => scrollTo(0, y), y);
-        const { discs, texts } = await page.evaluate(measure, { VISIBLE, PARALLAX_CQW, STEPS });
+        const texts = await page.evaluate(bodyText);
+        let hit = false;
         for (const d of discs) {
           for (const t of texts) {
-            const l = d.clip ? Math.max(t.l, d.clip.l) : t.l;
-            const r = d.clip ? Math.min(t.r, d.clip.r) : t.r;
-            const top = d.clip ? Math.max(t.t, d.clip.t) : t.t;
-            const b = d.clip ? Math.min(t.b, d.clip.b) : t.b;
-            if (l >= r || top >= b) continue;
             const gap = Math.min(
               ...d.path.map(
                 (p) =>
-                  Math.hypot(Math.max(l - p.x, 0, p.x - r), Math.max(top - p.y, 0, p.y - b)) -
+                  Math.hypot(Math.max(t.l - p.x, 0, p.x - t.r), Math.max(t.t - p.y, 0, p.y - t.b)) -
                   d.radius,
               ),
             );
             nearest = Math.min(nearest, gap);
             if (gap < 0) {
-              found++;
-              warnings.add(
-                `${theme} ${width}px ${route}: ${d.name} reaches "${t.text}" (${Math.round(-gap)}px)`,
-              );
+              hit = true;
+              example ||= `${d.name} reaches "${t.text}" (${Math.round(-gap)}px)`;
             }
           }
         }
+        if (hit) overlapping++;
       }
-      console.log(
-        `${found ? "warn" : "ok  "} ${theme} ${width}px ${route}: ` +
-          (nearest === Infinity
-            ? "no text in reach"
-            : `closest text ${Math.round(nearest)}px clear`) +
-          (found ? `, ${found} overlap(s)` : ""),
-      );
+      const share = overlapping / scrolls.length;
+      const label = `${theme} ${width}x${height} ${route}`;
+      const line =
+        `${label}: ${overlapping}/${scrolls.length} scroll samples overlap (${Math.round(share * 100)}%), ` +
+        (nearest === Infinity ? "no text in reach" : `closest text ${Math.round(nearest)}px clear`);
+      if (share > SHARE_LIMIT) {
+        warnings.push(`${line}; e.g. ${example}`);
+        console.log(`warn ${line}`);
+      } else {
+        console.log(`ok   ${line}`);
+      }
       await page.close();
     }
   }
@@ -159,9 +176,11 @@ for (const theme of themes) {
 await browser.close();
 server.stop();
 
-if (warnings.size) {
-  console.warn(`\n${warnings.size} overlap(s) (advisory):\n${[...warnings].join("\n")}`);
+if (warnings.length) {
+  console.warn(
+    `\n${warnings.length} case(s) over ${SHARE_LIMIT * 100}% of scroll samples (advisory):\n${warnings.join("\n")}`,
+  );
   if (strict) process.exit(1);
 } else {
-  console.log("\nNo circle reaches text that is not on an opaque surface.");
+  console.log(`\nNo case has circles reaching body text in over ${SHARE_LIMIT * 100}% of samples.`);
 }

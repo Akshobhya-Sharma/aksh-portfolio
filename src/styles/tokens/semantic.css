@@ -101,6 +101,11 @@
     var(--surface-page) 38%,
     transparent
   ); /* rails and footer over the circles, with the blur below */
+  --surface-glass-solid: color-mix(
+    in srgb,
+    var(--surface-page) 88%,
+    transparent
+  ); /* below 50rem: no blur, mostly opaque */
   --fx-glass-blur: 16px;
   --fx-parallax: 3cqw; /* pointer drift: the layer moves at most half of this */
 
@@ -125,6 +130,13 @@
 }
 :root[data-theme="dark"] {
   --fx-grain-opacity: 0.05; /* numbers cannot use light-dark() */
+}
+
+/* Ambient motion is paced slower below 64rem (circles, and anything else that uses --fx-pace) */
+@media (max-width: 63.99rem) {
+  :root {
+    --fx-pace: 1.5;
+  }
 }
 
 /* Spacing steps: tablet 768 to 1023, desktop 1024 and up */

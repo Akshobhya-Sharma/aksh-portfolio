@@ -92,6 +92,7 @@ Components use only these.
 | `--fx-grain-opacity` | `fx/grain-opacity` | `0` | `0.05` | light: no grain, to leave room for the circles |
 | `--fx-wiki-peak-scale` | `fx/wiki-peak-scale` | `1` | `1` | wiki circles = landing peak x this (the stack still passes the check) |
 | `--surface-glass` | `surface/glass` | `color-mix(in srgb, --surface-page 38%, transparent)` | `color-mix(in srgb, --surface-page 38%, transparent)` | rails and footer over the circles, with the blur below |
+| `--surface-glass-solid` | `surface/glass-solid` | `color-mix(in srgb, --surface-page 88%, transparent)` | `color-mix(in srgb, --surface-page 88%, transparent)` | below 50rem: no blur, mostly opaque |
 | `--fx-glass-blur` | `fx/glass-blur` | `16px` | `16px` |  |
 | `--fx-parallax` | `fx/parallax` | `3cqw` | `3cqw` | pointer drift: the layer moves at most half of this |
 
@@ -245,11 +246,12 @@ Raw values. Only semantic tokens and the Starlight map refer to these.
 | `--motion-duration-slow` | `motion/duration/slow` | `600ms` | dialogs, larger movement |
 | `--motion-duration-press` | `motion/duration/press` | `90ms` | direct manipulation, under 100ms |
 | `--motion-duration-enter` | `motion/duration/enter` | `300ms` | hero and reveal |
-| `--motion-duration-ambient` | `motion/duration/ambient` | `24s` | landing effects loop |
+| `--motion-duration-ambient` | `motion/duration/ambient` | `24s` | background circle loop, times a per-circle factor and --fx-pace |
+| `--fx-pace` | `fx/pace` | `1` | ambient pace: 1 from 64rem, 1.5 below (semantic.css): one dial for all background motion |
 | `--motion-ease-standard` | `motion/ease/standard` | `cubic-bezier(0.2, 0, 0, 1)` | enter and hover |
 | `--motion-ease-exit` | `motion/ease/exit` | `cubic-bezier(0.4, 0, 1, 1)` | return from hover, close |
 | `--motion-ease-state` | `motion/ease/state` | `cubic-bezier(0.4, 0, 0.2, 1)` | colour and state changes, theme |
-| `--motion-ease-ambient` | `motion/ease/ambient` | `cubic-bezier(0.45, 0, 0.55, 1)` |  |
+| `--motion-ease-ambient` | `motion/ease/ambient` | `cubic-bezier(0.37, 0, 0.63, 1)` | sine: peak speed 1.57x the average |
 | `--motion-stagger` | `motion/stagger` | `60ms` | step between siblings |
 | `--motion-shift-sm` | `motion/shift/sm` | `4px` | button arrow nudge |
 | `--motion-shift-md` | `motion/shift/md` | `6px` | prev/next arrow slide |

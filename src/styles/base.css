@@ -127,7 +127,7 @@ html {
     scroll-padding-block-end: 0; /* the toggle is in the page flow here, see ui/MotionToggle.astro */
   }
 }
-/* The landing circle layer (landing/Effects.astro) is absolute against the whole page */
+/* Positioning context for the styleguide demo layers (the page circle layer is fixed) */
 body {
   position: relative;
 }

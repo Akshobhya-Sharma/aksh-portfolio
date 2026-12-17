@@ -6,13 +6,14 @@
 //           transform animation only, no filter: blur)
 //   full    light, plus the layer drifts a little toward the pointer (transform only). No extra
 //           circles: more overlap would push secondary text and links under 7:1.
-// The layer covers the whole page (absolute inside <body>, which is positioned in base.css), so
-// the circles sit bottom-right whatever the page height. Above the 1440px page box (--page-max)
-// the layer stays full width so the glow hugs the window edge, and sizes are capped to the box. Sizes and positions are in cqw (a share
-// of the page width), capped in cqh so a short page (no featured work yet) keeps them clear of
-// the hero. Peak alphas (--fx-circle-*) are the most scripts/contrast-check.mjs allows
-// with all three stacked; scripts/circles-geometry.mjs checks that no circle reaches text that is
-// not on an opaque surface (advisory). The grain is shared by every page (overrides/PageFrame.astro).
+// The layer is fixed to the window (100lvh: the mobile toolbar never resizes it, so the circles
+// never jump), so on every page the circles sit bottom-right of what you see and float a little
+// way up and down there while the page scrolls over them. Travel is one window at most, capped in
+// px, and paced by --fx-pace (docs: design/redesign/12 and 13). Sizes and positions are in cqw (a
+// share of the window width), capped in cqh for landscape phones and in --page-max on wide
+// screens. Peak alphas (--fx-circle-*) are the most scripts/contrast-check.mjs allows with all
+// three stacked; scripts/circles-geometry.mjs reports how often the circles reach body text while
+// scrolling (advisory). The grain is shared by every page (overrides/PageFrame.astro).
 // Motion pauses when the layer is off screen or the tab is hidden; the "Background motion" toggle
 // (ui/MotionToggle.astro) is the WCAG 2.2.2 pause mechanism.
 // Purely decorative: aria-hidden, no pointer events, behind content (z-index -1).
@@ -69,6 +70,7 @@ const { demo } = Astro.props;
     "pointermove",
     (e) => {
       if (
+        e.pointerType === "touch" ||
         reduced.matches ||
         !layers.some((l) => tierOf(l) === "full" && !l.hasAttribute("data-paused"))
       )
@@ -90,6 +92,18 @@ const { demo } = Astro.props;
     pointer-events: none;
     container-type: size;
   }
+  /* The page layer is fixed to the window; lvh (not dvh) so the toolbar cannot change cqh */
+  .fx:not([data-demo]) {
+    position: fixed;
+    block-size: 100vh;
+    block-size: 100lvh;
+    --fx-travel-cap: 720px; /* below 48rem, see 12-motion-refine: caps the speed on phones */
+  }
+  @media (min-width: 48rem) {
+    .fx {
+      --fx-travel-cap: 1000px;
+    }
+  }
   .fx[data-demo] {
     z-index: 0;
   }
@@ -98,7 +112,7 @@ const { demo } = Astro.props;
     inset: 0;
     translate: calc(var(--fx-px, 0) * var(--fx-parallax)) calc(var(--fx-py, 0) * var(--fx-parallax));
   }
-  /* Each circle: diameter --d, centre --cx from the left and --cy up from the page bottom */
+  /* Each circle: diameter --d, centre --cx from the left and --cy up from the layer bottom */
   .fx__circle {
     --fx-color: var(--fx-circle-1);
     position: absolute;
@@ -106,9 +120,9 @@ const { demo } = Astro.props;
     aspect-ratio: 1;
     inset-inline-start: calc(var(--cx) - var(--d) / 2);
     inset-block-end: calc(var(--cy) - var(--d) / 2);
-    /* The float moves the circle up until its centre is as far below the page top as it started
-       above the bottom: along the whole right side */
-    --fx-travel: calc(100cqh - 2 * var(--cy));
+    /* Float distance: at most the room above it (mirror of its start), 80% of the window and a px
+       cap, so one leg is slow whatever the screen */
+    --fx-travel: min(max(0px, calc(100cqh - 2 * var(--cy))), 80cqh, var(--fx-travel-cap));
     border-radius: 50%;
     /* Soft edges without filter: blur. 72% of the radius is where 18% of the peak is left: the
        "visible radius" circles-geometry.mjs checks. */
@@ -122,56 +136,63 @@ const { demo } = Astro.props;
     animation: fx-float var(--fx-duration) var(--motion-ease-ambient) infinite alternate;
   }
   .fx__circle--1 {
-    --d: min(60cqw, 52cqh, calc(var(--page-max) * 0.6));
+    --d: min(60cqw, 90cqh, calc(var(--page-max) * 0.6));
     --cx: 88cqw;
     --cy: min(38cqw, 28cqh, calc(var(--page-max) * 0.38));
     --fx-color: var(--fx-circle-1);
-    --fx-duration: calc(var(--motion-duration-ambient) * 2);
+    --fx-duration: calc(
+      var(--motion-duration-ambient) * 2.5 * var(--fx-pace)
+    ); /* periods 8 : 10 : 13 */
   }
   .fx__circle--2 {
-    --d: min(52cqw, 45cqh, calc(var(--page-max) * 0.52));
+    --d: min(52cqw, 90cqh, calc(var(--page-max) * 0.52));
     --cx: 82cqw;
     --cy: min(10cqw, 9cqh, calc(var(--page-max) * 0.1));
     --fx-color: var(--fx-circle-2);
     /* Stops short of the top so its soft edge stays below the headline */
-    --fx-travel: calc(100cqh - 2 * var(--cy) - 0.35 * var(--d));
-    --fx-duration: calc(var(--motion-duration-ambient) * 2.6);
+    --fx-travel: min(
+      max(0px, calc(100cqh - 2 * var(--cy) - 0.35 * var(--d))),
+      80cqh,
+      var(--fx-travel-cap)
+    );
+    --fx-duration: calc(var(--motion-duration-ambient) * 3.25 * var(--fx-pace));
   }
   .fx__circle--3 {
-    --d: min(40cqw, 35cqh, calc(var(--page-max) * 0.4));
+    --d: min(40cqw, 90cqh, calc(var(--page-max) * 0.4));
     --cx: 94cqw;
     --cy: min(5cqw, 5cqh, calc(var(--page-max) * 0.05));
     --fx-color: var(--fx-circle-3);
-    --fx-duration: calc(var(--motion-duration-ambient) * 1.6);
+    --fx-duration: calc(var(--motion-duration-ambient) * 2 * var(--fx-pace));
   }
   /* Tablet: same centres, smaller circles */
   @media (max-width: 63.99rem) {
     .fx__circle--1 {
-      --d: min(48cqw, 52cqh);
+      --d: min(48cqw, 90cqh);
     }
     .fx__circle--2 {
-      --d: min(41.6cqw, 45cqh);
+      --d: min(41.6cqw, 90cqh);
     }
     .fx__circle--3 {
-      --d: min(32cqw, 35cqh);
+      --d: min(32cqw, 90cqh);
     }
   }
-  /* Mobile: the page is tall and narrow, so bigger circles hugging the bottom edge */
+  /* Phones: three smaller circles parked to the right (a fixed layer: a circle as wide as the
+     screen would sit behind all the text at all times) */
   @media (max-width: 47.99rem) {
     .fx__circle--1 {
-      --d: 110cqw;
-      --cx: 75cqw;
+      --d: min(70cqw, 90cqh);
+      --cx: 80cqw;
       --cy: 30cqw;
     }
     .fx__circle--2 {
-      --d: 100cqw;
-      --cx: 45cqw;
-      --cy: 0cqw;
+      --d: min(60cqw, 90cqh);
+      --cx: 92cqw;
+      --cy: 6cqw;
     }
     .fx__circle--3 {
-      --d: 90cqw;
+      --d: min(50cqw, 90cqh);
       --cx: 100cqw;
-      --cy: 8cqw;
+      --cy: 20cqw;
     }
   }
   /* Motion only in the light and full tiers. Never without JS (no data-fx), where it could
