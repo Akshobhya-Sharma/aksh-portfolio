@@ -56,6 +56,7 @@ Bring the landing page and the Starlight internal page template in line with Aks
 25. **Circles are fixed to the viewport** and speed-capped (about 10 px/s phone, 14 tablet, 20 desktop on average; `--fx-pace`), smaller on phones; no backdrop-filter below 50rem. Detail in `design/redesign/12-motion-refine.md` and `13-viewport-circles.md`.
 26. **Hero "focus" drifts through text-safe circle hues** (7:1 in both themes, 48s/72s); solid mint whenever automatic motion is off. Small screens get gentler entrance and reveal motion.
 27. **Wiki rails are one shared rule set**; sidebar, content and TOC columns all end at the footer, enforced by `npm run rails`. Section index pages list entries as icon cards matching the sidebar icons.
+28. **Landing total budget raised to 130 KB** (owner, 2026-12-17): fonts and covers, JS unchanged.
 
 ## Known defects to fix (detail in `03-ux-spec.md`)
 

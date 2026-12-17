@@ -29,7 +29,7 @@ People learning from the process first; recruiters and small-project clients sec
 - Accessibility: WCAG 2.2 AA minimum. Text contrast aims for AAA (7:1) in both themes, including over the effects layer. Keyboard and screen reader first, visible focus, `prefers-reduced-motion` respected.
 - Without JS: every page is readable and navigable. JS adds enhancements only (search, theme picker, lightbox, carousel buttons, before/after slider, effects motion). Nothing moves without JS.
 - Performance budgets (gzip transfer, lazy images excluded, checked by `npm run budget`):
-  - Landing page, light and full effects tiers: JS ≤ 35 KB, total ≤ 120 KB.
+  - Landing page, light and full effects tiers: JS ≤ 35 KB, total ≤ 130 KB (raised from 120 KB on 2026-12-17, owner decision, visual refresh).
   - Wiki page: JS ≤ 40 KB, total ≤ 150 KB.
 - Images: AVIF and WebP generated at build, widths matched to the layout, explicit dimensions.
 - Stack: Astro, Starlight, plain CSS custom properties, open-source tools only. No Tailwind, UI frameworks or CMS.

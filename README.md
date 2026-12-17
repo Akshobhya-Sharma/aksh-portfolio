@@ -108,7 +108,7 @@ Change `src/styles/tokens/primitives.css` (raw values) or `semantic.css` (`light
 
 - WCAG 2.2 AA minimum; text contrast aims for 7:1 in both themes.
 - Every page reads and navigates without JS. JS is an enhancement; nothing moves without it or under reduced motion.
-- Budgets, gzip, lazy images excluded: landing page JS ≤ 35 KB and total ≤ 120 KB; wiki page JS ≤ 40 KB and total ≤ 150 KB.
+- Budgets, gzip, lazy images excluded: landing page JS ≤ 35 KB and total ≤ 130 KB; wiki page JS ≤ 40 KB and total ≤ 150 KB.
 - No analytics, trackers or third-party requests.
 
 ## Deploy
