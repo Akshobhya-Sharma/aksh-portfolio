@@ -6,9 +6,7 @@ public/fonts
 design
 docs
 specs
-case_studies
 CHANGELOG.md
-archive
 docs-site/DESIGN-TOKENS.md
 docs-site/tokens.json
 src/content/docs/kitchen-sink/index.mdx
