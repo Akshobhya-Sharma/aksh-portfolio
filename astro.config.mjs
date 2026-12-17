@@ -94,9 +94,10 @@ export default defineConfig({
       sidebar: [
         { label: "Home", slug: "portfolio" },
         ...listGroup("Work", "work"),
-        { slug: "about" } /* label: sidebar.label in its frontmatter */,
         ...listGroup("Notes", "notes"),
         ...listGroup("Experiments", "experiments"),
+        /* last, below all the work; label: sidebar.label in its frontmatter */
+        { slug: "about" },
       ],
       expressiveCode: {
         themes: [codeTheme("code-theme-dark.json"), codeTheme("code-theme-light.json")],
