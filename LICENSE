@@ -1,0 +1,48 @@
+SCOPE OF THIS LICENSE
+
+The MIT License below applies only to this repository's source code: the site
+setup, configuration, components, styles, design tokens, scripts, templates and
+technical documentation, plus the placeholder page and media in
+src/content/docs/kitchen-sink/.
+
+It does not apply to the portfolio materials, which include:
+
+- case studies, notes, experiments, project descriptions and other written
+  content, including all other pages in src/content/docs/, the specs in specs/
+  (except _component.template.md), and personal text that appears inside source
+  files (such as the landing page and footer copy);
+- photographs, screenshots, diagrams and other graphics, wherever they appear;
+- names, logos and branding, including src/assets/logo.svg, public/favicon.svg
+  and public/open-graph-image.png.
+
+Except for any third-party material they contain, the portfolio materials are
+© Akshobhya Sharma, 2026. All rights reserved. The MIT License grants no permission
+to reuse them. If you build on this code, replace them with your own.
+
+Third-party material, such as the fonts in public/fonts/, remains under its own
+license. Nothing in this notice changes those terms or claims rights in that
+material.
+
+-------------------------------------------------------------------------------
+
+MIT License
+
+Copyright (c) 2026, Akshobhya Sharma
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

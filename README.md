@@ -117,5 +117,10 @@ Change `src/styles/tokens/primitives.css` (raw values) or `semantic.css` (`light
 
 ## Licences
 
+The source code is MIT licensed, so you are welcome to reuse the setup and components. Case studies, other written content, images and branding are not included: all rights reserved. [LICENSE](LICENSE) has the exact scope.
+
+Third-party material keeps its own licence:
+
 - Newsreader and Figtree: SIL Open Font License 1.1 (`public/fonts/OFL-*.txt`).
 - Phosphor Icons (`@phosphor-icons/core`): MIT, used at build time only.
+- Code block themes (`src/styles/code-theme-*.json`): based on [GitHub's VS Code themes](https://github.com/primer/github-vscode-theme), MIT (`src/styles/code-theme-LICENSE.txt`).
