@@ -7,10 +7,10 @@ src/content/docs/kitchen-sink/.
 
 It does not apply to the portfolio materials, which include:
 
-- case studies, project descriptions and other written content, including all
-  other pages in src/content/docs/, the specs in specs/ (except
-  _component.template.md), and personal text that appears inside source files
-  (such as the landing page and footer copy);
+- case studies, notes, experiments, project descriptions and other written
+  content, including all other pages in src/content/docs/, the specs in specs/
+  (except _component.template.md), and personal text that appears inside source
+  files (such as the landing page and footer copy);
 - photographs, screenshots, diagrams and other graphics, wherever they appear;
 - names, logos and branding, including src/assets/logo.svg, public/favicon.svg
   and public/open-graph-image.png.
