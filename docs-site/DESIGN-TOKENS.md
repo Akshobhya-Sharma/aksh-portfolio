@@ -105,8 +105,10 @@ Components use only these.
 | `--page-max` | `page/max` | `--layout-content-max` | `--layout-content-max` |  |
 | `--page-edge` | `page/edge` | `max(0px, calc((100% - --page-max) / 2))` | `max(0px, calc((100% - --page-max) / 2))` |  |
 | `--space-page-pad` | `space/page-pad` | `--space-16` | `--space-16` | page padding, header/footer inset, wiki gutters |
-| `--space-section` | `space/section` | `--space-48` | `--space-48` | between landing sections, above footer |
-| `--space-rule-gap` | `space/rule-gap` | `--space-48` | `--space-48` | after hero rule, above article H2 rules |
+| `--space-section` | `space/section` | `--space-48` | `--space-48` | site footer padding |
+| `--space-rule-gap` | `space/rule-gap` | `--space-48` | `--space-48` | both sides of the landing rule, above article H2s and their rules |
+| `--space-rule-after` | `space/rule-after` | `--space-24` | `--space-24` | article rule to its H2 |
+| `--space-subsection` | `space/subsection` | `--space-32` | `--space-32` | above article H3 |
 | `--space-block` | `space/block` | `--space-24` | `--space-24` | between blocks, hero paragraph to buttons |
 | `--space-card-pad` | `space/card-pad` | `--space-16` | `--space-16` | card text, footer plate |
 | `--space-grid-gap` | `space/grid-gap` | `--space-16` | `--space-16` | cards, image grids, prev/next |
