@@ -1,4 +1,6 @@
 ---
+// A large image in a scrollable frame with Fit, 2x and 3x. Zoom and scrolling are CSS only; the
+// script adds dragging with a mouse. Touch keeps the browser's own scrolling.
 import type { ImageSource } from "../../lib/images";
 import CaseImage from "../ui/CaseImage.astro";
 
@@ -20,7 +22,7 @@ const levels = [
 const hintId = `${id}-hint`;
 ---
 
-<figure class="zoom not-content" style={`--zoom-height: ${height}`}>
+<figure class="zoom not-content" data-zoom style={`--zoom-height: ${height}`}>
   <fieldset class="zoom__levels">
     <legend>Zoom</legend>
     {levels.map((level) => (
@@ -53,6 +55,40 @@ const hintId = `${id}-hint`;
   {/* eslint-enable astro/jsx-a11y/no-noninteractive-tabindex */}
   {caption && <figcaption>{caption}</figcaption>}
 </figure>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>("[data-zoom]")) {
+    const canvas = root.querySelector<HTMLElement>(".zoom__canvas")!;
+    // Images must not start the browser's own image drag, which would cancel the pointer
+    canvas.addEventListener("dragstart", (e) => e.preventDefault());
+
+    let from = { x: 0, y: 0, left: 0, top: 0 };
+    canvas.addEventListener("pointerdown", (e) => {
+      if (e.pointerType !== "mouse" || e.button !== 0) return;
+      const { scrollWidth, scrollHeight, clientWidth, clientHeight, clientLeft, clientTop } =
+        canvas;
+      if (scrollWidth <= clientWidth && scrollHeight <= clientHeight) return;
+      // Leave the scrollbars alone
+      const box = canvas.getBoundingClientRect();
+      if (e.clientX >= box.left + clientLeft + clientWidth) return;
+      if (e.clientY >= box.top + clientTop + clientHeight) return;
+      from = { x: e.clientX, y: e.clientY, left: canvas.scrollLeft, top: canvas.scrollTop };
+      canvas.setPointerCapture(e.pointerId);
+      canvas.toggleAttribute("data-dragging", true);
+    });
+    canvas.addEventListener("pointermove", (e) => {
+      if (!canvas.hasPointerCapture(e.pointerId)) return;
+      canvas.scrollLeft = from.left - (e.clientX - from.x);
+      canvas.scrollTop = from.top - (e.clientY - from.y);
+    });
+    // Fires on release and on cancel
+    canvas.addEventListener("lostpointercapture", () => canvas.removeAttribute("data-dragging"));
+
+    root.dataset.enhanced = "";
+    root.querySelector(".zoom__hint")!.textContent =
+      "Pick a zoom level, then drag, scroll or use the arrow keys to move around the image.";
+  }
+</script>
 
 <style>
   .zoom {
@@ -100,6 +136,33 @@ const hintId = `${id}-hint`;
     overflow: auto;
     border: 1px solid var(--border-strong);
     background: var(--surface-raised);
+  }
+  /* Always show the scrollbars (macOS hides them): they are the no-drag way to pan with a pointer */
+  .zoom__canvas::-webkit-scrollbar {
+    width: var(--space-12);
+    height: var(--space-12);
+  }
+  .zoom__canvas::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+  .zoom__canvas::-webkit-scrollbar-thumb {
+    border: 2px solid var(--surface-raised);
+    border-radius: var(--radius-full);
+    background: var(--text-secondary);
+  }
+  @media (forced-colors: active) {
+    .zoom__canvas::-webkit-scrollbar-thumb {
+      background: CanvasText;
+    }
+  }
+  /* Fit shows the whole image, so there is nothing to drag */
+  .zoom[data-enhanced]:where(:not(:has(input[value="fit"]:checked))) .zoom__canvas {
+    cursor: grab;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .zoom[data-enhanced] .zoom__canvas[data-dragging] {
+    cursor: grabbing;
   }
   /* Raster sources render <picture>; let the img be the flex item in both cases */
   .zoom__canvas :global(picture) {

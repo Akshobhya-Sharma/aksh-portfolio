@@ -225,7 +225,7 @@ Placeholder text.
       },
     ],
     howTo: [
-      "Use a ZoomCanvas for a large image readers may need to inspect. Readers pick Fit, 2x or 3x, then scroll to pan. Set height to size the frame. It works without JavaScript.",
+      "Use a ZoomCanvas for a large image readers may need to inspect. Readers pick Fit, 2x or 3x, then drag or scroll to pan. Set height to size the frame. Without JavaScript, everything but dragging still works.",
       "id must be unique on the page. height is the frame height, in rem or dvh. The image is centred at Fit.",
     ],
   },
