@@ -31,7 +31,8 @@ const { value, label } = Astro.props;
     color: var(--text-secondary);
   }
   .value {
-    margin: var(--space-4) 0 0;
+    margin: var(--space-8) 0 0;
+    padding: 0; /* cancels the 1rem indent Starlight adds to dd */
     font-family: var(--type-family-serif);
     font-size: var(--type-size-h2);
     line-height: var(--type-leading-heading);
