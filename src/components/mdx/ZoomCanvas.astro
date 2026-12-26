@@ -137,7 +137,7 @@ const hintId = `${id}-hint`;
     border: 1px solid var(--border-strong);
     background: var(--surface-raised);
   }
-  /* Always show the scrollbars (macOS hides them): they are the no-drag way to pan with a pointer */
+  /* Keep scrollbars visible where the browser allows it (not Firefox on macOS): they pan without dragging */
   .zoom__canvas::-webkit-scrollbar {
     width: var(--space-12);
     height: var(--space-12);
