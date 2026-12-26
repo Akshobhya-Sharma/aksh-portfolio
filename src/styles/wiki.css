@@ -113,16 +113,13 @@
   min-block-size: var(--size-target);
   padding-block: var(--space-8);
   font-size: var(--type-size-body-2);
-  line-height: 1.4;
 }
 .sidebar-content a {
   border-inline-start: 3px solid transparent;
   border-radius: 0;
-  color: var(--text-primary);
 }
 .sidebar-content a:hover {
   background: var(--surface-tint);
-  color: var(--text-strong);
 }
 .sidebar-content a,
 .right-sidebar-panel a {
@@ -155,7 +152,6 @@
 .sidebar-content .large {
   font-size: var(--type-size-body-2);
   font-weight: var(--type-weight-medium);
-  color: var(--text-strong);
 }
 /* Icons (overrides/SidebarList.astro): 20px, 12px from the label, vertically centred. The same
    3px start inset as the links keeps group labels and links on one left edge. Pages inside a
@@ -186,7 +182,6 @@
 }
 .right-sidebar-panel h2 {
   margin-block-end: var(--space-8);
-  color: var(--text-strong);
   font-size: var(--type-size-body-2);
   font-weight: var(--type-weight-medium);
 }
@@ -217,9 +212,7 @@
    wrapper, never the heading (a margin on the anchor link stretches the heading's line).
    :where() keeps these rules weak, so a component's own margins win. */
 .sl-markdown-content hr {
-  margin-block: var(--space-rule-gap) 0;
-  border: 0;
-  border-block-start: 1px solid var(--border-subtle);
+  margin-block-start: var(--space-rule-gap);
 }
 :where(.sl-markdown-content * + .level-h2) {
   margin-block-start: var(--space-rule-gap);
@@ -243,6 +236,19 @@
 :where(.sl-markdown-content :is(ul, ol):not([class], .not-content *) > li + li) {
   margin-block-start: var(--space-8);
 }
+/* Components without prose opt out of Starlight's content styles with its `not-content` class; that
+   also drops its image, link and wrapping defaults, so restore the ones they use */
+:where(.not-content :is(img, picture)) {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+:where(.not-content .lightbox-link) {
+  color: var(--text-link);
+}
+:where(.not-content :is(figcaption, .card)) {
+  overflow-wrap: anywhere;
+}
 /* Starlight spaces all siblings, including the <source> and <img> of a <picture> */
 :where(.sl-markdown-content picture > *) {
   margin-block-start: 0;
@@ -261,10 +267,6 @@ footer.sl-flex:has(.pagination-links) {
   flex-direction: column;
   gap: var(--space-grid-gap);
 }
-.pagination-links a {
-  inline-size: 100%;
-  flex-grow: 0;
-}
 @media (min-width: 40rem) {
   .pagination-links {
     flex-direction: row;
@@ -281,14 +283,10 @@ footer.sl-flex:has(.pagination-links) {
   }
 }
 .pagination-links a {
+  flex-grow: 0;
   min-block-size: 4.5rem;
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-md);
+  border-color: var(--border-strong);
   background: var(--surface-page);
-  box-shadow: var(--shadow-md);
-  color: var(--text-primary);
-}
-.pagination-links a {
   transition:
     background-color var(--motion-duration-fast) var(--motion-ease-state),
     border-color var(--motion-duration-fast) var(--motion-ease-state);
@@ -298,11 +296,8 @@ footer.sl-flex:has(.pagination-links) {
   background: var(--surface-tint);
 }
 .pagination-links .link-title {
-  transition: color var(--motion-duration-fast) var(--motion-ease-state);
-}
-.pagination-links .link-title {
   font-size: var(--type-size-h5);
-  color: var(--text-strong);
+  transition: color var(--motion-duration-fast) var(--motion-ease-state);
 }
 .pagination-links a:is(:hover, :focus-visible) .link-title {
   color: var(--accent-mint);

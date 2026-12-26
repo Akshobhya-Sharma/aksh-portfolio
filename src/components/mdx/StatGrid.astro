@@ -2,7 +2,7 @@
 // Wraps StatCards. StatCard renders dt/dd pairs, so it must sit inside this <dl>.
 ---
 
-<dl class="stat-grid">
+<dl class="stat-grid not-content">
   <slot />
 </dl>
 
@@ -11,8 +11,6 @@
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-16);
-    margin-inline: 0;
-    margin-block-end: 0; /* top margin: Starlight's content rhythm */
     min-width: 0;
   }
 </style>

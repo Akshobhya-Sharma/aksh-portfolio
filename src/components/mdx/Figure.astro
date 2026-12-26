@@ -15,20 +15,12 @@ const { src, alt, decorative = false, caption, eager = false, dark, lightbox } =
 if (alt === "" && !decorative) throw new Error("Figure: alt is required unless decorative");
 ---
 
-<figure class="figure">
+<figure>
   <CaseImage src={src} alt={alt} eager={eager} dark={dark} lightbox={lightbox} />
   {caption && <figcaption>{caption}</figcaption>}
 </figure>
 
 <style>
-  .figure {
-    margin-inline: 0;
-    margin-block-end: 0; /* top margin: Starlight's content rhythm */
-  }
-  .figure :global(img) {
-    max-width: 100%;
-    height: auto;
-  }
   figcaption {
     margin-block-start: var(--space-8);
     font-size: var(--type-size-body-2);
