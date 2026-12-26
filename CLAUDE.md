@@ -13,13 +13,13 @@ Astro 7 + Starlight 0.43 static site: a landing page plus a wiki (Home, Work, Ab
 - `npm run dev` · `npm run build` · `npm run check` (format, lint, types, build, contrast, tokens, registry; run before every commit)
 - `npm run a11y` (built site, axe WCAG 2.2 AA, both themes, 1280 and 320px) · `npm run a11y:dev` (adds drafts; `-- --url=http://localhost:4321` reuses a running dev server)
 - `npm run budget` (needs a build) · `npm run images` (writes `docs-site/IMAGE-AUDIT.md`) · `npm run shots` · `npm run contrast`
-- `npm run circles` (advisory, not in `check`: circle-over-text over scroll positions at 6 viewports, `-- --build` for the built site, `--strict` to fail) · `npm run rails` (wiki: sidebar, content and TOC columns must all end at the footer; run after any layout change) · `npm run tokens` after changing tokens · `npm run kitchen-sink` after changing `src/data/components.ts`
+- `npm run circles` (advisory, not in `check`: circle-over-text over scroll positions at 6 viewports, `-- --build` for the built site, `--strict` to fail) · `npm run rails` (wiki: sidebar, content and TOC columns must all end at the footer; run after any layout change)
 
 ## Structure
 
 - `src/content/docs/<section>/<slug>/index.mdx` with images beside it. Components are auto-imported (`src/integrations/mdx-globals.mjs`); MDX files have no imports.
 - `src/components/`: `overrides/` (Starlight overrides, see its README), `mdx/` (content components), `landing/`, `ui/` (CaseImage pipeline, Lightbox, Icon, SiteFooter, MotionToggle).
-- `src/styles/tokens/primitives.css` → `semantic.css` (`light-dark()`) → `src/styles/starlight.css` (maps to `--sl-*`). Components use semantic tokens only. Global shell in `src/styles/base.css` (glass surfaces read `--glass-bg`/`--glass-blur`, fallbacks there); wiki template (rails, article rhythm, prev/next) in `src/styles/wiki.css`.
+- `src/styles/tokens/primitives.css` → `semantic.css` (`light-dark()`) → `src/styles/starlight.css` (maps to `--sl-*`). Components use semantic tokens only. Global shell in `src/styles/base.css` (glass surfaces read `--glass-bg`/`--glass-blur`, fallbacks there); wiki template (rails, article rhythm, prev/next) in `src/styles/wiki.css`, which spaces `.sl-heading-wrapper`, never headings.
 - `src/pages/index.astro` (landing), `src/pages/styleguide.astro` (workbench, noindex). Registry: `src/data/components.ts`.
 
 ## Rules
@@ -36,5 +36,5 @@ Astro 7 + Starlight 0.43 static site: a landing page plus a wiki (Home, Work, Ab
 
 - New case study: folder `src/content/docs/work/<slug>/`, copy `templates/case-study.mdx` to `index.mdx`, add `images/`. Nothing else to edit.
 - New section: folder with `index.mdx` under `src/content/docs/`, then a `sidebar` entry in `astro.config.mjs`. List sections (`src/lib/sections.mjs`) stay out of builds until they hold a published page; wrap links to them in `<IfPublished>`.
-- New component: spec first; build in `src/components/mdx/`, add to `mdxComponents` in `mdx-globals.mjs` and an entry in `src/data/components.ts`, run `npm run kitchen-sink`, check `/styleguide/`, then `check`, `a11y`, `a11y:dev`.
+- New component: spec first; build in `src/components/mdx/` with Starlight's `not-content` class on the outer element unless it renders prose. Add to `mdxComponents` in `mdx-globals.mjs` and an entry in `src/data/components.ts`; run `npm run kitchen-sink`, check `/styleguide/`, then `check`, `a11y`, `a11y:dev`.
 - Tokens: edit `primitives.css` or `semantic.css`, then `npm run contrast` and `npm run tokens`.

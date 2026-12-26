@@ -7,7 +7,7 @@ Route data comes from `Astro.locals.starlightRoute` (https://starlight.astro.bui
 | File              | Replaces  | What it changes                                                                                                             |
 | ----------------- | --------- | --------------------------------------------------------------------------------------------------------------------------- |
 | `SiteTitle.astro` | SiteTitle | Inlines the logo SVG so it takes the theme's text colour (`currentColor`)                                                   |
-| `Header.astro`    | Header    | Logo, search (every page except the landing page), primary nav, LinkedIn and GitHub icons, theme toggle                     |
+| `Header.astro`    | Header    | Logo, search (every page except the landing page), primary nav, LinkedIn and GitHub icons, theme select                     |
 | `PageFrame.astro` | PageFrame | Default frame plus the grain, effects layer, `data-width` and `data-section` hooks; renders `SiteFooter` and `MotionToggle` |
 | `Sidebar.astro`   | Sidebar   | Renders `SidebarList` and the mobile menu footer, restyled with tokens                                                      |
 | `PageTitle.astro` | PageTitle | Title (keeps `id="_top"`), plus summary, accent bar and cover image from the frontmatter                                    |

@@ -15,11 +15,11 @@ const layout = Math.min(images.length, 5);
 const columns = [1, 1, 2, 3, 2, 3][layout];
 ---
 
-<figure class="grid-figure">
+<figure class="not-content">
   <ul class="grid" data-layout={layout} aria-label={label}>
     {images.map((image) => (
       <li>
-        <figure class="cell">
+        <figure>
           <CaseImage
             src={image.src}
             dark={image.dark}
@@ -32,32 +32,22 @@ const columns = [1, 1, 2, 3, 2, 3][layout];
       </li>
     ))}
   </ul>
-  {caption && <figcaption class="grid-caption">{caption}</figcaption>}
+  {caption && <figcaption>{caption}</figcaption>}
 </figure>
 
 <style>
-  .grid-figure {
-    margin-inline: 0;
-    margin-block-end: 0; /* top margin: Starlight's content rhythm */
-  }
-  .cell {
-    margin: 0;
-  }
   .grid {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-16);
-    margin: 0;
     padding: 0;
     list-style: none;
   }
   .grid > li {
     min-width: 0;
-    margin: 0; /* Starlight spaces list items in content; the grid gap does it here */
   }
-  .cell :global(img) {
+  .grid :global(img) {
     width: 100%;
-    height: auto;
   }
   figcaption {
     margin-block-start: var(--space-8);

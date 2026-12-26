@@ -30,7 +30,7 @@ const sizes = contentSizes({ wide: isWide(Astro.locals), columns: 2, stackBelow:
 
 <article class:list={["card", { "card--image": image, "card--section": phosphor && !title }]}>
   {image && (
-    <div class="card__media">
+    <div class="card__media not-content">
       <CaseImage src={image} alt={alt ?? ""} dark={dark} lightbox={lightbox} sizes={sizes} />
     </div>
   )}
@@ -67,17 +67,11 @@ const sizes = contentSizes({ wide: isWide(Astro.locals), columns: 2, stackBelow:
     border-radius: var(--radius-md);
     background-color: var(--surface-raised);
   }
-  /* Starlight spaces sibling elements in content (source + img, media + content): not in a card */
-  .card__media :global(*),
-  .card__content {
-    margin: 0;
-  }
   .card__media :global(img) {
-    display: block;
     width: 100%;
-    height: auto;
   }
   .card__content {
+    margin: 0; /* no content rhythm between the image and the text */
     display: flex;
     flex-direction: column;
     gap: var(--space-8);
@@ -87,7 +81,6 @@ const sizes = contentSizes({ wide: isWide(Astro.locals), columns: 2, stackBelow:
     display: flex;
     gap: var(--space-12);
     align-items: center;
-    margin: 0;
     font-size: var(--type-size-h5);
     font-weight: var(--type-weight-medium);
     color: var(--text-strong);
@@ -100,9 +93,6 @@ const sizes = contentSizes({ wide: isWide(Astro.locals), columns: 2, stackBelow:
   .card__body {
     margin: 0;
     color: var(--text-primary);
-  }
-  .card__body > :global(:first-child) {
-    margin-top: 0;
   }
   /* Section card: icon and the body's own heading share the first row, the text runs full width
      below. The body's wrapper dissolves so its children join the grid. */
@@ -123,26 +113,15 @@ const sizes = contentSizes({ wide: isWide(Astro.locals), columns: 2, stackBelow:
   .card--section .card__body > :global(.sl-heading-wrapper) {
     grid-column: 2;
     grid-row: 1;
-    margin: 0;
-    align-self: center;
-    /* Starlight sizes the wrapper like an h3; match the title so the row is one line tall */
-    font-size: var(--type-size-h5);
-    line-height: var(--type-leading-heading);
   }
   .card--section .card__body > :global(:not(.sl-heading-wrapper)) {
     grid-column: 1 / -1;
     margin: 0;
   }
-  /* Same look as a text card's title (base.css would make a heading serif light) */
-  .card--section.card--section .card__body :global(h3) {
-    margin: 0;
+  /* Same look as a text card's title: Starlight sizes both the heading and its wrapper */
+  .card--section .card__body :global(:is(.sl-heading-wrapper, h3)) {
     font-family: inherit;
     font-size: var(--type-size-h5);
     font-weight: var(--type-weight-medium);
-    line-height: var(--type-leading-heading);
-    color: var(--text-strong);
-  }
-  .card--section .card__body :global(.sl-anchor-link) {
-    margin: 0; /* the content rhythm's top margin would push the heading line down */
   }
 </style>

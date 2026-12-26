@@ -14,9 +14,7 @@ const { value, label } = Astro.props;
 </div>
 
 <style>
-  /* margin: 0 cancels Starlight's spacing between siblings in content; the grid gap spaces cards */
   .stat-card {
-    margin: 0;
     flex: 1 1 10rem;
     min-width: 0;
     padding: var(--space-16) var(--space-20);
@@ -31,8 +29,7 @@ const { value, label } = Astro.props;
     color: var(--text-secondary);
   }
   .value {
-    margin: var(--space-8) 0 0;
-    padding: 0; /* cancels the 1rem indent Starlight adds to dd */
+    margin-block-start: var(--space-8);
     font-family: var(--type-family-serif);
     font-size: var(--type-size-h2);
     line-height: var(--type-leading-heading);

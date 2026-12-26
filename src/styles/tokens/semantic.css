@@ -121,8 +121,12 @@
   --page-max: var(--layout-content-max);
   --page-edge: max(0px, calc((100% - var(--page-max)) / 2));
   --space-page-pad: var(--space-16); /* page padding, header/footer inset, wiki gutters */
-  --space-section: var(--space-48); /* between landing sections, above footer */
-  --space-rule-gap: var(--space-48); /* after hero rule, above article H2 rules */
+  --space-section: var(--space-48); /* site footer padding */
+  --space-rule-gap: var(
+    --space-48
+  ); /* both sides of the landing rule, above article H2s and their rules */
+  --space-rule-after: var(--space-24); /* article rule to its H2 */
+  --space-subsection: var(--space-32); /* above article H3 */
   --space-block: var(--space-24); /* between blocks, hero paragraph to buttons */
   --space-card-pad: var(--space-16); /* card text, footer plate */
   --space-grid-gap: var(--space-16); /* cards, image grids, prev/next */
@@ -158,6 +162,8 @@
     --space-page-pad: var(--space-32);
     --space-section: var(--space-64);
     --space-rule-gap: var(--space-64);
+    --space-rule-after: var(--space-32);
+    --space-subsection: var(--space-48);
     --space-card-pad: var(--space-24);
     --space-grid-gap: var(--space-24);
   }

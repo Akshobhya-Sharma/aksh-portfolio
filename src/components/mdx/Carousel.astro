@@ -17,7 +17,7 @@ if (!label?.trim()) throw new Error("Carousel: label is required");
 const slides = await galleryItems(Astro.props, currentFile(Astro.locals), "Carousel");
 ---
 
-<figure class="carousel" data-carousel>
+<figure class="carousel not-content" data-carousel>
   <section class="carousel__inner" aria-roledescription="carousel" aria-label={label}>
     <div class="carousel__controls" hidden>
       <button type="button" class="carousel__button" data-step="-1" aria-label="Previous image">
@@ -34,7 +34,7 @@ const slides = await galleryItems(Astro.props, currentFile(Astro.locals), "Carou
     <ul class="carousel__track" tabindex="0" aria-label={`${label}, scroll sideways`}>
       {slides.map((slide) => (
         <li class="carousel__slide">
-          <figure class="carousel__figure">
+          <figure>
             <CaseImage
               src={slide.src}
               dark={slide.dark}
@@ -103,12 +103,7 @@ const slides = await galleryItems(Astro.props, currentFile(Astro.locals), "Carou
 
 <style>
   .carousel {
-    margin-inline: 0;
-    margin-block-end: 0; /* top margin: Starlight's content rhythm */
     min-width: 0;
-  }
-  .carousel__figure {
-    margin: 0;
   }
   .carousel__controls:not([hidden]) {
     display: flex;
@@ -116,10 +111,6 @@ const slides = await galleryItems(Astro.props, currentFile(Astro.locals), "Carou
     justify-content: space-between;
     gap: var(--space-8);
     margin-block-end: var(--space-8);
-  }
-  /* Starlight adds a top margin between siblings in content; the flex gap spaces these */
-  .carousel__controls > * {
-    margin: 0;
   }
   .carousel__controls .carousel__status {
     font-size: var(--type-size-body-2);
@@ -144,26 +135,22 @@ const slides = await galleryItems(Astro.props, currentFile(Astro.locals), "Carou
   .carousel__track {
     display: flex;
     gap: var(--space-16);
-    margin: 0;
     padding: 0 0 var(--space-8);
     list-style: none;
     overflow-x: auto;
     overscroll-behavior-x: contain;
     scroll-snap-type: x mandatory;
   }
-  /* Starlight spaces list items in content; slides sit side by side instead */
-  .carousel__track > .carousel__slide {
+  .carousel__slide {
     flex: 0 0 90%;
     min-width: 0;
-    margin: 0;
     scroll-snap-align: start;
   }
-  .carousel__track > .carousel__slide:only-child {
+  .carousel__slide:only-child {
     flex-basis: 100%;
   }
   .carousel__slide :global(img) {
     width: 100%;
-    height: auto;
   }
   figcaption {
     margin-block-start: var(--space-8);

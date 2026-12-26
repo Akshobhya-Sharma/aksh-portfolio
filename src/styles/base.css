@@ -48,8 +48,10 @@ body {
   }
 }
 
-/* Headings: serif light, in content, page titles and the hero */
-:is(.sl-markdown-content, .content-panel, .hero) :is(h1, h2, h3, h4) {
+/* Headings: serif light, in content, page titles and the hero. Starlight sets colour and line height
+   in content only, so they are repeated here for titles. :where() lets a component restyle its own
+   heading. */
+:where(.sl-markdown-content, .content-panel, .hero) :is(h1, h2, h3, h4) {
   font-family: var(--type-family-serif);
   font-weight: var(--type-weight-light);
   line-height: var(--type-leading-heading);
